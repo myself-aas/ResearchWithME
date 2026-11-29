@@ -87,6 +87,11 @@ describe('loadPosts', () => {
     expect(() => loadPosts({ dir })).toThrow(/title/);
   });
 
+  it('rejects impossible unquoted YAML dates before they can normalize', () => {
+    writePost('bad-date.mdx', base({ date: '2026-02-30' }));
+    expect(() => loadPosts({ dir })).toThrow(/date.*valid date/s);
+  });
+
   it('requires alt text whenever a cover is set', () => {
     writePost('cover.mdx', `${base()}\ncover: "/images/folio-hero.jpeg"`);
     expect(() => loadPosts({ dir })).toThrow(/coverAlt/);

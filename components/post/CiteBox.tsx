@@ -54,7 +54,7 @@ export default function CiteBox({ citation, bibtex, markdown }: CiteBoxProps) {
           Cite this essay
         </h2>
         {available.length > 1 && (
-          <div role="group" aria-label="Citation format" className="inline-flex rounded-lg border border-line bg-canvas p-0.5">
+          <div role="group" aria-label="Citation format" className="inline-flex max-w-full flex-wrap rounded-lg border border-line bg-canvas p-0.5">
             {available.map((item) => {
               const active = format === item.id;
               return (

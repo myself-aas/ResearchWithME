@@ -4,6 +4,7 @@ import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeHighlight from 'rehype-highlight';
 import { mdxComponents } from './mdx-components';
+import { rehypeTaskLabels } from '@/lib/content/rehype-task-labels';
 
 /**
  * Compiles one MDX body with the site's plugins and component map.
@@ -20,6 +21,7 @@ export default async function MdxContent({ source }: { source: string }) {
       mdxOptions: {
         remarkPlugins: [remarkGfm],
         rehypePlugins: [
+          rehypeTaskLabels,
           rehypeSlug,
           [
             rehypeAutolinkHeadings,

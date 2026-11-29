@@ -8,8 +8,8 @@
  * - the **full** index adds each post's plain text and is fetched once from
  *   `/search-index.json`, a static, cacheable, `noindex` file.
  *
- * Queries never leave the browser: the index travels to the reader, not the
- * other way round. Inlining the full index instead would grow the search page
+ * Typing searches locally; a submitted or reloaded search URL sends its query
+ * to the server for the no-JavaScript and server-rendered experience. Inlining the full index instead would grow the search page
  * by roughly the size of the archive.
  */
 import Fuse from 'fuse.js';

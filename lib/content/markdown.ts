@@ -1,4 +1,4 @@
-import { absoluteUrl } from '../seo';
+import { postCanonicalUrl } from '../seo';
 import { AUTHOR, SITE } from '../site';
 import type { Post } from './types';
 
@@ -19,7 +19,7 @@ export function buildArticleMarkdown(post: Post): string {
     `date: ${post.date}`,
     ...(post.updated ? [`updated: ${post.updated}`] : []),
     `author: ${AUTHOR.name}`,
-    `canonical: ${absoluteUrl(post.href)}`,
+    `canonical: ${postCanonicalUrl(post)}`,
     `license: ${SITE.licenseUrl}`,
     ...(post.tags.length ? [`tags: [${post.tags.join(', ')}]`] : []),
     '---',

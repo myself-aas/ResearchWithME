@@ -55,7 +55,7 @@ coverAlt: "A dashboard of benchmark results."  # required when cover is set
 featured: false                   # optional, pins it to the top of the home page
 draft: false                      # optional, true = development only
 toc: true                         # optional, false hides the table of contents
-canonical: "https://elsewhere.example/post"  # optional, if first published elsewhere
+canonical: "https://elsewhere.example/post"  # optional authoritative original; local page omitted from sitemap
 faq:                              # optional, rendered and mirrored into FAQPage
   - question: "Why does the harness disagree with the paper?"
     answer: "Because the warm-up is excluded in the harness but included in the paper's timing."

@@ -75,7 +75,7 @@ export default function WipeCompare({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <label className="flex min-w-56 flex-1 flex-col gap-1.5 font-sans text-xs font-medium text-ink-secondary">
+        <label className="flex min-w-0 w-full flex-col gap-1.5 font-sans text-xs font-medium text-ink-secondary">
           Reveal boundary — {split}%
           <input
             type="range"

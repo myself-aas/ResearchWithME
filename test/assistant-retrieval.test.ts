@@ -118,7 +118,8 @@ describe('composeAnswer', () => {
     const answer = composeAnswer('quantum crochet', []);
     expect(answer).toMatch(/could not find/i);
     expect(answer).toMatch(/do not improvise/i);
-    expect(answer).toContain('/search?q=quantum%20crochet');
+    expect(answer).toContain('/search');
+    expect(answer).not.toContain('/search?q=');
   });
 
   it('points the fallback at the closest essay when there is one', () => {

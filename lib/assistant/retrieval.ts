@@ -162,8 +162,8 @@ export function composeAnswer(query: string, hits: RetrievalHit[], fallbackDoc?:
   const trimmed = query.trim();
   if (hits.length === 0) {
     const latest = fallbackDoc
-      ? ` The closest published essay is [${fallbackDoc.title}](${fallbackDoc.href}) — try it, or use [Search](/search?q=${encodeURIComponent(trimmed)}) for a ranked list.`
-      : ` Use [Search](/search?q=${encodeURIComponent(trimmed)}) for a ranked list of the archive instead.`;
+      ? ` The closest published essay is [${fallbackDoc.title}](${fallbackDoc.href}) — try it, or use [Search](/search) for a ranked list.`
+      : ` Use [Search](/search) for a ranked list of the archive instead.`;
     return [
       `I could not find that in the published essays, and I only quote what is published — I do not improvise.${latest}`,
       '',
@@ -193,25 +193,7 @@ export function composeAnswer(query: string, hits: RetrievalHit[], fallbackDoc?:
   return lines.join('\n');
 }
 
-/**
- * Deterministic starter prompts for an empty thread, derived from the archive
- * itself (the newest essays and the most common tag) rather than hardcoded
- * strings that drift out of date.
- */
-export function suggestPrompts(docs: SearchDocLite[]): string[] {
-  const latest = docs.slice(0, 2);
-  const tagCounts = new Map<string, number>();
-  for (const doc of docs) {
-    for (const tag of doc.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  }
-  const topTag = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
-
-  const prompts: string[] = [];
-  if (latest[0]) prompts.push(`Summarise “${latest[0].title}”`);
-  if (topTag) prompts.push(`Which essays cover ${topTag}?`);
-  if (latest[1]) prompts.push(`What does “${latest[1].title}” argue?`);
-  return prompts;
-}
+export { suggestPrompts } from './suggestions';
 
 /** Pull the text out of the last user message for retrieval. */
 export function lastUserText(

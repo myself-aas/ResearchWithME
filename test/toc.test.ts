@@ -32,6 +32,11 @@ describe('extractToc', () => {
     expect(toc.map((entry) => entry.id)).toEqual(['repeated', 'repeated-1', 'repeated-2']);
   });
 
+  it('uses the same IDs as rehype-slug for punctuation and mixed heading levels', () => {
+    const toc = extractToc('## Agent & Engineering Quick-Spec\n\n# Repeat\n\n## Repeat\n\n### Repeat');
+    expect(toc.map(entry => entry.id)).toEqual(['agent--engineering-quick-spec', 'repeat-1', 'repeat-2']);
+  });
+
   it('returns nothing for a post without subheadings', () => {
     expect(extractToc('Just a paragraph.\n\nAnd another.')).toEqual([]);
   });

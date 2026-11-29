@@ -2,10 +2,12 @@ import Link from 'next/link';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import HomeHero from '@/components/post/HomeHero';
-import { Control, Cover, DesignSlot, Status, WritingRow } from '@/components/design/Primitives';
+import { Control, DesignSlot, Status, WritingRow } from '@/components/design/Primitives';
+import { EditorialCard, TopicCard, HOME_LEAD_SIZES } from '@/components/design/EditorialCard';
+import { selectTopicCovers } from '@/lib/content/topic-covers';
 import { getAllPostMeta, getAllTags, getFeaturedPost, getSearchIndex } from '@/lib/content/posts';
-import { suggestPrompts } from '@/lib/assistant/retrieval';
-import { FIGURES } from '@/lib/figures/registry';
+import { suggestPrompts } from '@/lib/assistant/suggestions';
+import { WIPE_COMPARE_DEFINITION } from '@/lib/figures/wipe-definition';
 import { jsonLdScript, websiteJsonLd } from '@/lib/seo/jsonld';
 import { AUTHOR, CONTACT, SITE } from '@/lib/site';
 import { design } from '@/src/design';
@@ -23,20 +25,16 @@ export default function HomePage() {
   const lead = posts.find(post => post.slug !== featured?.slug) ?? featured;
   const rest = posts.filter(post => post.slug !== lead?.slug).slice(0, 3);
   const topics = getAllTags().slice(0, 3);
+  const topicCovers = selectTopicCovers(topics, posts);
   const prompts = suggestPrompts(getSearchIndex()).slice(0, 3);
-  const spotlight = FIGURES.find(figure => figure.toolName === 'show_wipe_compare');
+  const spotlight = WIPE_COMPARE_DEFINITION;
   const updated = posts.map(post => post.updated ?? post.date).sort().at(-1);
 
   function content(key: typeof design.section[number]['key']) {
     switch (key) {
       case 'writing': return <>
         <DesignSlot name="writing.lead">
-          {lead ? <article className="r-flow r-flow-wide">
-            <Cover post={lead} />
-            <h3 className="r-h3"><Link href={lead.href} className="r-row-link">{lead.title}</Link></h3>
-            <p className="r-body r-muted">{lead.description}</p>
-            <Control href={lead.href} secondary>Read article</Control>
-          </article> : <p className="r-body">{design.locales.en['writing.empty']}</p>}
+          {lead ? <EditorialCard post={lead} variant="wide" sizes={HOME_LEAD_SIZES} /> : <p className="r-body">{design.locales.en['writing.empty']}</p>}
         </DesignSlot>
         <DesignSlot name="writing.list"><div className="r-flow r-flow-wide">
           {rest.map(post => <WritingRow key={post.slug} post={post} />)}
@@ -45,11 +43,7 @@ export default function HomePage() {
       </>;
       case 'topics': return <>
         {(['topics.first', 'topics.second', 'topics.third'] as const).map((slot, i) => <DesignSlot key={slot} name={slot}>
-          {topics[i] ? <Link href={`/tags/${topics[i].slug}`} className="r-card r-topic">
-            <h3 className="r-h3">{topics[i].tag}</h3>
-            <p className="r-meta r-muted">{topics[i].count} {topics[i].count === 1 ? 'essay' : 'essays'} in the archive</p>
-            <span className="r-body">Explore topic</span>
-          </Link> : <p className="r-body r-muted">{design.locales.en['topics.empty']}</p>}
+          {topics[i] ? <TopicCard topic={topics[i]} post={topicCovers[i]} /> : <p className="r-body r-muted">{design.locales.en['topics.empty']}</p>}
         </DesignSlot>)}
       </>;
       case 'figure': return <>
@@ -62,17 +56,17 @@ export default function HomePage() {
         </div></DesignSlot>
       </>;
       case 'datasets': return <>
-        <DesignSlot name="datasets.first"><div className="r-card r-flow">
+        <DesignSlot name="datasets.first"><div className="r-card-information r-flow">
           <Status state="unavailable">{design.locales.en['status.unavailable']}</Status>
           <h3 className="r-h3">Standalone datasets</h3>
           <p className="r-body r-muted">{design.locales.en['datasets.empty']} Sources and artifacts are linked from the essays that discuss them.</p>
         </div></DesignSlot>
-        <DesignSlot name="datasets.second"><div className="r-card r-flow">
+        <DesignSlot name="datasets.second"><div className="r-card-information r-flow">
           <h3 className="r-h3">Methods in context</h3>
           <p className="r-body r-muted">Read the original claims alongside the implementation, assumptions, and limitations. A close reading is not a claim of independent reproduction.</p>
           <Link href="/blog" className="r-row-link">Find a research essay</Link>
         </div></DesignSlot>
-        <DesignSlot name="datasets.third"><div className="r-card r-flow">
+        <DesignSlot name="datasets.third"><div className="r-card-information r-flow">
           <h3 className="r-h3">A traceable record</h3>
           <p className="r-body r-muted">Article dates, citations, and public source history keep the writing attributable. Essays are licensed under {SITE.license}.</p>
           <a href="https://github.com/myself-aas/ResearchWithME" className="r-row-link">View the source repository</a>

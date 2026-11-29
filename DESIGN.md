@@ -172,3 +172,25 @@ roman faces are preloaded; italic is on-demand. See
 `docs/design/WORKERS-DIAGNOSIS.md` for the hidden-font correction and Worker
 content/runtime checks. Do not quote the older roman-only byte count as total
 font payload.
+
+## Editorial card family
+
+`card` includes editorial, compact, and information variants in the primitive
+manifest. `EditorialCard` and `TopicCard` use generated surface styles, existing
+post covers (or deterministic fallbacks), and normal-flow content that can grow
+without clipping. The card overlay uses the fixed light-mode ink and paper roles
+in both themes; its manifest-owned opacity is checked against the worst-case
+white image. Media is decorative in these cards; the linked titles provide the
+meaning. Topic links and article actions remain separate interactive elements.
+The information variant keeps research status, assistant metrics and citations
+on solid semantic surfaces rather than placing data over photographs. Generated
+CSS is produced by `npm run design:gen`; do not edit it by hand.
+
+The topic index uses a compact media row rather than full-height discovery
+cards; highlighted homepage topics retain the tall treatment. Card image
+`sizes` reflect the actual grid, and repeated archive/topic links opt out of
+speculative prefetch. The homepage imports the same wipe definition registered
+in the figure catalog without importing the whole catalog. The generated
+selected-state rule applies only to opt-in `.r-selected` elements, never to
+all legacy ARIA widgets. Production browser tests cover the article, native
+checkpoint radios, code and task-list accessibility, and 200% text reflow.

@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
 import { AUTHOR, SITE } from './site';
+import type { PostMeta } from './content/types';
 
 export const SITE_URL = SITE.url;
 export const SITE_DESCRIPTION = SITE.description;
 
 export function absoluteUrl(path = '/'): string {
   return new URL(path.startsWith('/') ? path : `/${path}`, SITE_URL).toString();
+}
+
+/** The authoritative URL may be an earlier publication outside this site. */
+export function postCanonicalUrl(post: Pick<PostMeta, 'href' | 'canonical'>): string {
+  return post.canonical ?? absoluteUrl(post.href);
 }
 
 export function pageMetadata({
@@ -19,6 +25,7 @@ export function pageMetadata({
   tags,
   noIndex = false,
   markdownPath,
+  canonical,
 }: {
   title: string;
   description: string;
@@ -31,6 +38,7 @@ export function pageMetadata({
   noIndex?: boolean;
   /** Same content, machine-readable representation. Emits `<link rel="alternate">`. */
   markdownPath?: string;
+  canonical?: string;
 }): Metadata {
   const url = absoluteUrl(path);
   // Every page ships a 1200×630 share card. Posts override with their own
@@ -59,7 +67,7 @@ export function pageMetadata({
     title: resolvedTitle,
     description,
     alternates: {
-      canonical: path,
+      canonical: canonical ?? path,
       types: {
         'application/rss+xml': SITE.feedPath,
         'application/feed+json': '/feed.json',

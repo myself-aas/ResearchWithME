@@ -93,15 +93,15 @@ export default function AboutPage() {
             </p>
           </div>
           <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-line bg-surface p-4">
+            <div className="r-card-information">
               <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">Essays</dt>
               <dd className="mt-1 font-serif text-2xl font-bold text-ink">{stats.posts}</dd>
             </div>
-            <div className="rounded-2xl border border-line bg-surface p-4">
+            <div className="r-card-information">
               <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">Topics</dt>
               <dd className="mt-1 font-serif text-2xl font-bold text-ink">{stats.tags}</dd>
             </div>
-            <div className="rounded-2xl border border-line bg-surface p-4">
+            <div className="r-card-information">
               <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">
                 Words published
               </dt>

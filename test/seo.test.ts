@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { pageMetadata, postCanonicalUrl } from '@/lib/seo';
+import { buildArticleMarkdown } from '@/lib/content/markdown';
+import { getAllPosts } from '@/lib/content/posts';
 import { frontmatterSchema } from '@/lib/content/schema';
 import {
   PERSON_ID,
@@ -166,5 +169,16 @@ describe('faq frontmatter', () => {
       faq: [{ question: 'Why does this fail?', answer: 'Too short.' }],
     });
     expect(result.success).toBe(false);
+  });
+});
+
+
+describe('article canonical override', () => {
+  it('uses the original URL in metadata and Markdown while retaining the local fallback', () => {
+    const post = { ...getAllPosts()[0], canonical: 'https://example.org/original' };
+    expect(postCanonicalUrl(post)).toBe(post.canonical);
+    expect(pageMetadata({ title: post.title, description: post.description, path: post.href, canonical: post.canonical }).alternates?.canonical).toBe(post.canonical);
+    expect(buildArticleMarkdown(post)).toContain(`canonical: ${post.canonical}`);
+    expect(postCanonicalUrl({ href: '/blog/local' })).toBe('https://researchwith.me/blog/local');
   });
 });

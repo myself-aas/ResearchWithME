@@ -1,3 +1,4 @@
+import { checkMarkdown } from '../design/check-markdown.mjs';
 import { spawnSync } from 'node:child_process';
 import { withProductionServer } from './production-server.mjs';
 
@@ -19,7 +20,7 @@ async function checkRoutes(origin) {
 async function checkHeaders(origin) {
   const response = await fetch(origin, { method: 'HEAD', signal: AbortSignal.timeout(15000) });
   assert(response.headers.get('content-signal') === 'search=yes, ai-input=yes, ai-train=yes', 'Missing or changed Content-Signal.');
-  assert(response.headers.get('cache-control')?.includes('s-maxage='), 'Missing HTML shared-cache policy.');
+  assert(response.headers.get('cache-control')?.includes('no-store'), 'Negotiated HTML must not be cached.');
   assert(response.headers.has('strict-transport-security'), 'Missing HSTS.');
 }
 
@@ -43,6 +44,7 @@ function checkBrowser(origin) {
 
 await withProductionServer(async origin => {
   await checkRoutes(origin);
+  await checkMarkdown(origin);
   await checkHeaders(origin);
   await checkSearchPayload(origin);
   checkBrowser(origin);

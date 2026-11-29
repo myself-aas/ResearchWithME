@@ -10,17 +10,15 @@ const securityHeaders = createSecurityHeaders(process.env.NODE_ENV === 'developm
 /**
  * Caching policy.
  *
- * HTML: revalidate in the browser on every visit, cache at the edge for a year
- * (the Worker is rebuilt on every push, and a stale-while-revalidate window
- * keeps the first reader after a deploy from waiting on the origin).
+ * Negotiated pages: no-store. Next can drop Vary: Accept from prerendered
+ * HTML, so allowing a shared cache to store either representation is unsafe.
  * Feeds and machine artifacts: an hour, with a day of tolerance.
  * Hashed build assets: immutable, which they are by construction.
  */
-const HTML_CACHE = 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400';
+const HTML_CACHE = 'private, no-store';
 const FEED_CACHE = 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400';
 const ASSET_CACHE = 'public, max-age=31536000, immutable';
 
-const htmlRoutes = ['/', '/blog', '/blog/:slug', '/about', '/contact', '/privacy', '/tags', '/tags/:tag'];
 const feedRoutes = [
   '/rss.xml',
   '/feed.json',
@@ -93,12 +91,10 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: '/:path*', headers: securityHeaders },
+      // Default to no-store for all potentially negotiated page routes. Feed and
+      // immutable asset exceptions below are excluded by the middleware matcher.
+      { source: '/:path*', headers: [...securityHeaders, { key: 'Vary', value: 'Accept' }, { key: 'Cache-Control', value: HTML_CACHE }] },
       { source: '/_next/static/:path*', headers: [{ key: 'Cache-Control', value: ASSET_CACHE }] },
-      ...htmlRoutes.map((source) => ({
-        source,
-        headers: [{ key: 'Cache-Control', value: HTML_CACHE }],
-      })),
       ...feedRoutes.map((source) => ({
         source,
         headers: [{ key: 'Cache-Control', value: FEED_CACHE }],

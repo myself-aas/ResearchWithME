@@ -2,107 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, BookOpen, Search, SlidersHorizontal, X } from 'lucide-react';
-import { formatDateShort, readingTimeLabel } from '@/lib/content/format';
+import { ArrowRight, ArrowUpRight, Search, SlidersHorizontal, X } from 'lucide-react';
 import { tagToSlug } from '@/lib/content/slug';
 import type { PostMeta, TagSummary } from '@/lib/content/types';
-import PostCover from './PostCover';
+import { EditorialCard } from '@/components/design/EditorialCard';
 
 type SortOrder = 'newest' | 'oldest' | 'shortest';
-
-function EssayCard({ post }: { post: PostMeta }) {
-  return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-floating">
-      <Link href={post.href} aria-label={`Read: ${post.title}`} className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-        <PostCover post={post} sizes="(max-width: 768px) 100vw, 50vw" className="rounded-none border-0 transition duration-300 group-hover:scale-[1.015]" />
-      </Link>
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted-foreground">
-          <time dateTime={post.date}>{formatDateShort(post.date)}</time>
-          <span aria-hidden="true" className="text-border-strong">·</span>
-          <span>{readingTimeLabel(post.readingTimeMinutes)}</span>
-        </div>
-        <h3 className="mt-3 font-serif text-xl font-semibold leading-snug tracking-tight text-card-foreground sm:text-2xl">
-          <Link href={post.href} className="rounded-sm transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-            {post.title}
-          </Link>
-        </h3>
-        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{post.description}</p>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-5">
-          <ul aria-label="Topics" className="flex flex-wrap gap-1.5">
-            {post.tags.slice(0, 3).map((tag) => (
-              <li key={tag}>
-                <Link
-                  href={`/tags/${tagToSlug(tag)}`}
-                  className="inline-flex min-h-7 items-center rounded-full bg-muted px-2.5 py-1 font-mono text-[0.6875rem] text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-                >
-                  {tag}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ArrowUpRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function SpotlightCard({ post, isLatest }: { post: PostMeta; isLatest: boolean }) {
-  return (
-    <article className="group overflow-hidden rounded-3xl border border-border bg-card shadow-raised">
-      <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="flex flex-col justify-between gap-7 p-6 sm:p-8 lg:p-9">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
-              <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-primary/10 px-3 font-semibold text-primary">
-                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                {isLatest ? 'Latest essay' : 'First in this view'}
-              </span>
-              <time dateTime={post.date}>{formatDateShort(post.date)}</time>
-              <span aria-hidden="true">·</span>
-              <span>{readingTimeLabel(post.readingTimeMinutes)}</span>
-            </div>
-            <h3 className="mt-5 font-serif text-3xl font-bold leading-[1.08] tracking-tight text-card-foreground text-balance sm:text-4xl">
-              <Link href={post.href} className="rounded-sm transition-colors group-hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                {post.title}
-              </Link>
-            </h3>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">{post.description}</p>
-          </div>
-
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <ul aria-label="Topics" className="flex flex-wrap gap-2">
-              {post.tags.slice(0, 4).map((tag) => (
-                <li key={tag}>
-                  <Link
-                    href={`/tags/${tagToSlug(tag)}`}
-                    className="inline-flex min-h-8 items-center rounded-full border border-border bg-background px-3 font-mono text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-                  >
-                    #{tag}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href={post.href} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 font-sans text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-              Read the essay
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-
-        <Link href={post.href} aria-label={`Read: ${post.title}`} className="order-first block overflow-hidden p-3 pb-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:order-last lg:p-3">
-          <PostCover
-            post={post}
-            priority
-            sizes="(max-width: 1024px) 100vw, 45vw"
-            className="h-full min-h-56 rounded-2xl border-0 transition duration-500 group-hover:scale-[1.015] sm:min-h-80 lg:aspect-auto"
-          />
-        </Link>
-      </div>
-    </article>
-  );
-}
 
 export default function ArchiveExplorer({
   posts,
@@ -238,15 +143,15 @@ export default function ArchiveExplorer({
 
       {firstPost ? (
         <div className="mt-3 space-y-5">
-          <SpotlightCard post={firstPost} isLatest={!hasFilters && sortOrder === 'newest' && firstPost.slug === featuredSlug} />
+          <EditorialCard post={firstPost} variant="wide" label={!hasFilters && sortOrder === 'newest' && firstPost.slug === featuredSlug ? 'Latest essay' : 'First in this view'} showTags priority />
           {remainingPosts.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {remainingPosts.map((post) => <EssayCard key={post.slug} post={post} />)}
+              {remainingPosts.map((post) => <EditorialCard key={post.slug} post={post} showTags />)}
             </div>
           )}
         </div>
       ) : (
-        <div className="mt-3 rounded-2xl border border-dashed border-border bg-muted/40 px-6 py-12 text-center">
+        <div className="r-card-information mt-3 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-card text-muted-foreground shadow-xs">
             <Search className="h-5 w-5" aria-hidden="true" />
           </span>

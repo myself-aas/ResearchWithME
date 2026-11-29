@@ -26,6 +26,14 @@ describe('frontmatterSchema', () => {
     expect(result.success).toBe(false);
   });
 
+  it.each(['2026-02-30', '2025-02-29', '2026-1-2', '2026-11-01garbage', '2026-13-01'])('rejects invalid calendar date %s', (date) => {
+    expect(frontmatterSchema.safeParse({ ...valid, date }).success).toBe(false);
+  });
+
+  it('accepts leap days', () => {
+    expect(frontmatterSchema.parse({ ...valid, date: '2024-02-29' }).date).toBe('2024-02-29');
+  });
+
   it('lowercases and trims tags', () => {
     const parsed = frontmatterSchema.parse({ ...valid, tags: ['  MDX ', 'Methodology'] });
     expect(parsed.tags).toEqual(['mdx', 'methodology']);

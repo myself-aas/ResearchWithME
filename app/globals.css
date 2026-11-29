@@ -680,6 +680,7 @@ html .shadow-2xs {
 }
 
 .mdx-body .heading-anchor {
+  display: inline-block;
   margin-left: 0.375em;
   font-weight: 400;
   color: var(--color-brand);
@@ -971,3 +972,7 @@ html .shadow-2xs {
     margin: 0.2rem 0;
   }
 }
+
+/* Keep icon targets operable when a reader enlarges root text. */
+.site-header-icon { inline-size: var(--target-min); block-size: var(--target-min); min-block-size: var(--target-min); flex-shrink: 0; }
+.article-content :is(h1, h2, h3, h4), .article-content .article-nav-title { overflow-wrap: anywhere; }

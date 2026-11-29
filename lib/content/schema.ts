@@ -14,9 +14,11 @@ const dateish = z
   .union([z.string().min(1), z.date()])
   .transform((value, ctx) => {
     const raw = value instanceof Date ? value.toISOString() : value.trim();
-    const iso = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : raw.slice(0, 10);
-    const parsed = new Date(iso);
-    if (Number.isNaN(parsed.getTime())) {
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
+    const timestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+    const iso = raw.slice(0, 10);
+    const parsed = new Date(`${iso}T00:00:00.000Z`);
+    if ((!dateOnly.test(raw) && !timestamp.test(raw)) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== iso || (timestamp.test(raw) && Number.isNaN(Date.parse(raw)))) {
       ctx.addIssue({ code: 'custom', message: `"${raw}" is not a valid date (use YYYY-MM-DD)` });
       return z.NEVER;
     }
@@ -65,7 +67,7 @@ export const frontmatterSchema = z
       .regex(SLUG_PATTERN, 'Use lowercase letters, numbers, and hyphens')
       .optional(),
     /** Optional canonical URL when this post was first published elsewhere. */
-    canonical: z.string().url('Canonical must be an absolute URL').optional(),
+    canonical: z.string().url('Canonical must be an absolute URL').refine((value) => /^https?:\/\//i.test(value), 'Canonical must use HTTP or HTTPS').optional(),
     /** Render the table of contents on the post page. */
     toc: z.boolean().default(true),
     /**

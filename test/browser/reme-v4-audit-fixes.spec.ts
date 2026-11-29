@@ -1,0 +1,103 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const article = '/blog/prithvi-eo-2-0-multi-temporal-foundation-model';
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`article controls and MDX are accessible in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(article);
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(results.violations).toEqual([]);
+    const group = page.getByRole('group', { name: 'Released checkpoints' });
+    const selected = group.getByRole('radio', { checked: true });
+    await expect(selected).toBeChecked();
+    const initiallySelected = await selected.inputValue();
+    await selected.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(group.locator(`input[value="${initiallySelected}"]`)).not.toBeChecked();
+    await expect(group.getByRole('radio', { checked: true })).toHaveCount(1);
+    const tasks = page.locator('.task-list-item input[type=checkbox]');
+    expect(await tasks.count()).toBeGreaterThan(0);
+    for (const task of await tasks.all()) expect(await task.getAttribute('aria-label')).toBeTruthy();
+    const code = page.getByRole('region', { name: 'Code block, scroll horizontally to read' }).first();
+    await code.focus();
+    await expect(code).toBeFocused();
+    expect(await code.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');
+  });
+}
+
+for (const width of [320, 390]) {
+  test(`200% text reflows at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ['/', article, '/tags']) {
+      await page.goto(path);
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
+      if (path === '/') {
+        const range = page.locator('[data-slot="figure.frame"] input[type="range"]');
+        const figure = page.locator('[data-slot="figure.frame"] figure');
+        const rb = await range.boundingBox();
+        const fb = await figure.boundingBox();
+        expect(rb).not.toBeNull(); expect(fb).not.toBeNull();
+        expect(rb!.width).toBeGreaterThan(100);
+        expect(rb!.x + rb!.width).toBeLessThanOrEqual(fb!.x + fb!.width);
+      }
+    }
+  });
+}
+
+test('topic index stays compact and cards retain meaningful links', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/tags');
+  const cards = page.locator('.r-editorial-topic-compact');
+  expect(await cards.count()).toBeGreaterThan(20);
+  expect(await cards.first().evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(180);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(8000);
+  await expect(cards.first().getByText('Explore topic')).toBeVisible();
+  await page.goto('/blog');
+  const essay = page.locator('article.r-editorial').first();
+  const title = await essay.locator('h3').innerText();
+  await expect(essay.getByRole('link', { name: `Read article: ${title}` })).toBeVisible();
+});
+
+test('editorial variants request appropriately sized images', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/blog');
+  const card = page.locator('article.r-editorial').first();
+  const image = card.locator('img').first();
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const result = await image.evaluate((img: HTMLImageElement) => ({ request: Number(new URL(img.currentSrc).searchParams.get('w')), display: img.getBoundingClientRect().width }));
+  expect(result.request).toBeGreaterThanOrEqual(result.display);
+  await page.goto('/tags');
+  const topicImage = page.locator('.r-editorial-topic-compact img').first();
+  await expect.poll(() => topicImage.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const topic = await topicImage.evaluate((img: HTMLImageElement) => ({ request: Number(new URL(img.currentSrc).searchParams.get('w')), display: img.getBoundingClientRect().width }));
+  expect(topic.request).toBeGreaterThanOrEqual(topic.display);
+  expect(topic.request).toBeLessThan(384);
+});
+
+test('compact topic cards remain readable in forced colors and print', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const mode of ['forced', 'print'] as const) {
+    await page.emulateMedia(mode === 'forced' ? { forcedColors: 'active', media: 'screen' } : { forcedColors: 'none', media: 'print' });
+    await page.goto('/tags');
+    const card = page.locator('.r-editorial-topic-compact').first();
+    const content = card.locator('.r-editorial-content');
+    await expect(content).toBeVisible();
+    const [cardBounds, contentBounds] = await Promise.all([card.boundingBox(), content.boundingBox()]);
+    expect(contentBounds!.width / cardBounds!.width).toBeGreaterThan(0.95);
+  }
+});
+
+test('high-density images are requested at an appropriate width', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  await page.goto(`${baseURL}/blog`);
+  const image = page.locator('article.r-editorial img').first();
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const { request, width } = await image.evaluate((img: HTMLImageElement) => ({ request: Number(new URL(img.currentSrc).searchParams.get('w')), width: img.getBoundingClientRect().width }));
+  expect(request).toBeGreaterThanOrEqual(width * 2);
+  await context.close();
+});

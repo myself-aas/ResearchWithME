@@ -81,8 +81,9 @@ export default function PrivacyPage() {
               there is nothing to sign in to.
             </li>
             <li>
-              <strong className="font-semibold text-ink">No search queries sent anywhere.</strong> The index
-              is generated at build time and searched in your browser; typing in the box does not hit a server.
+              <strong className="font-semibold text-ink">Search typing stays local.</strong> The index is searched
+              in your browser, but submitting the form or opening or reloading a search URL sends its query
+              to the site and hosting provider as part of the URL.
             </li>
           </ul>
         </section>

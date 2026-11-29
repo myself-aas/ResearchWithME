@@ -110,6 +110,11 @@ describe('generated/authored boundary', () => {
     ]) expect(lintSource(source).length).toBeGreaterThan(0);
     expect(lintSource('<div className="r-card r-flow" />')).toEqual([]);
   });
+  it('scopes generated selected styling to explicitly opted-in primitives', () => {
+    const css = renderDesign()['src/generated/design.css'];
+    expect(css).toContain('.r-selected[aria-selected=true]');
+    expect(css).not.toMatch(/(?:^|\n)\[aria-selected=true\]\s*\{/);
+  });
   it('rejects motion outside no-preference and layout transitions inside it', () => {
     expect(lintMotion('.x { transition: opacity 180ms; }')).not.toEqual([]);
     expect(lintMotion('@media (prefers-reduced-motion: no-preference) { .x { transition: width 180ms; } }')).not.toEqual([]);
