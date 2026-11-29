@@ -1,4 +1,5 @@
 import TurndownService from 'turndown';
+import { parse, serialize, type DefaultTreeAdapterMap } from 'parse5';
 
 /**
  * Agent-ready markdown conversion.
@@ -10,7 +11,7 @@ import TurndownService from 'turndown';
  * 1. YAML frontmatter from supported `<meta>` tags (standard name/ forms win
  *    over og:property fallbacks; only fields with values are emitted).
  * 2. Body markdown converted from the document body. Non-content elements
- *    (`script`, `style`, `head`, `header`, `footer`) are stripped first, per
+ *    (`script`, `style`, `head` and site chrome) are stripped first, per
  *    Cloudflare's HTML pre-processing.
  * 3. JSON-LD blocks preserved as a single fenced `json` block at the end.
  *
@@ -85,19 +86,23 @@ export function extractJsonLd(html: string): string[] {
   return blocks;
 }
 
-/**
- * Strip non-content elements before conversion, per Cloudflare's HTML
- * pre-processing: script and style are ignored, head/header/footer removed.
- * HTML comments are dropped as well — they carry no rendered content.
- */
+/** Remove site chrome while retaining semantic headers and footers in main content. */
 export function stripNonContent(html: string): string {
-  return html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, '')
-    .replace(/<header\b[^>]*>[\s\S]*?<\/header>/gi, '')
-    .replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, '');
+  const document = parse(html);
+  type Parent = DefaultTreeAdapterMap['parentNode'];
+  function clean(parent: Parent, inContent: boolean) {
+    parent.childNodes = parent.childNodes.filter((node) => {
+      if (node.nodeName === '#comment') return false;
+      if (!('tagName' in node)) return true;
+      const tag = node.tagName;
+      if (tag === 'script' || tag === 'style' || tag === 'head') return false;
+      if (!inContent && (tag === 'header' || tag === 'footer')) return false;
+      clean(node, inContent || tag === 'main' || tag === 'article');
+      return true;
+    });
+  }
+  clean(document, false);
+  return serialize(document);
 }
 
 /** Render the YAML frontmatter block, or an empty string when no metadata exists. */

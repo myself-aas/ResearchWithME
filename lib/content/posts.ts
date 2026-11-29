@@ -118,6 +118,6 @@ export function getSearchIndex(): SearchDoc[] {
     tags: post.tags,
     date: post.date,
     readingTimeMinutes: post.readingTimeMinutes,
-    text: toPlainText(post.body).slice(0, 8000),
+    text: toPlainText(post.body),
   }));
 }

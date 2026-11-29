@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import matter from 'gray-matter';
 
 const ROOT = process.cwd();
 const APP = path.join(ROOT, '.next', 'server', 'app');
@@ -140,6 +141,15 @@ const titles = new Map();
 const descriptions = new Map();
 const indexable = pages.filter((page) => !page.isError);
 const articleRoutes = [];
+// Published source overrides are the expected canonical, not a blanket exception
+// for any arbitrary canonical found in the rendered output.
+const postCanonicals = new Map();
+for (const file of fs.readdirSync(path.join(ROOT, 'content/posts'))) {
+  if (!/\.mdx?$/i.test(file)) continue;
+  const { data } = matter(fs.readFileSync(path.join(ROOT, 'content/posts', file), 'utf8'));
+  if (data.draft || !data.canonical) continue;
+  postCanonicals.set(`/blog/${data.slug ?? file.replace(/\.mdx?$/i, '')}`, data.canonical);
+}
 
 for (const page of pages) {
   const { route, html } = page;
@@ -160,11 +170,11 @@ for (const page of pages) {
   if (page.isError) {
     assert(metaContent(html, 'robots')?.includes('noindex'), `${where}: error page is noindex`);
   } else {
-    const expected = route === '/' ? SITE_URL : `${SITE_URL}${route}`;
+    const expected = postCanonicals.get(route) ?? (route === '/' ? SITE_URL : `${SITE_URL}${route}`);
     const canonicalNormalized = (canonical ?? '').replace(/\/$/, '');
     assert(
       canonicalNormalized === expected.replace(/\/$/, ''),
-      `${where}: canonical is its own final URL (${canonical ?? 'missing'})`,
+      `${where}: canonical matches the configured URL (${canonical ?? 'missing'})`,
     );
   }
 
@@ -242,6 +252,11 @@ for (const page of pages) {
     const bodyStart = html.search(/<div class="mdx-body/);
     if (html.includes('id="toc-heading"')) {
       assert(tocStart >= 0 && bodyStart > tocStart, `${where}: table of contents appears before the article body`);
+      const toc = html.slice(tocStart, html.indexOf('</nav>', tocStart));
+      const headingIds = new Set((html.match(/<h[1-6]\b[^>]*>/gi) ?? []).map((tag) => attr(tag, 'id')).filter(Boolean));
+      for (const href of anchors(toc).filter((link) => link.startsWith('#'))) {
+        assert(headingIds.has(href.slice(1)), `${where}: TOC target ${href} matches a rendered heading`);
+      }
     }
 
     // Answer-first: the first paragraph of the body is 40–60 words.
@@ -330,7 +345,10 @@ for (const page of indexable) {
   const robots = (metaContent(page.html, 'robots') ?? '').toLowerCase();
   const isNoIndex = robots.includes('noindex');
   const inSitemap = sitemapRoutes.includes(page.route);
-  if (isNoIndex) assert(!inSitemap, `${page.route}: noindex page stays out of the sitemap`);
+  const canonical = linkHref(page.html, 'canonical');
+  const selfUrl = page.route === '/' ? SITE_URL : `${SITE_URL}${page.route}`;
+  const isCanonicalElsewhere = canonical?.replace(/\/$/, '') !== selfUrl.replace(/\/$/, '');
+  if (isNoIndex || isCanonicalElsewhere) assert(!inSitemap, `${page.route}: noindex or noncanonical page stays out of the sitemap`);
   else assert(inSitemap, `${page.route}: indexable page is in the sitemap`);
 }
 
@@ -374,6 +392,7 @@ const feedJson = JSON.parse(readBody('feed.json.body') ?? readBody('feed.json') 
 assert(feedJson.version === 'https://jsonfeed.org/version/1.1', 'JSON Feed is version 1.1');
 assert(feedJson.items?.length === articleRoutes.length, 'JSON Feed lists every article');
 for (const item of feedJson.items ?? []) {
+  assert(typeof item.content_text === 'string' || typeof item.content_html === 'string', `JSON Feed item has content: ${item.url}`);
   assert(!Number.isNaN(Date.parse(item.date_published)), `JSON Feed item has an ISO date: ${item.url}`);
 }
 

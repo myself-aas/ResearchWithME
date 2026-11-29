@@ -36,7 +36,7 @@ export default function SiteHeader() {
           <Link
             href="/search"
             aria-label="Search"
-            className="inline-flex h-11 min-h-11 w-11 items-center justify-center text-ink-secondary transition-colors duration-200 ease-standard hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none sm:h-11 sm:min-h-11 sm:w-11 sm:min-w-11 sm:rounded-full sm:border sm:border-line sm:bg-surface sm:hover:border-brand"
+            className="site-header-icon inline-flex h-11 min-h-11 w-11 items-center justify-center text-ink-secondary transition-colors duration-200 ease-standard hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none sm:h-11 sm:min-h-11 sm:w-11 sm:min-w-11 sm:rounded-full sm:border sm:border-line sm:bg-surface sm:hover:border-brand"
           >
             <Search className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />
           </Link>

@@ -1,6 +1,6 @@
 import { buildArticleMarkdown } from '@/lib/content/markdown';
 import { getPostBySlug, getPostSlugs } from '@/lib/content/posts';
-import { absoluteUrl } from '@/lib/seo';
+import { absoluteUrl, postCanonicalUrl } from '@/lib/seo';
 
 /**
  * The markdown representation of an essay.
@@ -40,7 +40,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
       'Content-Location': absoluteUrl(post.href),
-      Link: `<${absoluteUrl(post.href)}>; rel="canonical"`,
+      Link: `<${postCanonicalUrl(post)}>; rel="canonical"`,
       'X-Robots-Tag': 'noindex',
       'X-Markdown-Tokens': String(estimateTokens(body)),
       'Cache-Control': 'public, max-age=3600, s-maxage=3600',

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getAllPostMeta, getAllTags } from '@/lib/content/posts';
-import { SITE_URL } from '@/lib/seo';
+import { absoluteUrl, postCanonicalUrl, SITE_URL } from '@/lib/seo';
 
 /**
  * Only canonical, indexable, public URLs appear here.
@@ -34,7 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticRoutes,
-    ...posts.map((post) => ({
+    ...posts.filter((post) => postCanonicalUrl(post).replace(/\/$/, '') === absoluteUrl(post.href).replace(/\/$/, '')).map((post) => ({
       url: new URL(post.href, SITE_URL).toString(),
       lastModified: new Date(`${post.updated ?? post.date}T00:00:00.000Z`),
       changeFrequency: 'monthly' as const,

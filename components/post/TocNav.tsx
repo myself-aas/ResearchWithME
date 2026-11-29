@@ -42,7 +42,7 @@ export default function TocNav({ entries }: { entries: TocEntry[] }) {
       aria-labelledby="toc-heading"
       className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
     >
-      <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
             <ListTree className="h-4 w-4" aria-hidden="true" />
@@ -74,12 +74,12 @@ export default function TocNav({ entries }: { entries: TocEntry[] }) {
 
       <ul
         id="toc-sections"
-        className={`grid gap-2 border-t border-border bg-muted/40 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3 ${expanded ? '' : 'hidden'}`}
+        className={`grid grid-cols-1 gap-2 border-t border-border bg-muted/40 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3 ${expanded ? '' : 'hidden'}`}
       >
         {entries.map((entry, index) => {
           const isActive = active === entry.id;
           return (
-            <li key={entry.id} className={entry.level === 3 ? 'sm:pl-3 lg:pl-4' : undefined}>
+            <li key={entry.id} className={entry.level === 3 ? 'min-w-0 sm:pl-3 lg:pl-4' : 'min-w-0'}>
               <a
                 href={`#${entry.id}`}
                 aria-current={isActive ? 'location' : undefined}
@@ -97,7 +97,7 @@ export default function TocNav({ entries }: { entries: TocEntry[] }) {
                 >
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <span className="text-sm font-medium leading-snug">{entry.text}</span>
+                <span className="article-nav-title min-w-0 text-sm font-medium leading-snug">{entry.text}</span>
               </a>
             </li>
           );

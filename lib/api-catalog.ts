@@ -187,7 +187,7 @@ export function searchSpec(): OpenApiDocument {
       title: 'ResearchWithMe Search Index API',
       version: '1.0.0',
       description:
-        'The full-text half of the site search. Bodies live here so the search page stays small; the browser fetches once and matches locally — no query leaves the reader’s machine.',
+        'The full-text half of the site search. Bodies live here so the search page stays small; the browser fetches once and matches locally. Submitted or reloaded search URLs send the query to the server.',
     },
     servers: serverList(),
     paths: {

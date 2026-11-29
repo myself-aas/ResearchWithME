@@ -1,3 +1,4 @@
+import { checkMarkdown } from '../design/check-markdown.mjs';
 import { spawnSync } from 'node:child_process';
 import { withManagedServer } from '../design/production-server.mjs';
 
@@ -20,6 +21,7 @@ function checkBrowser(origin) {
 
 await withManagedServer(async origin => {
   await checkContent(origin);
+  await checkMarkdown(origin);
   checkBrowser(origin);
 }, {
   // The adapter seeds prerendered article responses into local KV before starting

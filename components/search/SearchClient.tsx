@@ -64,8 +64,7 @@ const SITE_DESTINATIONS: readonly SiteDestination[] = [
  * The page arrives with titles, descriptions, and tags inlined, so the first
  * paint already has results and typing filters instantly. Each post's body
  * lives in `/search-index.json` and is fetched on intent (focus, first
- * keystroke); until it lands, matches cover titles and topics. No query is
- * sent anywhere — the index comes to the reader.
+ * keystroke); until it lands, matches cover titles and topics. Typing stays local; a submitted or reloaded search URL reaches the server.
  */
 export default function SearchClient({
   docs,
@@ -193,7 +192,7 @@ export default function SearchClient({
       </p>
 
       {results.length === 0 && matchedDestinations.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-line bg-surface p-8 text-center">
+        <div className="r-card-information mt-10 text-center">
           <p className="font-serif text-xl font-semibold text-ink">Nothing matched that search.</p>
           <p className="mt-2 font-sans text-sm text-ink-secondary">
             Try a shorter phrase, a topic like “replication”, or browse the{' '}

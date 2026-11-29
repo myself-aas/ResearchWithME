@@ -34,7 +34,7 @@ export default function CodeBlock({
 
   return (
     <div className="group relative my-7">
-      <pre ref={preRef} className={className} {...props}>
+      <pre ref={preRef} className={`${className ?? ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`} {...props} tabIndex={0} role="region" aria-label="Code block, scroll horizontally to read">
         {children}
       </pre>
       <button

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ExternalLink, Gauge, Sparkles } from 'lucide-react';
 import { CHECKPOINTS, type CheckpointFact } from '@/lib/post/prithvi';
 
@@ -23,6 +23,7 @@ export default function CheckpointLadder({ initialCheckpoint = '600m-tl' }: { in
     ? initialCheckpoint
     : '600m-tl';
   const [selectedId, setSelectedId] = useState(initial);
+  const groupName = useId();
   const selected = CHECKPOINTS.find((checkpoint) => checkpoint.id === selectedId) as CheckpointFact;
   const maxParams = Math.max(...CHECKPOINTS.map((checkpoint) => checkpoint.params));
   const width = Math.max((selected.params / maxParams) * 100, 4);
@@ -40,25 +41,30 @@ export default function CheckpointLadder({ initialCheckpoint = '600m-tl' }: { in
       </div>
 
       <div className="px-5 py-5">
-        <ul className="flex flex-wrap gap-2" role="listbox" aria-label="Released checkpoints">
-          {CHECKPOINTS.map((checkpoint) => (
-            <li key={checkpoint.id}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={checkpoint.id === selectedId}
-                onClick={() => setSelectedId(checkpoint.id)}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+        <fieldset>
+          <legend className="sr-only">Released checkpoints</legend>
+          <div className="flex flex-wrap gap-2">
+            {CHECKPOINTS.map((checkpoint) => (
+              <label key={checkpoint.id}>
+                <input
+                  type="radio"
+                  name={groupName}
+                  value={checkpoint.id}
+                  checked={checkpoint.id === selectedId}
+                  onChange={() => setSelectedId(checkpoint.id)}
+                  className="peer sr-only"
+                />
+                <span className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 font-mono text-xs font-semibold transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus ${
                   checkpoint.id === selectedId
                     ? 'border-brand bg-brand text-on-primary'
                     : 'border-line bg-canvas text-ink-secondary hover:border-brand hover:text-ink'
-                }`}
-              >
-                {checkpoint.label}
-              </button>
-            </li>
-          ))}
-        </ul>
+                }`}>
+                  {checkpoint.label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <div className="mt-6">
           <div

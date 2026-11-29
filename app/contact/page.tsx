@@ -73,7 +73,7 @@ export default function ContactPage() {
             {channels.map((channel) => {
               const Icon = channel.icon;
               return (
-                <li key={channel.title} className="flex flex-col rounded-2xl border border-line bg-surface p-5">
+                <li key={channel.title} className="r-card-information flex flex-col">
                   <Icon className="h-5 w-5 text-brand" aria-hidden="true" />
                   <h3 className="mt-3 font-sans text-base font-semibold text-ink">{channel.title}</h3>
                   <p className="mt-2 flex-1 font-sans text-sm leading-relaxed text-ink-secondary">{channel.body}</p>

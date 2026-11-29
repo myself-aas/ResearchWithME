@@ -27,6 +27,7 @@
     }
   },
   "card": {
+    "overlayOpacity": 0.94,
     "capabilities": [
       "bg",
       "text",
@@ -41,6 +42,23 @@
         "border": "hair",
         "radius": "xl",
         "space": 6
+      },
+      "information": {
+        "bg": "bg-surface",
+        "text": "text-ink",
+        "border": "hair",
+        "radius": "xl",
+        "space": 6
+      },
+      "editorial": {
+        "bg": "bg-surface",
+        "border": "hair",
+        "radius": "xl"
+      },
+      "compact": {
+        "bg": "bg-surface",
+        "border": "hair",
+        "radius": "xl"
       }
     }
   },

@@ -4,7 +4,7 @@ import SeasonScrubber from '@/components/post/SeasonScrubber';
 import CheckpointLadder from '@/components/post/CheckpointLadder';
 import PrithviExplorer from '@/components/post/PrithviExplorer';
 import { FloodResultsChart, PastisResultsChart } from '@/components/post/PrithviResultsCharts';
-import WipeCompare from '@/components/library/WipeCompare';
+import { WIPE_COMPARE_DEFINITION } from './wipe-definition';
 import TradeoffPad from '@/components/library/TradeoffPad';
 import RacePlayback from '@/components/library/RacePlayback';
 import LensPeek from '@/components/library/LensPeek';
@@ -31,7 +31,6 @@ import {
   RACE_PLAYBACK_FIXTURE,
   SELF_CHECK_QUIZ_FIXTURE,
   TRADEOFF_PAD_FIXTURE,
-  WIPE_COMPARE_FIXTURE,
 } from './fixtures';
 
 /**
@@ -164,18 +163,7 @@ export const FIGURES = [
     defaults: {},
     keywords: ['pastis', 'crop segmentation'],
   },
-  {
-    toolName: 'show_wipe_compare',
-    mdxName: 'WipeCompare',
-    title: 'Wipe compare',
-    archetype: 'drag-wipe-comparison',
-    blurb: 'A draggable vertical boundary wipes between two full fields — direct manipulation of a viewport split.',
-    status: 'library',
-    posts: [],
-    component: WipeCompare as FigureComponent,
-    defaults: { ...WIPE_COMPARE_FIXTURE },
-    keywords: ['wipe', 'before and after', 'compare two', 'boundary', 'side by side'],
-  },
+  WIPE_COMPARE_DEFINITION,
   {
     toolName: 'show_tradeoff_pad',
     mdxName: 'TradeoffPad',

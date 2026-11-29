@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, Hash } from 'lucide-react';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
-import { getAllTags } from '@/lib/content/posts';
+import { getAllPostMeta, getAllTags } from '@/lib/content/posts';
+import { selectTopicCovers } from '@/lib/content/topic-covers';
+import { TopicCard } from '@/components/design/EditorialCard';
 import { pageMetadata } from '@/lib/seo';
 import { jsonLdScript, tagIndexJsonLd } from '@/lib/seo/jsonld';
 
@@ -16,6 +16,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function TagsPage() {
   const tags = getAllTags();
+  const topicCovers = selectTopicCovers(tags, getAllPostMeta());
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
@@ -37,28 +38,14 @@ export default function TagsPage() {
         </header>
 
         {tags.length === 0 ? (
-          <p className="mt-10 rounded-2xl border border-line bg-surface p-8 font-sans text-sm text-ink-secondary">
+          <p className="r-card-information mt-10 font-sans text-sm text-ink-secondary">
             No topics yet. Tags appear here as soon as a post declares them in its frontmatter.
           </p>
         ) : (
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {tags.map((tag) => (
-              <li key={tag.slug}>
-                <Link
-                  href={`/tags/${tag.slug}`}
-                  className="group flex h-full items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <Hash className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                    <span className="truncate font-serif text-lg font-semibold text-ink group-hover:text-brand">
-                      {tag.tag}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-2 font-mono text-xs text-ink-secondary">
-                    {tag.count}
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                </Link>
+            {tags.map((tag, index) => (
+              <li key={tag.slug} className="min-w-0">
+                <TopicCard topic={tag} post={topicCovers[index]} compact />
               </li>
             ))}
           </ul>

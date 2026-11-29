@@ -9,6 +9,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import MdxContent from '@/components/mdx/MdxContent';
 import ReadingProgress from '@/components/ReadingProgress';
 import TocNav from '@/components/post/TocNav';
+import { EditorialCard } from '@/components/design/EditorialCard';
 import PostCover from '@/components/post/PostCover';
 import FAQAccordion from '@/components/post/FAQAccordion';
 import CiteBox from '@/components/post/CiteBox';
@@ -49,6 +50,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     tags: post.tags,
     noIndex: post.draft,
     markdownPath: `${post.href}/markdown`,
+    canonical: post.canonical,
   });
 }
 
@@ -100,8 +102,8 @@ export default async function PostPage({ params }: PostPageProps) {
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
         <Breadcrumbs crumbs={crumbs} className="mb-8" />
 
-        <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-14">
-          <article aria-labelledby="post-title" className="min-w-0">
+        <div className="grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-14">
+          <article aria-labelledby="post-title" className="article-content min-w-0">
             {/* Minimalist hero, one order for every cover style: the title and a
                 single quiet byline row sit above the cover image. The dense
                 furniture (badge, word count, tag chips, description block,
@@ -179,7 +181,7 @@ export default async function PostPage({ params }: PostPageProps) {
             )}
 
             <footer className="mx-auto mt-10 max-w-[68ch]">
-              <div className="rounded-3xl border border-border bg-gradient-to-br from-card via-card to-muted/60 p-5 shadow-xs sm:p-7">
+              <div className="r-card-information shadow-xs">
                 <div className="flex items-center gap-3">
                   <Image
                     src={AUTHOR.avatar}
@@ -208,17 +210,17 @@ export default async function PostPage({ params }: PostPageProps) {
               </div>
             </footer>
 
-            <nav aria-label="More essays" className="mx-auto mt-8 grid max-w-[68ch] gap-3 sm:grid-cols-2">
+            <nav aria-label="More essays" className="mx-auto mt-8 grid grid-cols-1 max-w-[68ch] gap-3 sm:grid-cols-2">
               {newer ? (
                 <Link
                   href={newer.href}
-                  className="group rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="r-card-information group transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <span className="flex items-center gap-1 font-mono text-[0.6875rem] uppercase tracking-wider text-muted-foreground">
                     <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                     Newer
                   </span>
-                  <span className="mt-1.5 block font-serif text-lg font-semibold leading-snug text-foreground group-hover:text-primary">
+                  <span className="article-nav-title mt-1.5 block font-serif text-lg font-semibold leading-snug text-foreground group-hover:text-primary">
                     {newer.title}
                   </span>
                 </Link>
@@ -234,7 +236,7 @@ export default async function PostPage({ params }: PostPageProps) {
                     Older
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </span>
-                  <span className="mt-1.5 block font-serif text-lg font-semibold leading-snug text-foreground group-hover:text-primary">
+                  <span className="article-nav-title mt-1.5 block font-serif text-lg font-semibold leading-snug text-foreground group-hover:text-primary">
                     {older.title}
                   </span>
                 </Link>
@@ -250,20 +252,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {related.map((item) => (
                     <li key={item.slug} className="min-w-0 break-words">
-                      <Link
-                        href={item.href}
-                        className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                      >
-                        <span className="font-mono text-xs text-muted-foreground">
-                          {formatDateShort(item.date)} · {readingTimeLabel(item.readingTimeMinutes)}
-                        </span>
-                        <span className="mt-2 font-serif text-lg font-semibold leading-snug text-foreground group-hover:text-primary">
-                          {item.title}
-                        </span>
-                        <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">
-                          {item.description}
-                        </span>
-                      </Link>
+                      <EditorialCard post={item} variant="compact" />
                     </li>
                   ))}
                 </ul>
@@ -271,7 +260,7 @@ export default async function PostPage({ params }: PostPageProps) {
             )}
           </article>
 
-          <aside aria-label="Essay tools" className="h-fit space-y-4 xl:sticky xl:top-24">
+          <aside aria-label="Essay tools" className="min-w-0 h-fit space-y-4 xl:sticky xl:top-24">
             <CiteBox citation={citation} bibtex={bibtex} markdown={markdownCitation} />
             <p className="rounded-2xl border border-border bg-card p-5 font-sans text-xs leading-relaxed text-muted-foreground">
               Licensed{' '}
