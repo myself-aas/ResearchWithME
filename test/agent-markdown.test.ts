@@ -14,8 +14,13 @@ describe('wantsMarkdown (Accept negotiation)', () => {
     expect(wantsMarkdown('text/markdown')).toBe(true);
   });
   it('accepts text/markdown among other options, with parameters', () => {
-    expect(wantsMarkdown('text/html, text/markdown;q=0.9')).toBe(true);
+    expect(wantsMarkdown('text/html;q=0.5, text/markdown;q=0.9')).toBe(true);
     expect(wantsMarkdown('text/markdown, application/json')).toBe(true);
+  });
+  it('respects disabled and less preferred markdown', () => {
+    expect(wantsMarkdown('text/markdown;q=0, text/html')).toBe(false);
+    expect(wantsMarkdown('text/html, text/markdown;q=0.9')).toBe(false);
+    expect(wantsMarkdown('text/markdown;q=bogus')).toBe(false);
   });
   it('is case-insensitive on the media type', () => {
     expect(wantsMarkdown('TEXT/MARKDOWN')).toBe(true);
@@ -155,6 +160,14 @@ describe('htmlToAgentMarkdown', () => {
     expect(markdown).not.toContain('tracker()');
     expect(markdown.trimEnd().endsWith('```json\n{"@context":"https://schema.org","@type":"Article"}\n```')).toBe(true);
     expect(tokens).toBe(estimateTokens(markdown));
+  });
+
+  it('preserves article and page headers while stripping site chrome', () => {
+    const { markdown } = htmlToAgentMarkdown('<header>Navigation</header><main><article><header><h1>Essay title</h1><p>By the author</p></header><p>Body.</p></article></main><footer>Site footer</footer>');
+    expect(markdown).toContain('# Essay title');
+    expect(markdown).toContain('By the author');
+    expect(markdown).not.toContain('Navigation');
+    expect(markdown).not.toContain('Site footer');
   });
 
   it('omits frontmatter when the page carries no supported meta', () => {

@@ -49,6 +49,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     tags: post.tags,
     noIndex: post.draft,
     markdownPath: `${post.href}/markdown`,
+    canonical: post.canonical,
   });
 }
 

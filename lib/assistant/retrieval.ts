@@ -162,8 +162,8 @@ export function composeAnswer(query: string, hits: RetrievalHit[], fallbackDoc?:
   const trimmed = query.trim();
   if (hits.length === 0) {
     const latest = fallbackDoc
-      ? ` The closest published essay is [${fallbackDoc.title}](${fallbackDoc.href}) — try it, or use [Search](/search?q=${encodeURIComponent(trimmed)}) for a ranked list.`
-      : ` Use [Search](/search?q=${encodeURIComponent(trimmed)}) for a ranked list of the archive instead.`;
+      ? ` The closest published essay is [${fallbackDoc.title}](${fallbackDoc.href}) — try it, or use [Search](/search) for a ranked list.`
+      : ` Use [Search](/search) for a ranked list of the archive instead.`;
     return [
       `I could not find that in the published essays, and I only quote what is published — I do not improvise.${latest}`,
       '',

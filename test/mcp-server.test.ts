@@ -172,6 +172,12 @@ describe('MCP server at /mcp', () => {
     expect(result.content[0].text).toMatch(/match\(es\)/);
   });
 
+  it('finds text appearing after the old search-index cutoff', async () => {
+    const response = await callMcp('tools/call', { name: 'search_articles', arguments: { query: 'quadratically' } });
+    const result = response.result as { content: { text: string }[] };
+    expect(result.content[0].text).toContain('/blog/prithvi-eo-2-0-multi-temporal-foundation-model');
+  });
+
   it('calls get_llms_index and returns the index text', async () => {
     const response = await callMcp('tools/call', { name: 'get_llms_index', arguments: {} });
     const result = response.result as { content: { type: string; text: string }[]; isError?: boolean };

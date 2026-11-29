@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { CORE_SCHEMA, load as loadYaml } from 'js-yaml';
 import { frontmatterSchema } from './schema';
 import type { Post } from './types';
 
@@ -52,7 +53,9 @@ function formatIssues(error: { issues: Array<{ path: PropertyKey[]; message: str
 function readPost(filePath: string, includeDrafts: boolean): Post | null {
   const fileName = path.basename(filePath);
   const raw = fs.readFileSync(filePath, 'utf8');
-  const parsed = matter(raw);
+  // Preserve unquoted YAML dates as strings: js-yaml's default timestamp
+  // parser normalizes impossible dates before our validator can reject them.
+  const parsed = matter(raw, { engines: { yaml: (text: string) => loadYaml(text, { schema: CORE_SCHEMA }) as object } });
   const result = frontmatterSchema.safeParse(parsed.data);
 
   if (!result.success) {

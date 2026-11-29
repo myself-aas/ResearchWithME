@@ -54,7 +54,7 @@ export default async function SearchPage({
           <h1 className="font-serif text-4xl font-bold tracking-tight text-ink sm:text-5xl">Search</h1>
           <p className="mt-3 font-sans text-base leading-relaxed text-ink-secondary">
             Titles and topics match instantly; full text is matched in your browser after the archive
-            index loads from this site. No query is ever sent to a server.
+            index loads from this site. Typing stays on your device; submitting, sharing, or reloading a search URL sends the query to the site.
           </p>
         </header>
 

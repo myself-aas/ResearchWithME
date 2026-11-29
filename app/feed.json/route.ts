@@ -1,4 +1,4 @@
-import { getAllPostMeta } from '@/lib/content/posts';
+import { getAllPosts, toPlainText } from '@/lib/content/posts';
 import { absoluteUrl } from '@/lib/seo';
 import { AUTHOR, SITE } from '@/lib/site';
 
@@ -9,7 +9,7 @@ import { AUTHOR, SITE } from '@/lib/site';
 export const dynamic = 'force-static';
 
 export function GET() {
-  const posts = getAllPostMeta();
+  const posts = getAllPosts();
 
   const feed = {
     version: 'https://jsonfeed.org/version/1.1',
@@ -24,6 +24,7 @@ export function GET() {
       url: absoluteUrl(post.href),
       title: post.title,
       summary: post.description,
+      content_text: toPlainText(post.body),
       date_published: `${post.date}T00:00:00.000Z`,
       ...(post.updated ? { date_modified: `${post.updated}T00:00:00.000Z` } : {}),
       tags: post.tags,

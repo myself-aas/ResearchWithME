@@ -15,10 +15,14 @@ npm run new -- "How I read a benchmark"          # draft, dated today
 npm run new -- "How I read a benchmark" --publish
 ```
 
-That creates `content/posts/how-i-read-a-benchmark.mdx`. Edit it, then:
+That creates `content/posts/how-i-read-a-benchmark.mdx`. Edit it, then regenerate the
+published snapshot and run the checks before committing both files:
 
 ```bash
-git add content/posts/how-i-read-a-benchmark.mdx
+npm run content:gen
+npm run quality
+npm run build && npm run check:site
+git add content/posts/how-i-read-a-benchmark.mdx lib/content/snapshot.generated.ts
 git commit -m "Publish: how I read a benchmark"
 git push
 ```
@@ -35,7 +39,7 @@ npm run dev        # http://localhost:3000
 npm run build && npm start
 ```
 
-Node 20.9 or newer. `package-lock.json` is the only lockfile and CI installs with `npm ci`.
+Node 22 or newer (including the Cloudflare Worker tooling). `package-lock.json` is the only lockfile and CI installs with `npm ci`.
 `next.config.ts` sets `output: 'standalone'` because the OpenNext adapter bundles from
 `.next/standalone`. `next start` still serves the build for verification (it prints a warning about
 standalone mode), but the closest thing to the deployed app is:
@@ -76,8 +80,10 @@ Old URLs redirect in one hop: `/posts` and `/posts/:slug` → `/blog`, `/post/:s
 content/posts/*.mdx
         │
         ▼
-lib/content/posts.ts ── fs read + gray-matter + Zod validation
-        │               reading time, slug, tags, related posts, archive
+lib/content/load.ts ── fs read + gray-matter + Zod validation
+        │               npm run content:gen → published snapshot
+        ▼
+lib/content/posts.ts ── snapshot in production; filesystem in development
         ▼
 app/blog/[slug]/page.tsx ── generateStaticParams + MdxContent
         │                     remark-gfm → rehype-slug → autolink → highlight
@@ -91,8 +97,7 @@ static HTML + RSC payload, RSS, sitemap, search index, OG image
   production builds.
 - **Static output** — post pages, tag pages, OG images, RSS, and the sitemap are generated at build
   time. `dynamicParams = false` means an unknown slug is a real 404.
-- **Bundling** — `outputFileTracingIncludes` carries `content/` into the standalone/OpenNext bundle,
-  so the Worker can read the same files the build did.
+- **Bundling** — production queries use the committed, validated snapshot in `lib/content/snapshot.generated.ts`; the Worker does not depend on a runtime filesystem.
 
 ## MDX
 
@@ -166,6 +171,8 @@ npm run upload      # build and upload a version without promoting it
 
 - `scripts/check-production-env.mjs` runs before `deploy`/`upload` and refuses to ship a build whose
   `NEXT_PUBLIC_SITE_URL` is missing, non-HTTPS, or still pointing at localhost.
+- Negotiable HTML and Markdown responses use `no-store`: Next.js can omit `Vary: Accept` from prerendered HTML, so caching both representations at a shared URL would be unsafe. The search index uses a five-minute shared-cache TTL; browser-cached indexes and feeds can remain stale for up to one hour. CDN rules must respect these headers. Verify updates on the public host after deployment, and explicitly purge any overriding CDN cache for urgent corrections.
+- Markdown negotiation on Workers uses `WORKER_SELF_REFERENCE`; hosted Worker previews without service bindings return 503 for negotiated Markdown (the dedicated `/blog/<slug>/markdown` URLs still work). Local Node servers use loopback and `PORT` (default 3000); set `PORT` when running on another port.
 - `NEXT_PUBLIC_SITE_URL` is compiled into metadata, canonical links, JSON-LD, the sitemap, and RSS.
   It defaults to `https://researchwith.me`; `.env.production` pins the production origin.
 - CI builds run `npm run build` on Cloudflare Workers Builds: production on `main`, previews on every

@@ -64,8 +64,7 @@ const SITE_DESTINATIONS: readonly SiteDestination[] = [
  * The page arrives with titles, descriptions, and tags inlined, so the first
  * paint already has results and typing filters instantly. Each post's body
  * lives in `/search-index.json` and is fetched on intent (focus, first
- * keystroke); until it lands, matches cover titles and topics. No query is
- * sent anywhere — the index comes to the reader.
+ * keystroke); until it lands, matches cover titles and topics. Typing stays local; a submitted or reloaded search URL reaches the server.
  */
 export default function SearchClient({
   docs,

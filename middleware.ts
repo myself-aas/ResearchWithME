@@ -23,46 +23,44 @@ import { NextResponse, type NextRequest } from 'next/server';
  * by the matcher.
  */
 
-/** True when `text/markdown` is offered in the Accept header. */
+/** Prefer Markdown only when explicitly offered with a nonzero quality. */
 export function wantsMarkdown(accept: string | null | undefined): boolean {
   if (!accept) return false;
-  return accept
-    .split(',')
-    .map((part) => part.trim().split(';')[0].trim().toLowerCase())
-    .some((media) => media === 'text/markdown');
+  let markdown = -1;
+  let html = -1;
+  for (const part of accept.split(',')) {
+    const [media, ...params] = part.trim().toLowerCase().split(';').map((value) => value.trim());
+    const quality = params.find((param) => param.startsWith('q='));
+    const raw = quality ? quality.slice(2) : '1';
+    const q = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.test(raw) ? Number(raw) : 0;
+    if (media === 'text/markdown') markdown = Math.max(markdown, q);
+    if (media === 'text/html') html = Math.max(html, q);
+  }
+  return markdown > 0 && markdown >= html;
 }
 
-/**
- * Internal route that performs the actual conversion. The marker header
- * keeps a rewritten request from being rewritten again if the matcher
- * config ever drifts.
- */
 const INTERNAL_ROUTE = '/api/agent-markdown';
-const INTERNAL_MARKER = 'x-internal-agent-markdown';
-/** Request header carrying the original target path + search. */
 const TARGET_HEADER = 'x-agent-markdown-target';
 
 export async function middleware(request: NextRequest) {
   if (!wantsMarkdown(request.headers.get('accept'))) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    response.headers.append('Vary', 'Accept');
+    return response;
   }
 
-  // Never rewrite the internal conversion route back to itself.
-  if (request.nextUrl.pathname === INTERNAL_ROUTE || request.headers.get(INTERNAL_MARKER)) {
-    return NextResponse.next();
-  }
-
-  // Forward the original target on the rewritten request. Headers set on
-  // the middleware response are copied onto the forwarded request by the
-  // server (except forbidden ones), so the internal route can read it.
-  const target = request.nextUrl.pathname + request.nextUrl.search;
-  const rewrite = NextResponse.rewrite(new URL(INTERNAL_ROUTE, request.nextUrl.origin));
-  rewrite.headers.set(TARGET_HEADER, target);
-  return rewrite;
+  // Pass the target as a *request* header, overwriting any client-supplied value.
+  const headers = new Headers(request.headers);
+  headers.set(TARGET_HEADER, request.nextUrl.pathname + request.nextUrl.search);
+  const response = NextResponse.rewrite(new URL(INTERNAL_ROUTE, request.nextUrl.origin), {
+    request: { headers },
+  });
+  response.headers.append('Vary', 'Accept');
+  return response;
 }
 
 export const config = {
   matcher: [
-    '/((?!_next/(?:static|image|data|chunks)|api/|mcp(?:/|$)|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|css|js|mjs|woff2?|ttf|eot|json|xml|txt|webmanifest|md)$).*)',
+    '/((?!_next/(?:static|image|data|chunks)|blog/[^/]+/markdown(?:/|$)|api/|mcp(?:/|$)|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|css|js|mjs|woff2?|ttf|eot|json|xml|txt|webmanifest|md)$).*)',
   ],
 };
