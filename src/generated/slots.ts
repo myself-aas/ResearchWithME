@@ -23,18 +23,45 @@ export const slots = {
     "data-slot": "writing.lead",
     "data-span-xs": 1,
     "data-span-md": 2,
-    "data-span-lg": 7,
-    "data-span-xl": 7,
-    "data-span-2xl": 7
+    "data-span-lg": 8,
+    "data-span-xl": 8,
+    "data-span-2xl": 8
   },
-  "writing.list": {
-    "className": "r-slot r-slot-writing-list",
-    "data-slot": "writing.list",
+  "writing.second": {
+    "className": "r-slot r-slot-writing-second",
+    "data-slot": "writing.second",
     "data-span-xs": 1,
-    "data-span-md": 2,
-    "data-span-lg": 5,
-    "data-span-xl": 5,
-    "data-span-2xl": 5
+    "data-span-md": 1,
+    "data-span-lg": 4,
+    "data-span-xl": 4,
+    "data-span-2xl": 4
+  },
+  "writing.third": {
+    "className": "r-slot r-slot-writing-third",
+    "data-slot": "writing.third",
+    "data-span-xs": 1,
+    "data-span-md": 1,
+    "data-span-lg": 4,
+    "data-span-xl": 4,
+    "data-span-2xl": 4
+  },
+  "writing.fourth": {
+    "className": "r-slot r-slot-writing-fourth",
+    "data-slot": "writing.fourth",
+    "data-span-xs": 1,
+    "data-span-md": 1,
+    "data-span-lg": 4,
+    "data-span-xl": 4,
+    "data-span-2xl": 4
+  },
+  "writing.more": {
+    "className": "r-slot r-slot-writing-more",
+    "data-slot": "writing.more",
+    "data-span-xs": 1,
+    "data-span-md": 1,
+    "data-span-lg": 4,
+    "data-span-xl": 4,
+    "data-span-2xl": 4
   },
   "topics.first": {
     "className": "r-slot r-slot-topics-first",

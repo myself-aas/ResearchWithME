@@ -6,7 +6,10 @@ import { tagToSlug } from '@/lib/content/slug';
 import { coverMedia } from '@/src/generated/media';
 import PostCover from '@/components/post/PostCover';
 
-export const HOME_LEAD_SIZES = '(min-width: 1280px) 693px, (min-width: 1024px) 55vw, (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)';
+/** Homepage bento: the writing.lead slot spans 8 of 12 desktop columns. */
+export const HOME_LEAD_SIZES = '(min-width: 1280px) 800px, (min-width: 1024px) 630px, (min-width: 768px) 720px, calc(100vw - 32px)';
+/** Homepage bento: the equal tiles span 4 of 12 desktop columns. */
+export const HOME_BENTO_SIZES = '(min-width: 1280px) 384px, (min-width: 1024px) 299px, (min-width: 768px) 348px, calc(100vw - 32px)';
 
 /** Media is decorative here: the linked title supplies the card's meaning. */
 function CardMedia({ post, priority = false, sizes }: { post?: PostMeta; priority?: boolean; sizes: string }) {

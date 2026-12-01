@@ -21,9 +21,9 @@ describe('reme v4 manifest and generator', () => {
     expect(() => validateDesign(d)).toThrow(/xs/);
   });
   it('rejects overspans, missing primitive references and missing empty translations', () => {
-    // The hero rows are stacked full-width singles; the paired writing row
-    // (7/5) is the mutation that trips the row-sum gate.
-    const a = clone(); a.layout['writing.lead'].lg = 8;
+    // The hero rows are stacked full-width singles; the bento lead row
+    // (8+4) is the mutation that trips the row-sum gate.
+    const a = clone(); a.layout['writing.lead'].lg = 9;
     expect(() => validateDesign(a)).toThrow(/I2/);
     const b = clone(); b.section[0].slots[0].primitive = 'unknown';
     expect(() => validateDesign(b)).toThrow(/I9/);

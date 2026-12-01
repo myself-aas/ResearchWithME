@@ -5,7 +5,13 @@ export const layout = {
   // The hero is two stacked full-width rows: the statement row, then the
   // featured essay carousel. No side-by-side hero split remains.
   'hero.text': full, 'hero.visual': full,
-  'writing.lead': split(7), 'writing.list': split(5),
+  // Recent writing is a bento mosaic: the lead essay spans eight columns
+  // beside one card, then three equal cards and the archive tile below.
+  'writing.lead': { xs: 1, md: 2, lg: 8, xl: 8, '2xl': 8 },
+  'writing.second': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
+  'writing.third': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
+  'writing.fourth': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
+  'writing.more': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
   'topics.first': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
   'topics.second': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
   'topics.third': split(4),
@@ -40,8 +46,17 @@ const triple = (a: keyof typeof layout, b: keyof typeof layout, c: keyof typeof 
 const stack = (a: keyof typeof layout, b: keyof typeof layout) => ({
   xs: [[a], [b]], md: [[a], [b]], lg: [[a], [b]], xl: [[a], [b]], '2xl': [[a], [b]],
 });
+// Recent writing rows: phones stack, tablets pair the smaller tiles, and
+// desktop tiles the 12-column grid exactly (8+4, then 4+4+4) with no holes.
+const writingRows = {
+  xs: [['writing.lead'], ['writing.second'], ['writing.third'], ['writing.fourth'], ['writing.more']],
+  md: [['writing.lead'], ['writing.second', 'writing.third'], ['writing.fourth', 'writing.more']],
+  lg: [['writing.lead', 'writing.second'], ['writing.third', 'writing.fourth', 'writing.more']],
+  xl: [['writing.lead', 'writing.second'], ['writing.third', 'writing.fourth', 'writing.more']],
+  '2xl': [['writing.lead', 'writing.second'], ['writing.third', 'writing.fourth', 'writing.more']],
+} as const;
 export const layoutRows = [
-  stack('hero.text', 'hero.visual'), pair('writing.lead', 'writing.list'),
+  stack('hero.text', 'hero.visual'), writingRows,
   triple('topics.first', 'topics.second', 'topics.third'), pair('figure.frame', 'figure.notes'),
   triple('datasets.first', 'datasets.second', 'datasets.third'),
   pair('archive.filters', 'archive.feed'), pair('article.body', 'article.toc'),

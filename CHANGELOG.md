@@ -6,6 +6,13 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The homepage "Recent writing" section is a responsive bento grid of editorial cards: the lead
+  essay spans eight desktop columns beside one card, then three equal cards and a new "All essays"
+  archive tile (the generated `r-card` default variant with the `r-topic` link treatment) tile the
+  grid exactly — 8+4 then 4+4+4 with no holes. Tablets show the lead full-width above paired tiles;
+  phones stack. Four essays are shown (as before, the featured essay stays in the hero); image
+  `sizes` were recomputed for the new spans (`HOME_LEAD_SIZES`, `HOME_BENTO_SIZES`), the
+  `writing.list` slot retired, and the manifest rows/documention/fixtures regenerated.
 - Editorial cards no longer render the standfirst description: the overlay keeps the mono meta line,
   serif linked title, optional topics, and the "Read article" action (topic cards unchanged). The
   unused `.r-editorial-description` rule is removed from the generated surfaces, and the image

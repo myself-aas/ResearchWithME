@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import HomeHero from '@/components/post/HomeHero';
-import { Control, DesignSlot, Status, WritingRow } from '@/components/design/Primitives';
-import { EditorialCard, TopicCard, HOME_LEAD_SIZES } from '@/components/design/EditorialCard';
+import { Control, DesignSlot, Status } from '@/components/design/Primitives';
+import { EditorialCard, TopicCard, HOME_LEAD_SIZES, HOME_BENTO_SIZES } from '@/components/design/EditorialCard';
 import { selectTopicCovers } from '@/lib/content/topic-covers';
 import { getAllPostMeta, getAllTags, getFeaturedPost, getSearchIndex } from '@/lib/content/posts';
 import { suggestPrompts } from '@/lib/assistant/suggestions';
@@ -39,10 +40,17 @@ export default function HomePage() {
         <DesignSlot name="writing.lead">
           {lead ? <EditorialCard post={lead} variant="wide" sizes={HOME_LEAD_SIZES} /> : <p className="r-body">{design.locales.en['writing.empty']}</p>}
         </DesignSlot>
-        <DesignSlot name="writing.list"><div className="r-flow r-flow-wide">
-          {rest.map(post => <WritingRow key={post.slug} post={post} />)}
-          <Control href="/blog" secondary>All essays</Control>
-        </div></DesignSlot>
+        {([['writing.second', rest[0]], ['writing.third', rest[1]], ['writing.fourth', rest[2]]] as const).map(([slot, post]) =>
+          <DesignSlot key={slot} name={slot}>
+            {post ? <EditorialCard post={post} variant="wide" sizes={HOME_BENTO_SIZES} /> : null}
+          </DesignSlot>)}
+        <DesignSlot name="writing.more">
+          <Link href="/blog" className="r-card r-topic">
+            <p className="r-meta r-muted">Browse every close reading</p>
+            <span className="r-h3">All essays</span>
+            <ArrowRight className="r-icon" aria-hidden="true" />
+          </Link>
+        </DesignSlot>
       </>;
       case 'topics': return <>
         {(['topics.first', 'topics.second', 'topics.third'] as const).map((slot, i) => <DesignSlot key={slot} name={slot}>
