@@ -18,7 +18,10 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   hidden tabs, and any manual interaction, is toggled by a visible Pause/Play control, and is
   disabled under `prefers-reduced-motion`; story progress segments are 44px labelled buttons with
   `aria-current`, inactive slides are `inert`, and slide changes are announced through a polite
-  live region once autoplay is off.
+  live region once autoplay is off. The no-JS header rule moves from `position: static` to
+  `relative` (the banner now extends behind the header, and a static header ignores `z-index`, so
+  the noscript nav would be unclickable), and slide text gains `overflow-wrap: break-word` so long
+  essay words cannot push the page past 320px at 200% text size.
 - Manifest changes behind it: `hero.text`/`hero.visual` now span the full grid at every tier with
   stacked rows, the hero h1 scale is monotonic (32 → 44 → 44 → 52 → 52, replacing the approved 41px
   lg dip that existed only because the old 5/7 text column narrowed), and the visual slot's

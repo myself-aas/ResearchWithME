@@ -175,13 +175,13 @@ export default function HeroCarousel({ posts, text }: { posts: PostMeta[]; text:
               naturally inside the banner. */}
           <h2 className="sr-only">{label}</h2>
           <div {...slots['hero.visual']} className={`${slots['hero.visual'].className} pointer-events-auto`}>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-code-panel-text/80">
+            <p className="break-words font-mono text-xs uppercase tracking-[0.18em] text-code-panel-text/80">
               {post.featured ? 'Featured study · ' : ''}{formatDateShort(post.date)} · {readingTimeLabel(post.readingTimeMinutes)}
             </p>
-            <h3 className="font-serif text-3xl font-semibold leading-tight text-code-panel-text sm:text-4xl">
+            <h3 className="break-words font-serif text-3xl font-semibold leading-tight text-code-panel-text sm:text-4xl">
               <Link href={post.href} prefetch={false} className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-code-panel-text">{post.title}</Link>
             </h3>
-            <p className="line-clamp-2 max-w-prose font-sans text-sm leading-relaxed text-code-panel-text/90 sm:line-clamp-3 sm:text-base">{post.description}</p>
+            <p className="line-clamp-2 max-w-prose break-words font-sans text-sm leading-relaxed text-code-panel-text/90 sm:line-clamp-3 sm:text-base">{post.description}</p>
             <Link
               href={post.href}
               prefetch={false}

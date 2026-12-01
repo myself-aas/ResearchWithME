@@ -455,7 +455,7 @@
 .reme-page > footer { background: var(--bg-canvas); }
 .reme-page > header { z-index: var(--z-sticky); }
 .reme-page > header > div { block-size: var(--header-h); }
-.r-noscript-nav { display: flex; flex-wrap: wrap; gap: var(--space-4); padding-inline: var(--space-4); } .r-noscript-nav a { display: inline-flex; align-items: center; min-block-size: var(--target-min); min-inline-size: var(--target-min); } header:has(.r-noscript-nav) { position: static; }
+.r-noscript-nav { display: flex; flex-wrap: wrap; gap: var(--space-4); padding-inline: var(--space-4); } .r-noscript-nav a { display: inline-flex; align-items: center; min-block-size: var(--target-min); min-inline-size: var(--target-min); } header:has(.r-noscript-nav) { position: relative; }
 .r-chrome-width { inline-size: min(calc(100% - 2 * var(--pad, 16px)), 1216px); margin-inline: auto; }
 @media (prefers-contrast: more) { :root { --border-line: var(--border-strong); } .reme-page .r-card, .reme-page .r-field { border-width: var(--border-width-strong); } }
 @media (forced-colors: active) { .reme-page :is(.r-card, .r-control-primary, .r-control-secondary, .r-field) { border: 1px solid CanvasText; } }
@@ -463,7 +463,7 @@
 :lang(bn) .reme-page { font-family: var(--v4-font-bn); letter-spacing: normal; text-transform: none; hyphens: none; line-height: 1.7; }
 :lang(bn) .reme-page :is(.r-body,.r-meta,.r-input) { font-family: var(--v4-font-bn); line-height: 1.7; font-synthesis: none; }
 :lang(bn) .reme-page :is(h1,h2,h3) { font-family: var(--v4-font-bn); line-height: 1.35; font-synthesis: none; }
-@media (orientation: landscape) and (max-height: 480px) { .reme-page > header { position: static; } .reme-page .r-hero-banner { min-block-size: 0; } }
+@media (orientation: landscape) and (max-height: 480px) { .reme-page > header { position: relative; } .reme-page .r-hero-banner { min-block-size: 0; } }
 @media print { .reme-page { background: Canvas; color: CanvasText; } .reme-page :is(.r-control-primary,.r-control-secondary) { display: none; } .reme-page a[href^='http']::after { content: ' (' attr(href) ')'; } .reme-page .r-card { border-color: CanvasText; } }
 
 /* Editorial cards use fixed light-mode ink/paper so the text surface is
