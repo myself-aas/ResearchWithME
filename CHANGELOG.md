@@ -6,6 +6,12 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The homepage hero now argues for the essay it features: the frontmatter description serves as a
+  standfirst under the title, a mono stat line carries the real archive count and latest revision
+  date ("19 essays in the archive · revised Nov 2026" — computed from the archive, never hardcoded),
+  and a quiet `r-row-link` secondary path ("How this site reviews" → `/about`) sits under the
+  primary control. The empty-archive hero gains the same secondary cue. No new CSS, client JS, or
+  manifest changes; slots, spans, and the one-h1 contract are unchanged.
 - The mobile drawer's header now carries the "reme." wordmark instead of the word "Menu"; items are
   grouped under mono captions (Archive / Interactive / Elsewhere / Appearance) with the figure lab
   added, and the theme row is the generative theme switch — a segmented system/light/dark control
