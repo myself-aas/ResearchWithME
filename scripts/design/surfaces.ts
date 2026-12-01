@@ -6,7 +6,7 @@ export function surfaceCSS(d: Design): string {
   return `
 /* Editorial cards use fixed light-mode ink/paper so the text surface is
    legible over any cover in both themes. Content remains in normal flow. */
-.r-editorial { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; overflow: hidden; inline-size: 100%; min-inline-size: 0; min-block-size: ${d.space.steps[16] * 5}px; background: ${d.color.roles['text-ink'].light}; color: ${d.color.roles['bg-canvas'].light}; }
+.r-editorial { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; overflow: hidden; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: ${d.space.steps[16] * 5}px; background: ${d.color.roles['text-ink'].light}; color: ${d.color.roles['bg-canvas'].light}; }
 .r-editorial::before { content: ''; grid-area: 1 / 1; inline-size: 100%; aspect-ratio: 2 / 3; visibility: hidden; pointer-events: none; }
 .r-editorial-wide { min-block-size: ${d.space.steps[16] * 6}px; }
 .r-editorial-wide::before { aspect-ratio: 2 / 1; }
@@ -21,7 +21,6 @@ export function surfaceCSS(d: Design): string {
 .r-editorial-title, .reme-page .r-editorial-title { margin: 0; color: inherit; font: italic 600 clamp(1.5rem, 3vw, 2.25rem)/1.1 var(--v4-font-serif); overflow-wrap: anywhere; }
 .r-editorial-title a { color: inherit; text-decoration: none; }
 .r-editorial-title a:hover { text-decoration: underline; }
-.r-editorial-description, .reme-page .r-editorial-description { margin: 0; color: inherit; font: 400 1rem/1.5 var(--v4-font-sans); }
 .r-editorial-meta, .reme-page .r-editorial-meta { margin: 0; color: inherit; font: 400 .8125rem/1.45 var(--v4-font-mono); }
 .r-editorial-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-block-size: var(--target-min); padding: var(--space-2) var(--space-4); border: var(--border-width-hair) solid ${d.color.roles['bg-canvas'].light}; border-radius: var(--radius-v4-pill); background: ${d.color.roles['bg-canvas'].light}; color: ${d.color.roles['text-ink'].light}; font: 600 .875rem/1.3 var(--v4-font-sans); text-decoration: none; }
 .r-editorial-action:hover { text-decoration: underline; }

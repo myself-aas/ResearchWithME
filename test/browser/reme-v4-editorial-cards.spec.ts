@@ -23,7 +23,7 @@ test('long content remains visible, links remain separate, and focus is visible'
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/blog');
   const card = page.locator('article.r-editorial').first();
-  await card.locator('.r-editorial-description').evaluate(node => { node.textContent = 'A long explanation of research. '.repeat(100); });
+  await card.locator('.r-editorial-title').evaluate(node => { node.textContent = 'A long explanation of research. '.repeat(30); });
   const result = await card.evaluate(element => {
     const card = element.getBoundingClientRect();
     const content = element.querySelector('.r-editorial-content')!.getBoundingClientRect();

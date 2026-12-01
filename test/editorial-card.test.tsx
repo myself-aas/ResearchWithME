@@ -30,7 +30,7 @@ describe('editorial card family', () => {
     const html = renderToStaticMarkup(<EditorialCard post={post} showTags variant="wide" />);
     expect(html).toContain('r-editorial-wide');
     expect(html).toContain(post.title);
-    expect(html).toContain(post.description);
+    expect(html).not.toContain('r-editorial-description');
     expect(html).toContain(`href="${post.href}"`);
     expect(html).toContain('aria-label="Topics"');
     expect(html).toContain('r-editorial-action');
@@ -47,11 +47,10 @@ describe('editorial card family', () => {
     expect(html).not.toMatch(/<a\b[^>]*>(?:(?!<\/a>).)*<a\b/s);
   });
 
-  it('keeps an unabridged title and description with abstract fallback artwork', () => {
+  it('keeps an unabridged title with abstract fallback artwork', () => {
     const noCover = { ...post, cover: undefined, coverAlt: undefined, title: 'A very long research title '.repeat(8), description: 'Detailed explanation '.repeat(50) };
     const html = renderToStaticMarkup(<EditorialCard post={noCover} variant="compact" />);
     expect(html).toContain(noCover.title.trim());
-    expect(html).toContain(noCover.description.trim());
     expect(html).toContain('r-editorial-compact');
     expect(html).toContain('Field notes');
   });

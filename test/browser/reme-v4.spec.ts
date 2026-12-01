@@ -51,7 +51,9 @@ test('landing: axe WCAG A/AA scan', async ({ page }) => {
 test('landing: FAQ, navigation, figure snapshot and assistant link survive without JS', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto(baseURL!);
+  // The subject is DOM functionality without scripts, not resource loading;
+  // a stalled image request must not fail the check.
+  await page.goto(baseURL!, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('main h1')).toHaveCount(1);
   await expect(page.locator('a[href="/assistant"]').first()).toBeVisible();
   await expect(page.locator('[data-slot="figure.frame"]')).toContainText('Wipe between');

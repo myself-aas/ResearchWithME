@@ -9,7 +9,7 @@
       },
       {
         "key": "hero.visual",
-        "primitive": "frame"
+        "primitive": "prose"
       }
     ]
   },
@@ -23,8 +23,24 @@
         "primitive": "card"
       },
       {
-        "key": "writing.list",
-        "primitive": "row"
+        "key": "writing.second",
+        "primitive": "card"
+      },
+      {
+        "key": "writing.third",
+        "primitive": "card"
+      },
+      {
+        "key": "writing.fourth",
+        "primitive": "card"
+      },
+      {
+        "key": "writing.fifth",
+        "primitive": "card"
+      },
+      {
+        "key": "writing.more",
+        "primitive": "card"
       }
     ]
   },

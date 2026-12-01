@@ -2,13 +2,17 @@
 
 ## S1 hero
 
-- hero.text → prose · xs: 1 / md: 2 / lg: 5 / xl: 5 / 2xl: 5
-- hero.visual → frame · xs: 1 / md: 2 / lg: 7 / xl: 7 / 2xl: 7
+- hero.text → prose · xs: 1 / md: 2 / lg: 12 / xl: 12 / 2xl: 12
+- hero.visual → prose · xs: 1 / md: 2 / lg: 12 / xl: 12 / 2xl: 12
 
 ## S2 writing
 
-- writing.lead → card · xs: 1 / md: 2 / lg: 7 / xl: 7 / 2xl: 7
-- writing.list → row · xs: 1 / md: 2 / lg: 5 / xl: 5 / 2xl: 5
+- writing.lead → card · xs: 1 / md: 2 / lg: 8 / xl: 8 / 2xl: 8
+- writing.second → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
+- writing.third → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
+- writing.fourth → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
+- writing.fifth → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
+- writing.more → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
 - Empty: `writing.empty`
 
 ## S3 topics

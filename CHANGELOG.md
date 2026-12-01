@@ -6,6 +6,52 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The homepage "Recent writing" bento is now a tall-lead mosaic: the lead essay spans eight desktop
+  columns and two rows (the layout manifest gains an optional per-tier `rows` field, emitted as
+  `grid-row: span`), two cards fill the right column, and the bottom row tiles the remaining width
+  with two more cards and the "All essays" archive tile — five essays shown in total. Tablets show
+  the lead full-width above paired tiles; phones stack. Editorial cards now fill their stretched
+  grid slots (`block-size: 100%`, resolving to auto in non-stretched contexts), and the no-JS
+  landing check waits for `domcontentloaded` rather than the `load` event, which a stalled image
+  request can delay indefinitely.
+- The homepage "Recent writing" section is a responsive bento grid of editorial cards: the lead
+  essay spans eight desktop columns beside one card, then three equal cards and a new "All essays"
+  archive tile (the generated `r-card` default variant with the `r-topic` link treatment) tile the
+  grid exactly — 8+4 then 4+4+4 with no holes. Tablets show the lead full-width above paired tiles;
+  phones stack. Four essays are shown (as before, the featured essay stays in the hero); image
+  `sizes` were recomputed for the new spans (`HOME_LEAD_SIZES`, `HOME_BENTO_SIZES`), the
+  `writing.list` slot retired, and the manifest rows/documention/fixtures regenerated.
+- Editorial cards no longer render the standfirst description: the overlay keeps the mono meta line,
+  serif linked title, optional topics, and the "Read article" action (topic cards unchanged). The
+  unused `.r-editorial-description` rule is removed from the generated surfaces, and the image
+  sizing spec now measures the compact topic selection in an isolated context — the cover file is
+  shared with the archive grid, so a warm HTTP cache kept a larger already-fetched candidate and
+  made the old in-page check race-prone.
+- The homepage hero is one full-bleed banner, per the author's reference: featured essay covers
+  rotate as the section's background images beneath a transparent header (solid again on scroll),
+  pulled up behind it by the generated `.r-hero-banner` margin. The visible overlay carries only
+  the active essay's serif title and its white pill "Read study" CTA on a pinned-dark `code-panel`
+  base with washes; the page's h1 statement is visually hidden inside the banner (outline, one-h1
+  contract, and SEO copy intact), and the archive stat line and secondary review path are omitted
+  on this surface. Featured essays come first, the newest archive fills the rest. The carousel is
+  native scroll-snap (no carousel library); the overlay layer is pointer-transparent except its
+  interactive elements so swipes reach the background track. Autoplay pauses on hover, focus,
+  hidden tabs, and any manual interaction, is toggled by a small Pause/Play control, and is
+  disabled under `prefers-reduced-motion`; the story progress segments and the toggle sit below
+  the banner, right-aligned and deliberately small (24px targets, an author-approved exception to
+  the 44px rule), inactive slides are `inert`, and slide changes are announced through a polite
+  live region once autoplay is off. The no-JS header rule moves from `position: static` to
+  `relative` (the banner now extends behind the header, and a static header ignores `z-index`, so
+  the noscript nav would be unclickable), and slide text gains `overflow-wrap: break-word` so long
+  essay words cannot push the page past 320px at 200% text size.
+- Manifest changes behind it: `hero.text`/`hero.visual` now span the full grid at every tier with
+  stacked rows, the hero h1 scale is monotonic (32 → 44 → 44 → 52 → 52, replacing the approved 41px
+  lg dip that existed only because the old 5/7 text column narrowed), and the visual slot's
+  primitive is now `card`. `EditorialCard` gains an optional `titleAs` prop; hero slide titles stay
+  h3 under a visually hidden carousel h2, so the outline remains h1 → h2 → h3 and long essay titles
+  never fight the browser suite's three-line h2 wrap cap at phone widths. DESIGN.md records the
+  author-approved overlay exception for the hero slides. Generated surfaces regenerated; no
+  hand-edited outputs.
 - The mobile drawer's header now carries the "reme." wordmark instead of the word "Menu"; items are
   grouped under mono captions (Archive / Interactive / Elsewhere / Appearance) with the figure lab
   added, and the theme row is the generative theme switch — a segmented system/light/dark control

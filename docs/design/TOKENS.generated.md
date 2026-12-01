@@ -18,7 +18,7 @@ Heading caps follow the author-approved I4 exception.
 
 | Role | Family | Measure | Target |
 | --- | --- | --- | --- |
-| h1 | serif | 24ch | xs: 32px, md: 44px, lg: 41px, xl: 52px, 2xl: 52px |
+| h1 | serif | 24ch | xs: 32px, md: 44px, lg: 44px, xl: 52px, 2xl: 52px |
 | h2 | serif | 32ch | xs: 24px, md: 30px, lg: 30px, xl: 32px, 2xl: 32px |
 | h3 | serif | 34ch | xs: 20px, md: 22px, lg: 22px, xl: 24px, 2xl: 24px |
 | body | sans | 68ch | 16px |

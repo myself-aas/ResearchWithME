@@ -2,8 +2,18 @@
 const full = { xs: 1, md: 2, lg: 12, xl: 12, '2xl': 12 } as const;
 const split = (lg: number) => ({ xs: 1, md: 2, lg, xl: lg, '2xl': lg });
 export const layout = {
-  'hero.text': split(5), 'hero.visual': split(7),
-  'writing.lead': split(7), 'writing.list': split(5),
+  // The hero is two stacked full-width rows: the statement row, then the
+  // featured essay carousel. No side-by-side hero split remains.
+  'hero.text': full, 'hero.visual': full,
+  // Recent writing is a tall-lead bento mosaic: the lead essay spans eight
+  // columns and two rows, two cards fill the right column, and the bottom
+  // row tiles the remaining width with two cards and the archive tile.
+  'writing.lead': { xs: 1, md: 2, lg: 8, xl: 8, '2xl': 8, rows: { xs: 1, md: 1, lg: 2, xl: 2, '2xl': 2 } },
+  'writing.second': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
+  'writing.third': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
+  'writing.fourth': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
+  'writing.fifth': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
+  'writing.more': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
   'topics.first': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
   'topics.second': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
   'topics.third': split(4),
@@ -34,8 +44,23 @@ const pair = (a: keyof typeof layout, b: keyof typeof layout) => ({
 const triple = (a: keyof typeof layout, b: keyof typeof layout, c: keyof typeof layout) => ({
   xs: [[a], [b], [c]], md: [[a, b], [c]], lg: [[a, b, c]], xl: [[a, b, c]], '2xl': [[a, b, c]],
 });
+// Both hero slots span the full grid at every tier; their rows never merge.
+const stack = (a: keyof typeof layout, b: keyof typeof layout) => ({
+  xs: [[a], [b]], md: [[a], [b]], lg: [[a], [b]], xl: [[a], [b]], '2xl': [[a], [b]],
+});
+// Recent writing rows: phones stack, tablets pair the smaller tiles, and
+// desktop tiles the grid exactly — the tall lead (8 wide, 2 rows) holds the
+// left column while cards fill the right column and the bottom row sums to
+// twelve (the lead counts in each row it spans, matching occupied width).
+const writingRows = {
+  xs: [['writing.lead'], ['writing.second'], ['writing.third'], ['writing.fourth'], ['writing.fifth'], ['writing.more']],
+  md: [['writing.lead'], ['writing.second', 'writing.third'], ['writing.fourth', 'writing.fifth'], ['writing.more']],
+  lg: [['writing.lead', 'writing.second'], ['writing.lead', 'writing.third'], ['writing.fourth', 'writing.fifth', 'writing.more']],
+  xl: [['writing.lead', 'writing.second'], ['writing.lead', 'writing.third'], ['writing.fourth', 'writing.fifth', 'writing.more']],
+  '2xl': [['writing.lead', 'writing.second'], ['writing.lead', 'writing.third'], ['writing.fourth', 'writing.fifth', 'writing.more']],
+} as const;
 export const layoutRows = [
-  pair('hero.text', 'hero.visual'), pair('writing.lead', 'writing.list'),
+  stack('hero.text', 'hero.visual'), writingRows,
   triple('topics.first', 'topics.second', 'topics.third'), pair('figure.frame', 'figure.notes'),
   triple('datasets.first', 'datasets.second', 'datasets.third'),
   pair('archive.filters', 'archive.feed'), pair('article.body', 'article.toc'),

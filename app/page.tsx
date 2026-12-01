@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import HomeHero from '@/components/post/HomeHero';
-import { Control, DesignSlot, Status, WritingRow } from '@/components/design/Primitives';
-import { EditorialCard, TopicCard, HOME_LEAD_SIZES } from '@/components/design/EditorialCard';
+import { Control, DesignSlot, Status } from '@/components/design/Primitives';
+import { EditorialCard, TopicCard, HOME_LEAD_SIZES, HOME_BENTO_SIZES } from '@/components/design/EditorialCard';
 import { selectTopicCovers } from '@/lib/content/topic-covers';
 import { getAllPostMeta, getAllTags, getFeaturedPost, getSearchIndex } from '@/lib/content/posts';
 import { suggestPrompts } from '@/lib/assistant/suggestions';
@@ -23,12 +24,15 @@ export default function HomePage() {
   const posts = getAllPostMeta();
   const featured = getFeaturedPost();
   const lead = posts.find(post => post.slug !== featured?.slug) ?? featured;
-  const rest = posts.filter(post => post.slug !== lead?.slug).slice(0, 3);
+  const rest = posts.filter(post => post.slug !== lead?.slug).slice(0, 4);
   const topics = getAllTags().slice(0, 3);
   const topicCovers = selectTopicCovers(topics, posts);
   const prompts = suggestPrompts(getSearchIndex()).slice(0, 3);
   const spotlight = WIPE_COMPARE_DEFINITION;
   const updated = posts.map(post => post.updated ?? post.date).sort().at(-1);
+  // Hero showcase: truly featured essays first, then the newest archive fill.
+  // Cards label themselves "Featured" only when the frontmatter says so.
+  const heroPosts = [...posts.filter(post => post.featured), ...posts.filter(post => !post.featured)].slice(0, 4);
 
   function content(key: typeof design.section[number]['key']) {
     switch (key) {
@@ -36,10 +40,17 @@ export default function HomePage() {
         <DesignSlot name="writing.lead">
           {lead ? <EditorialCard post={lead} variant="wide" sizes={HOME_LEAD_SIZES} /> : <p className="r-body">{design.locales.en['writing.empty']}</p>}
         </DesignSlot>
-        <DesignSlot name="writing.list"><div className="r-flow r-flow-wide">
-          {rest.map(post => <WritingRow key={post.slug} post={post} />)}
-          <Control href="/blog" secondary>All essays</Control>
-        </div></DesignSlot>
+        {([['writing.second', rest[0]], ['writing.third', rest[1]], ['writing.fourth', rest[2]], ['writing.fifth', rest[3]]] as const).map(([slot, post]) =>
+          <DesignSlot key={slot} name={slot}>
+            {post ? <EditorialCard post={post} variant="wide" sizes={HOME_BENTO_SIZES} /> : null}
+          </DesignSlot>)}
+        <DesignSlot name="writing.more">
+          <Link href="/blog" className="r-card r-topic">
+            <p className="r-meta r-muted">Browse every close reading</p>
+            <span className="r-h3">All essays</span>
+            <ArrowRight className="r-icon" aria-hidden="true" />
+          </Link>
+        </DesignSlot>
       </>;
       case 'topics': return <>
         {(['topics.first', 'topics.second', 'topics.third'] as const).map((slot, i) => <DesignSlot key={slot} name={slot}>
@@ -111,9 +122,9 @@ export default function HomePage() {
   };
   return <div className="reme-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }} />
-    <SiteHeader />
+    <SiteHeader overlay />
     <main id="main-content" tabIndex={-1}>
-      <HomeHero post={featured} />
+      <HomeHero posts={heroPosts} />
       {design.section.filter(s => s.key !== 'hero').map(s => <section key={s.id} data-section={s.key} aria-labelledby={`${s.key}-heading`} className="r-section">
         <div className="r-grid r-heading"><div className="r-slot r-slot-section-head"><h2 id={`${s.key}-heading`} className="r-h2">{headings[s.key]}</h2></div></div>
         <div className="r-grid">{content(s.key)}</div>

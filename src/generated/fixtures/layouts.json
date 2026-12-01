@@ -3,30 +3,65 @@
     "hero.text": {
       "xs": 1,
       "md": 2,
-      "lg": 5,
-      "xl": 5,
-      "2xl": 5
+      "lg": 12,
+      "xl": 12,
+      "2xl": 12
     },
     "hero.visual": {
       "xs": 1,
       "md": 2,
-      "lg": 7,
-      "xl": 7,
-      "2xl": 7
+      "lg": 12,
+      "xl": 12,
+      "2xl": 12
     },
     "writing.lead": {
       "xs": 1,
       "md": 2,
-      "lg": 7,
-      "xl": 7,
-      "2xl": 7
+      "lg": 8,
+      "xl": 8,
+      "2xl": 8,
+      "rows": {
+        "xs": 1,
+        "md": 1,
+        "lg": 2,
+        "xl": 2,
+        "2xl": 2
+      }
     },
-    "writing.list": {
+    "writing.second": {
       "xs": 1,
-      "md": 2,
-      "lg": 5,
-      "xl": 5,
-      "2xl": 5
+      "md": 1,
+      "lg": 4,
+      "xl": 4,
+      "2xl": 4
+    },
+    "writing.third": {
+      "xs": 1,
+      "md": 1,
+      "lg": 4,
+      "xl": 4,
+      "2xl": 4
+    },
+    "writing.fourth": {
+      "xs": 1,
+      "md": 1,
+      "lg": 4,
+      "xl": 4,
+      "2xl": 4
+    },
+    "writing.fifth": {
+      "xs": 1,
+      "md": 1,
+      "lg": 4,
+      "xl": 4,
+      "2xl": 4
+    },
+    "writing.more": {
+      "xs": 1,
+      "md": 1,
+      "lg": 4,
+      "xl": 4,
+      "2xl": 4
     },
     "topics.first": {
       "xs": 1,
@@ -350,19 +385,25 @@
       ],
       "lg": [
         [
-          "hero.text",
+          "hero.text"
+        ],
+        [
           "hero.visual"
         ]
       ],
       "xl": [
         [
-          "hero.text",
+          "hero.text"
+        ],
+        [
           "hero.visual"
         ]
       ],
       "2xl": [
         [
-          "hero.text",
+          "hero.text"
+        ],
+        [
           "hero.visual"
         ]
       ]
@@ -373,7 +414,19 @@
           "writing.lead"
         ],
         [
-          "writing.list"
+          "writing.second"
+        ],
+        [
+          "writing.third"
+        ],
+        [
+          "writing.fourth"
+        ],
+        [
+          "writing.fifth"
+        ],
+        [
+          "writing.more"
         ]
       ],
       "md": [
@@ -381,25 +434,60 @@
           "writing.lead"
         ],
         [
-          "writing.list"
+          "writing.second",
+          "writing.third"
+        ],
+        [
+          "writing.fourth",
+          "writing.fifth"
+        ],
+        [
+          "writing.more"
         ]
       ],
       "lg": [
         [
           "writing.lead",
-          "writing.list"
+          "writing.second"
+        ],
+        [
+          "writing.lead",
+          "writing.third"
+        ],
+        [
+          "writing.fourth",
+          "writing.fifth",
+          "writing.more"
         ]
       ],
       "xl": [
         [
           "writing.lead",
-          "writing.list"
+          "writing.second"
+        ],
+        [
+          "writing.lead",
+          "writing.third"
+        ],
+        [
+          "writing.fourth",
+          "writing.fifth",
+          "writing.more"
         ]
       ],
       "2xl": [
         [
           "writing.lead",
-          "writing.list"
+          "writing.second"
+        ],
+        [
+          "writing.lead",
+          "writing.third"
+        ],
+        [
+          "writing.fourth",
+          "writing.fifth",
+          "writing.more"
         ]
       ]
     },

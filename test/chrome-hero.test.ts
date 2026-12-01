@@ -11,6 +11,7 @@ const REFACTORED_FILES = [
   'components/layout/MobileMenu.tsx',
   'components/layout/SiteFooter.tsx',
   'components/post/HomeHero.tsx',
+  'components/post/HeroCarousel.tsx',
   'components/post/PostCover.tsx',
   'components/post/PostCard.tsx',
   'components/search/SearchClient.tsx',
@@ -58,9 +59,50 @@ describe('reme v4 adapted navigation & hero contract', () => {
     expect(heroSource).not.toContain('AUTHOR');
     expect(heroSource).not.toMatch(/FEATURED STUDY|TRENDING/i);
     expect(heroSource).toContain('r-h1');
-    expect(heroSource).toContain('r-grid r-hero');
+    expect(heroSource).toContain('r-hero r-hero-banner');
     expect(heroSource).toContain('name="hero.text"');
     expect(heroSource).toContain('name="hero.visual"');
+    // The banner shows only essay titles and CTAs: the statement is visually
+    // hidden inside the banner and the stat/review-path copy is omitted there.
+    expect(heroSource).toContain('r-h1 sr-only');
+    expect(heroSource).not.toContain('How this site reviews');
+    expect(heroSource).not.toContain('essays in the archive');
     expect(heroSource).not.toContain('4vw');
+  });
+
+  it('builds the hero banner carousel on native scroll-snap with pausable, reduced-motion-aware autoplay', () => {
+    const carouselSource = readFileSync(join(process.cwd(), 'components/post/HeroCarousel.tsx'), 'utf8');
+    expect(carouselSource).toContain("aria-roledescription=\"carousel\"");
+    expect(carouselSource).toContain('snap-x snap-mandatory');
+    expect(carouselSource).not.toMatch(/from ['"][^'"]*carousel|swiper|embla|splide|slick/i);
+    expect(carouselSource).toMatch(/prefers-reduced-motion/);
+    expect(carouselSource).toContain('aria-live');
+    expect(carouselSource).toContain('aria-current');
+    // Only the visible slide is interactive; the rest are inert, not display:none.
+    expect(carouselSource).toContain('inert={active !== index ? true : undefined}');
+    // Outline stays sequential: a visually hidden h2 heads the carousel and
+    // slide titles remain h3, so long essay titles never break the browser
+    // 3-line h2 cap.
+    expect(carouselSource).toContain('<h2 className="sr-only">{label}</h2>');
+    // Full-bleed banner: covers as background slides over the pinned-dark
+    // code-panel base (resolvable contrast for overlay text in both themes),
+    // a paper wash behind the transparent header, a white pill CTA, and a
+    // visible overlay that carries only the title and that CTA.
+    expect(carouselSource).toContain('bg-code-panel-bg');
+    expect(carouselSource).toContain('bg-gradient-to-t from-code-panel-bg');
+    expect(carouselSource).toContain('from-canvas');
+    expect(carouselSource).toContain('PostCover');
+    expect(carouselSource).toContain("slots['hero.visual']");
+    expect(carouselSource).toContain('Read study');
+    expect(carouselSource).not.toMatch(/Featured study|readingTimeLabel|line-clamp/);
+    // The overlay content is pointer-transparent except its interactive
+    // elements, so swipes reach the background track.
+    expect(carouselSource).toContain('pointer-events-none');
+    expect(carouselSource).toContain('pointer-events-auto');
+    // Controls sit under the banner, right-aligned and deliberately small
+    // (24px targets, ink bars on the page canvas — author-approved).
+    expect(carouselSource).toContain('justify-end');
+    expect(carouselSource).toContain('h-6 w-6');
+    expect(carouselSource).toContain('bg-ink');
   });
 });
