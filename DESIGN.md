@@ -66,19 +66,23 @@ body and controls are Inter; headlines are Newsreader. A warm paper-and-pencil
 still life supports posts with no cover; it is labeled illustrative in alt text,
 not presented as a research artifact or the author's actual desk.
 
-The hero carousel reuses the editorial card family: full-width card slides whose
-content sits on the same solid ink overlay — never directly on artwork — with
-truly featured essays first and the newest archive filling the rest; a card is
-labeled "Featured" only when its frontmatter says so. The carousel is built on
-native scroll-snap, not a carousel library. Its autoplay pauses on hover,
-focus, a hidden tab, and any manual interaction (pointer, wheel, keys, dot
-selection), is toggled by a visible Pause/Play control, and is disabled
-entirely under `prefers-reduced-motion: reduce`. Slide dots and the toggle
-meet the 44px target minimum; inactive slides are `inert` so keyboard order
-follows the visible slide. A visually hidden h2 heads the carousel and slide
-titles stay h3: the outline remains h1 → h2 → h3, and essay titles of any
-length keep the card family's heading treatment instead of the section-h2
-three-line wrap cap.
+The hero carousel renders story-style slides (author-approved reference on
+this branch, amending the no-overlay rule for this surface only): each slide
+is a full-bleed cover on a pinned-dark `code-panel` base — the same palette
+`PostCover` artwork pins in both themes — with gradient washes above and
+below so the overlaid title, standfirst, and CTA stay legible over any cover
+and the CI contrast gates always resolve a dark background under the white
+text. Slides lead with truly featured essays and fill with the newest
+archive; a slide says "Featured" only when its frontmatter says so. The
+carousel is built on native scroll-snap, not a carousel library. Its autoplay
+pauses on hover, focus, a hidden tab, and any manual interaction (pointer,
+wheel, keys, segment selection), is toggled by a visible Pause/Play control,
+and is disabled entirely under `prefers-reduced-motion: reduce`. The story
+progress segments are 44px labelled buttons with `aria-current`; inactive
+slides are `inert` so keyboard order follows the visible slide. A visually
+hidden h2 heads the carousel and slide titles stay h3: the outline remains
+h1 → h2 → h3, and essay titles of any length wrap naturally instead of the
+section-h2 three-line wrap cap.
 
 ## Grid and type
 

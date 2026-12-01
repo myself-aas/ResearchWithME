@@ -8,19 +8,23 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - The homepage hero is rebuilt as two stacked full-width rows: a statement row (h1 value proposition,
   standfirst, the real archive stat line, a quiet "How this site reviews" secondary path) and a
-  full-width auto-carousel of editorial card slides for the showcase — featured essays first, then
-  the newest archive fill, with cards labeled "Featured" only when their frontmatter says so. The
-  carousel is native scroll-snap (no carousel library): autoplay pauses on hover, focus, hidden
-  tabs, and any manual interaction, is toggled by a visible Pause/Play control, and is disabled
-  under `prefers-reduced-motion`; inactive slides are `inert`, slide dots and the toggle meet the
-  44px target, and slide changes are announced through a polite live region once autoplay is off.
+  full-width auto-carousel in the author-approved story style — each slide is a full-bleed cover on
+  a pinned-dark `code-panel` base with gradient washes, and the mono meta line, serif title,
+  clamped standfirst, and white pill "Read study" CTA sit directly on the artwork. Featured essays
+  come first, the newest archive fills the rest, and a slide says "Featured" only when its
+  frontmatter says so. The carousel is native scroll-snap (no carousel library): autoplay pauses on
+  hover, focus, hidden tabs, and any manual interaction, is toggled by a visible Pause/Play
+  control, and is disabled under `prefers-reduced-motion`; story progress segments are 44px
+  labelled buttons with `aria-current`, inactive slides are `inert`, and slide changes are
+  announced through a polite live region once autoplay is off.
 - Manifest changes behind it: `hero.text`/`hero.visual` now span the full grid at every tier with
   stacked rows, the hero h1 scale is monotonic (32 → 44 → 44 → 52 → 52, replacing the approved 41px
   lg dip that existed only because the old 5/7 text column narrowed), and the visual slot's
   primitive is now `card`. `EditorialCard` gains an optional `titleAs` prop; hero slide titles stay
   h3 under a visually hidden carousel h2, so the outline remains h1 → h2 → h3 and long essay titles
-  never fight the browser suite's three-line h2 wrap cap at phone widths. Generated surfaces
-  regenerated; no hand-edited outputs.
+  never fight the browser suite's three-line h2 wrap cap at phone widths. DESIGN.md records the
+  author-approved overlay exception for the hero slides. Generated surfaces regenerated; no
+  hand-edited outputs.
 - The mobile drawer's header now carries the "reme." wordmark instead of the word "Menu"; items are
   grouped under mono captions (Archive / Interactive / Elsewhere / Appearance) with the figure lab
   added, and the theme row is the generative theme switch — a segmented system/light/dark control

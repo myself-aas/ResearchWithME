@@ -18,7 +18,7 @@ function CardMedia({ post, priority = false, sizes }: { post?: PostMeta; priorit
 
 export function EditorialCard({ post, variant = 'standard', label, showTags = false, priority = false, sizes, titleAs = 'h3' }: {
   post: PostMeta; variant?: 'standard' | 'compact' | 'wide'; label?: string; showTags?: boolean; priority?: boolean; sizes?: string;
-  /** Heading level for the linked title; the hero carousel lifts titles to h2 so the page outline stays h1 → h2. */
+  /** Heading level for the linked title; callers with a nearer h2 section use h3 to keep the outline sequential. */
   titleAs?: 'h2' | 'h3';
 }) {
   const imageSizes = sizes ?? (variant === 'wide'

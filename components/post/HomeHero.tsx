@@ -7,10 +7,12 @@ import HeroCarousel from '@/components/post/HeroCarousel';
 /**
  * The hero renders as two stacked full-width manifest rows: the statement row
  * (one h1, the site's value proposition, real archive facts, a quiet secondary
- * path) and the featured essay carousel in the visual slot. Slot spans and
- * typography are generated, not authored. No kicker above the heading, no
- * byline, and no text directly on artwork — slide content rides the editorial
- * card's solid ink overlay.
+ * path) and the featured essay carousel in the visual slot — full-bleed,
+ * story-style slides with the cover bleeding edge to edge and the title,
+ * standfirst, and CTA overlaid on the author-approved gradient wash. Slot
+ * spans and typography are generated, not authored. No kicker above the
+ * heading; the overlay text sits on the pinned-dark slide base plus wash so
+ * contrast stays resolvable.
  */
 export default function HomeHero({ posts, archiveCount, archiveUpdated }: {
   /** Showcase posts, featured first; without them the hero stays an honest empty state. */

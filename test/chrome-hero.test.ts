@@ -72,17 +72,20 @@ describe('reme v4 adapted navigation & hero contract', () => {
     expect(carouselSource).not.toMatch(/from ['"][^'"]*carousel|swiper|embla|splide|slick/i);
     expect(carouselSource).toMatch(/prefers-reduced-motion/);
     expect(carouselSource).toContain('aria-live');
-    expect(carouselSource).toContain('r-control-secondary');
     expect(carouselSource).toContain('aria-current');
     // Only the visible slide is interactive; the rest are inert, not display:none.
     expect(carouselSource).toContain('inert={active !== index ? true : undefined}');
     // Outline stays sequential: a visually hidden h2 heads the carousel and
-    // slide titles remain h3, so long essay titles keep the card family's
-    // heading treatment without ever breaking the browser 3-line h2 cap.
+    // slide titles remain h3, so long essay titles never break the browser
+    // 3-line h2 cap.
     expect(carouselSource).toContain('<h2 className="sr-only">{label}</h2>');
-    expect(carouselSource).toContain('titleAs="h3"');
-    // The controls row wraps so 320px viewports (and 200% text reflow) never
-    // gain horizontal scroll from dots + toggle.
-    expect(carouselSource).toContain('flex flex-wrap items-center justify-between');
+    // Story-style slides: full-bleed cover over the pinned-dark code-panel
+    // base (resolvable contrast for overlay text in both themes), gradient
+    // washes, story progress segments, and a white pill CTA.
+    expect(carouselSource).toContain('bg-code-panel-bg');
+    expect(carouselSource).toContain('bg-gradient-to-t from-code-panel-bg');
+    expect(carouselSource).toContain('bg-code-panel-text');
+    expect(carouselSource).toContain('aria-label="Choose a slide"');
+    expect(carouselSource).toContain('PostCover');
   });
 });
