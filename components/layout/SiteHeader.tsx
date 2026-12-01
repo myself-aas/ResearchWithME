@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Search } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
@@ -7,10 +10,29 @@ import { NAV, SITE } from '@/lib/site';
 
 /** Shared SSR navigation; all controls have a 44px minimum touch target.
  * The v4 landing shell supplies its manifest-generated header height/layer.
+ *
+ * `overlay` (homepage only): the header background goes transparent while the
+ * page is at the top so the hero banner shows through behind it, then regains
+ * the solid canvas surface once the reader scrolls. Nav content keeps its ink
+ * tones — the banner carries its own paper wash behind the header area, so
+ * contrast stays resolvable in both themes.
  */
-export default function SiteHeader() {
+export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    if (!overlay) return;
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [overlay]);
+
+  const transparent = overlay && !scrolled;
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas">
+    <header
+      className={`sticky top-0 z-40 border-b ${transparent ? 'border-transparent bg-transparent' : 'border-line bg-canvas'}`}
+    >
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:h-16 md:px-6 lg:px-8">
         <Link
           href="/"

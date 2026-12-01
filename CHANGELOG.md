@@ -6,17 +6,19 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
-- The homepage hero is rebuilt as two stacked full-width rows: a statement row (h1 value proposition,
-  standfirst, the real archive stat line, a quiet "How this site reviews" secondary path) and a
-  full-width auto-carousel in the author-approved story style — each slide is a full-bleed cover on
-  a pinned-dark `code-panel` base with gradient washes, and the mono meta line, serif title,
-  clamped standfirst, and white pill "Read study" CTA sit directly on the artwork. Featured essays
-  come first, the newest archive fills the rest, and a slide says "Featured" only when its
-  frontmatter says so. The carousel is native scroll-snap (no carousel library): autoplay pauses on
-  hover, focus, hidden tabs, and any manual interaction, is toggled by a visible Pause/Play
-  control, and is disabled under `prefers-reduced-motion`; story progress segments are 44px
-  labelled buttons with `aria-current`, inactive slides are `inert`, and slide changes are
-  announced through a polite live region once autoplay is off.
+- The homepage hero is one full-bleed banner, per the author's reference: featured essay covers
+  rotate as the section's background images beneath a transparent header (solid again on scroll),
+  pulled up behind it by the generated `.r-hero-banner` margin. Overlay content sits on a
+  pinned-dark `code-panel` base with washes — the statement (h1 value proposition, archive stat
+  line, "How this site reviews"), then the per-slide essay block (mono meta line, serif title,
+  clamped standfirst, white pill "Read study" CTA). Featured essays come first, the newest archive
+  fills the rest, and a slide says "Featured" only when its frontmatter says so. The carousel is
+  native scroll-snap (no carousel library); the overlay layer is pointer-transparent except its
+  interactive elements so swipes reach the background track. Autoplay pauses on hover, focus,
+  hidden tabs, and any manual interaction, is toggled by a visible Pause/Play control, and is
+  disabled under `prefers-reduced-motion`; story progress segments are 44px labelled buttons with
+  `aria-current`, inactive slides are `inert`, and slide changes are announced through a polite
+  live region once autoplay is off.
 - Manifest changes behind it: `hero.text`/`hero.visual` now span the full grid at every tier with
   stacked rows, the hero h1 scale is monotonic (32 → 44 → 44 → 52 → 52, replacing the approved 41px
   lg dip that existed only because the old 5/7 text column narrowed), and the visual slot's

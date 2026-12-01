@@ -59,13 +59,13 @@ describe('reme v4 adapted navigation & hero contract', () => {
     expect(heroSource).not.toContain('AUTHOR');
     expect(heroSource).not.toMatch(/FEATURED STUDY|TRENDING/i);
     expect(heroSource).toContain('r-h1');
-    expect(heroSource).toContain('r-grid r-hero');
+    expect(heroSource).toContain('r-hero r-hero-banner');
     expect(heroSource).toContain('name="hero.text"');
     expect(heroSource).toContain('name="hero.visual"');
     expect(heroSource).not.toContain('4vw');
   });
 
-  it('builds the hero carousel on native scroll-snap with pausable, reduced-motion-aware autoplay', () => {
+  it('builds the hero banner carousel on native scroll-snap with pausable, reduced-motion-aware autoplay', () => {
     const carouselSource = readFileSync(join(process.cwd(), 'components/post/HeroCarousel.tsx'), 'utf8');
     expect(carouselSource).toContain("aria-roledescription=\"carousel\"");
     expect(carouselSource).toContain('snap-x snap-mandatory');
@@ -79,13 +79,19 @@ describe('reme v4 adapted navigation & hero contract', () => {
     // slide titles remain h3, so long essay titles never break the browser
     // 3-line h2 cap.
     expect(carouselSource).toContain('<h2 className="sr-only">{label}</h2>');
-    // Story-style slides: full-bleed cover over the pinned-dark code-panel
-    // base (resolvable contrast for overlay text in both themes), gradient
-    // washes, story progress segments, and a white pill CTA.
+    // Full-bleed banner: covers as background slides over the pinned-dark
+    // code-panel base (resolvable contrast for overlay text in both themes),
+    // a paper wash behind the transparent header, story segments in a dark
+    // chip, and a white pill CTA.
     expect(carouselSource).toContain('bg-code-panel-bg');
     expect(carouselSource).toContain('bg-gradient-to-t from-code-panel-bg');
-    expect(carouselSource).toContain('bg-code-panel-text');
+    expect(carouselSource).toContain('from-canvas');
     expect(carouselSource).toContain('aria-label="Choose a slide"');
     expect(carouselSource).toContain('PostCover');
+    expect(carouselSource).toContain("slots['hero.visual']");
+    // The overlay content is pointer-transparent except its interactive
+    // elements, so swipes reach the background track.
+    expect(carouselSource).toContain('pointer-events-none');
+    expect(carouselSource).toContain('pointer-events-auto');
   });
 });

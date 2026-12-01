@@ -1,22 +1,25 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import Link from 'next/link';
 import type { PostMeta } from '@/lib/content/types';
 import { formatDateShort, readingTimeLabel } from '@/lib/content/format';
+import { slots } from '@/src/generated/slots';
 import PostCover from '@/components/post/PostCover';
 
 /**
- * Full-bleed story-style slides for the hero (author-approved reference:
- * app-onboarding screens). Each slide is a pinned-dark surface with the post
- * cover bleeding edge to edge, a gradient wash, and the title/description/CTA
- * overlaid at the bottom. The slide root carries the solid `code-panel-bg`
- * role — the palette PostCover's artwork already pins in both themes — so
- * overlay text keeps a resolvable dark background for the CI contrast gates
- * (and stays legible if a cover fails to load); the photo and wash sit above
- * it. No carousel library and no authored CSS: the track is a native
- * scroll-snap flex row, slides reuse PostCover for covers.
+ * The hero banner: featured essay covers rotate as the section's background
+ * images while the transparent header and the statement overlay them. The
+ * track is a native scroll-snap row of full-bleed slides (touch swiping comes
+ * for free; the overlay content layer is pointer-transparent except for its
+ * interactive elements). No carousel library, no authored CSS.
+ *
+ * The slide root carries the solid pinned-dark `code-panel` base — the palette
+ * PostCover's artwork already pins in both themes — so overlaid text keeps a
+ * resolvable dark background for the CI contrast gates (and stays legible if a
+ * cover fails to load). A paper wash behind the transparent header keeps the
+ * ink nav readable; a dark wash anchors the overlay text.
  *
  * Autoplay law: one timer, paused by hover, focus, a hidden tab, any manual
  * interaction (pointer, wheel, keys, segment selection) and the visible
@@ -25,11 +28,10 @@ import PostCover from '@/components/post/PostCover';
  * (WCAG 2.2.2). Segments double as the story progress indicator.
  */
 
-/** Full-width slides inside the chrome width: 1216px desktop, page gutters below. */
-const SLIDE_SIZES = '(min-width: 1280px) 1216px, (min-width: 1024px) calc(100vw - 64px), (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)';
+const SLIDE_SIZES = '(min-width: 1280px) 100vw, (min-width: 1024px) calc(100vw - 64px), (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)';
 const AUTO_ADVANCE_MS = 6000;
 
-export default function HeroCarousel({ posts }: { posts: PostMeta[] }) {
+export default function HeroCarousel({ posts, text }: { posts: PostMeta[]; text: ReactNode }) {
   const count = posts.length;
   const trackRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef(0);
@@ -86,8 +88,9 @@ export default function HeroCarousel({ posts }: { posts: PostMeta[] }) {
   const takeManualControl = () => setAutoPlay(false);
   const playing = autoPlay && !reduced;
   const label = posts.every(post => post.featured) ? 'Featured essays' : 'Latest essays';
+  const post = posts[active];
 
-  if (count === 0) return null;
+  if (count === 0) return <>{text}</>;
 
   return (
     <div
@@ -98,92 +101,100 @@ export default function HeroCarousel({ posts }: { posts: PostMeta[] }) {
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
+      className="relative isolate flex min-h-[88svh] flex-col bg-code-panel-bg"
     >
-      {/* The carousel's own h2 keeps the outline sequential (h1, then h2,
-          then h3): slide titles stay h3 so essay titles of any length keep
-          their natural wrap without the browser suite's h2 line cap. */}
-      <h2 className="sr-only">{label}</h2>
-      <div
-        ref={trackRef}
-        onScroll={onScroll}
-        onPointerDown={takeManualControl}
-        onWheel={takeManualControl}
-        onKeyDown={takeManualControl}
-        tabIndex={count > 1 ? 0 : undefined}
-        role="group"
-        aria-label={count > 1 ? 'Essay cards, scroll or use the controls below' : undefined}
-        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {posts.map((post, index) => (
-          <div
-            key={post.slug}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${count}`}
-            aria-hidden={active !== index || undefined}
-            inert={active !== index ? true : undefined}
-            className="w-full shrink-0 snap-center"
-          >
-            <article className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-line bg-code-panel-bg sm:aspect-video">
-              <div className="absolute inset-0">
-                <PostCover post={post} priority={index === 0} sizes={SLIDE_SIZES} aspect="h-full" className="rounded-none border-0" />
-              </div>
-              {/* Washes guarantee legibility over any cover; the slide's own
-                  solid dark base keeps contrast resolvable for the CI gates. */}
-              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-code-panel-bg via-code-panel-bg/85 to-transparent" />
-              <div aria-hidden="true" className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-code-panel-bg/70 to-transparent" />
+      {/* Background image layer: one full-bleed slide per showcased essay. */}
+      <div className="absolute inset-0">
+        <div
+          ref={trackRef}
+          onScroll={onScroll}
+          onPointerDown={takeManualControl}
+          onWheel={takeManualControl}
+          onKeyDown={takeManualControl}
+          tabIndex={count > 1 ? 0 : undefined}
+          role="group"
+          aria-label={count > 1 ? 'Essay banners, scroll or use the segments below' : undefined}
+          className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {posts.map((slide, index) => (
+            <div
+              key={slide.slug}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${count}`}
+              aria-hidden={active !== index || undefined}
+              inert={active !== index ? true : undefined}
+              className="relative h-full w-full shrink-0 snap-center"
+            >
+              <PostCover post={slide} priority={index === 0} sizes={SLIDE_SIZES} aspect="h-full" className="rounded-none border-0" />
+            </div>
+          ))}
+        </div>
+        {/* Paper wash behind the transparent header keeps the ink nav readable
+            over any cover; the dark wash anchors the overlaid essay content. */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-canvas to-transparent" />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-code-panel-bg via-code-panel-bg/85 to-transparent" />
+      </div>
 
-              <div className="absolute inset-x-0 top-0 flex items-center gap-3 p-4 sm:p-6">
-                {count > 1 && <div role="group" aria-label="Choose a slide" className="flex flex-1 items-center gap-1.5">
-                  {posts.map((slide, segment) => (
-                    <button
-                      key={slide.slug}
-                      type="button"
-                      onClick={() => { takeManualControl(); goTo(segment); }}
-                      aria-label={`Go to slide ${segment + 1} of ${count}`}
-                      aria-current={active === segment ? 'true' : undefined}
-                      className="grid h-11 grow basis-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-code-panel-text"
-                    >
-                      <span aria-hidden="true" className={`h-1 w-full rounded-full ${active === segment ? 'bg-code-panel-text' : 'bg-code-panel-text/30'}`} />
-                    </button>
-                  ))}
-                </div>}
-                {count > 1 && !reduced && (
+      {/* Overlay content: interactive elements opt back into pointer events so
+          the background track still receives swipes everywhere else. */}
+      <div className="pointer-events-none relative z-10 flex flex-1 flex-col">
+        <div className="r-grid content-between flex-1 pb-8 pt-[calc(var(--header-h)+var(--space-4))]">
+          {count > 1 && (
+            <div className="pointer-events-auto flex items-center gap-2">
+              <div role="group" aria-label="Choose a slide" className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-code-panel-bg/70 p-2">
+                {posts.map((slide, segment) => (
                   <button
+                    key={slide.slug}
                     type="button"
-                    onClick={() => setAutoPlay(current => !current)}
-                    aria-label={autoPlay ? 'Pause autoplay' : 'Play autoplay'}
-                    title={autoPlay ? 'Pause autoplay' : 'Play autoplay'}
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-code-panel-text hover:bg-code-panel-text/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-code-panel-text"
+                    onClick={() => { takeManualControl(); goTo(segment); }}
+                    aria-label={`Go to slide ${segment + 1} of ${count}`}
+                    aria-current={active === segment ? 'true' : undefined}
+                    className="grid h-11 grow basis-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-code-panel-text"
                   >
-                    {autoPlay ? <Pause className="r-icon" aria-hidden="true" /> : <Play className="r-icon" aria-hidden="true" />}
+                    <span aria-hidden="true" className={`h-1 w-full rounded-full ${active === segment ? 'bg-code-panel-text' : 'bg-code-panel-text/30'}`} />
                   </button>
-                )}
+                ))}
               </div>
-
-              <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2.5 p-5 sm:gap-3 sm:p-8">
-                <p className="font-mono text-xs uppercase tracking-[0.18em] text-code-panel-text/80">
-                  {post.featured ? 'Featured study · ' : ''}{formatDateShort(post.date)} · {readingTimeLabel(post.readingTimeMinutes)}
-                </p>
-                <h3 className="font-serif text-2xl font-semibold leading-tight text-code-panel-text sm:text-3xl">
-                  <Link href={post.href} prefetch={false}>{post.title}</Link>
-                </h3>
-                <p className="line-clamp-3 font-sans text-sm leading-relaxed text-code-panel-text/90">{post.description}</p>
-                <Link
-                  href={post.href}
-                  prefetch={false}
-                  className="mt-1 inline-flex h-11 items-center gap-2 rounded-full bg-code-panel-text px-6 font-sans text-sm font-semibold text-code-panel-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-code-panel-text"
+              {!reduced && (
+                <button
+                  type="button"
+                  onClick={() => setAutoPlay(current => !current)}
+                  aria-label={autoPlay ? 'Pause autoplay' : 'Play autoplay'}
+                  title={autoPlay ? 'Pause autoplay' : 'Play autoplay'}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-code-panel-bg/70 text-code-panel-text hover:bg-code-panel-bg/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-code-panel-text"
                 >
-                  Read study <ArrowRight className="r-icon" aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
+                  {autoPlay ? <Pause className="r-icon" aria-hidden="true" /> : <Play className="r-icon" aria-hidden="true" />}
+                </button>
+              )}
+            </div>
+          )}
+          {text}
+          {/* The carousel's own h2 keeps the outline sequential (h1, then h2,
+              then h3): slide titles stay h3 so essay titles of any length wrap
+              naturally inside the banner. */}
+          <h2 className="sr-only">{label}</h2>
+          <div {...slots['hero.visual']} className={`${slots['hero.visual'].className} pointer-events-auto`}>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-code-panel-text/80">
+              {post.featured ? 'Featured study · ' : ''}{formatDateShort(post.date)} · {readingTimeLabel(post.readingTimeMinutes)}
+            </p>
+            <h3 className="font-serif text-3xl font-semibold leading-tight text-code-panel-text sm:text-4xl">
+              <Link href={post.href} prefetch={false} className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-code-panel-text">{post.title}</Link>
+            </h3>
+            <p className="line-clamp-2 max-w-prose font-sans text-sm leading-relaxed text-code-panel-text/90 sm:line-clamp-3 sm:text-base">{post.description}</p>
+            <Link
+              href={post.href}
+              prefetch={false}
+              className="inline-flex h-11 items-center gap-2 self-start rounded-full bg-code-panel-text px-6 font-sans text-sm font-semibold text-code-panel-bg hover:bg-code-panel-text/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-code-panel-text"
+            >
+              Read study <ArrowRight className="r-icon" aria-hidden="true" />
+            </Link>
           </div>
-        ))}
+        </div>
       </div>
       {count > 1 && (
         <p className="sr-only" aria-live={playing && !hovered && !focused ? 'off' : 'polite'}>
-          Slide {active + 1} of {count}: {posts[active].title}
+          Slide {active + 1} of {count}: {post.title}
         </p>
       )}
     </div>

@@ -114,7 +114,7 @@ export default function HomePage() {
   };
   return <div className="reme-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }} />
-    <SiteHeader />
+    <SiteHeader overlay />
     <main id="main-content" tabIndex={-1}>
       <HomeHero posts={heroPosts} archiveCount={posts.length} archiveUpdated={updated} />
       {design.section.filter(s => s.key !== 'hero').map(s => <section key={s.id} data-section={s.key} aria-labelledby={`${s.key}-heading`} className="r-section">
