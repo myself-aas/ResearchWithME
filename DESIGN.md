@@ -75,7 +75,10 @@ focus, a hidden tab, and any manual interaction (pointer, wheel, keys, dot
 selection), is toggled by a visible Pause/Play control, and is disabled
 entirely under `prefers-reduced-motion: reduce`. Slide dots and the toggle
 meet the 44px target minimum; inactive slides are `inert` so keyboard order
-follows the visible slide.
+follows the visible slide. A visually hidden h2 heads the carousel and slide
+titles stay h3: the outline remains h1 → h2 → h3, and essay titles of any
+length keep the card family's heading treatment instead of the section-h2
+three-line wrap cap.
 
 ## Grid and type
 

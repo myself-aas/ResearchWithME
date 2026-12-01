@@ -76,5 +76,13 @@ describe('reme v4 adapted navigation & hero contract', () => {
     expect(carouselSource).toContain('aria-current');
     // Only the visible slide is interactive; the rest are inert, not display:none.
     expect(carouselSource).toContain('inert={active !== index ? true : undefined}');
+    // Outline stays sequential: a visually hidden h2 heads the carousel and
+    // slide titles remain h3, so long essay titles keep the card family's
+    // heading treatment without ever breaking the browser 3-line h2 cap.
+    expect(carouselSource).toContain('<h2 className="sr-only">{label}</h2>');
+    expect(carouselSource).toContain('titleAs="h3"');
+    // The controls row wraps so 320px viewports (and 200% text reflow) never
+    // gain horizontal scroll from dots + toggle.
+    expect(carouselSource).toContain('flex flex-wrap items-center justify-between');
   });
 });

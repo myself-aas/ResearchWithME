@@ -94,6 +94,10 @@ export default function HeroCarousel({ posts }: { posts: PostMeta[] }) {
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
     >
+      {/* The carousel's own h2 keeps the outline sequential (h1, then h2,
+          then h3): slide titles stay h3 so essay titles of any length keep
+          the card family's generated heading treatment. */}
+      <h2 className="sr-only">{label}</h2>
       <div
         ref={trackRef}
         onScroll={onScroll}
@@ -121,14 +125,14 @@ export default function HeroCarousel({ posts }: { posts: PostMeta[] }) {
               priority={index === 0}
               sizes={SLIDE_SIZES}
               label={post.featured ? 'Featured' : undefined}
-              titleAs="h2"
+              titleAs="h3"
             />
           </div>
         ))}
       </div>
       {count > 1 && (
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <div role="group" aria-label="Choose a slide" className="flex items-center">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <div role="group" aria-label="Choose a slide" className="flex flex-wrap items-center">
             {posts.map((post, index) => (
               <button
                 key={post.slug}

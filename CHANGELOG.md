@@ -17,8 +17,10 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Manifest changes behind it: `hero.text`/`hero.visual` now span the full grid at every tier with
   stacked rows, the hero h1 scale is monotonic (32 → 44 → 44 → 52 → 52, replacing the approved 41px
   lg dip that existed only because the old 5/7 text column narrowed), and the visual slot's
-  primitive is now `card`. `EditorialCard` gains an optional `titleAs` prop so hero slide titles
-  render as h2 (outline stays h1 → h2). Generated surfaces regenerated; no hand-edited outputs.
+  primitive is now `card`. `EditorialCard` gains an optional `titleAs` prop; hero slide titles stay
+  h3 under a visually hidden carousel h2, so the outline remains h1 → h2 → h3 and long essay titles
+  never fight the browser suite's three-line h2 wrap cap at phone widths. Generated surfaces
+  regenerated; no hand-edited outputs.
 - The mobile drawer's header now carries the "reme." wordmark instead of the word "Menu"; items are
   grouped under mono captions (Archive / Interactive / Elsewhere / Appearance) with the figure lab
   added, and the theme row is the generative theme switch — a segmented system/light/dark control
