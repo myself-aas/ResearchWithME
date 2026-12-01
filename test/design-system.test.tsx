@@ -21,7 +21,9 @@ describe('reme v4 manifest and generator', () => {
     expect(() => validateDesign(d)).toThrow(/xs/);
   });
   it('rejects overspans, missing primitive references and missing empty translations', () => {
-    const a = clone(); a.layout['hero.text'].lg = 6;
+    // The hero rows are stacked full-width singles; the paired writing row
+    // (7/5) is the mutation that trips the row-sum gate.
+    const a = clone(); a.layout['writing.lead'].lg = 8;
     expect(() => validateDesign(a)).toThrow(/I2/);
     const b = clone(); b.section[0].slots[0].primitive = 'unknown';
     expect(() => validateDesign(b)).toThrow(/I9/);
@@ -87,11 +89,11 @@ describe('reme v4 manifest and generator', () => {
     expect(a).toEqual(b); expect(JSON.stringify(design)).toBe(before);
     for (const [path, content] of Object.entries(a)) expect(readFileSync(path, 'utf8'), path).toBe(content);
   });
-  it('solves the non-monotonic hero scale from the actual slot width', () => {
+  it('solves the monotonic hero scale from the full-width statement slot', () => {
     const fixture = JSON.parse(renderDesign()['src/generated/fixtures/type.json']) as Array<{ role: string; tier: string; size: number; slotWidth: number; cqi: number }>;
     const h1 = fixture.filter(row => row.role === 'h1');
     expect(h1.find(row => row.tier === 'md')!.size).toBe(44);
-    expect(h1.find(row => row.tier === 'lg')!.size).toBe(41);
+    expect(h1.find(row => row.tier === 'lg')!.size).toBe(44);
     for (const row of h1) expect(row.cqi * row.slotWidth / 100).toBeCloseTo(row.size, 4);
   });
   it('keeps every roman and italic face within the unchanged 80KB threshold', () => {

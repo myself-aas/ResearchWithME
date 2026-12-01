@@ -11,6 +11,7 @@ const REFACTORED_FILES = [
   'components/layout/MobileMenu.tsx',
   'components/layout/SiteFooter.tsx',
   'components/post/HomeHero.tsx',
+  'components/post/HeroCarousel.tsx',
   'components/post/PostCover.tsx',
   'components/post/PostCard.tsx',
   'components/search/SearchClient.tsx',
@@ -62,5 +63,18 @@ describe('reme v4 adapted navigation & hero contract', () => {
     expect(heroSource).toContain('name="hero.text"');
     expect(heroSource).toContain('name="hero.visual"');
     expect(heroSource).not.toContain('4vw');
+  });
+
+  it('builds the hero carousel on native scroll-snap with pausable, reduced-motion-aware autoplay', () => {
+    const carouselSource = readFileSync(join(process.cwd(), 'components/post/HeroCarousel.tsx'), 'utf8');
+    expect(carouselSource).toContain("aria-roledescription=\"carousel\"");
+    expect(carouselSource).toContain('snap-x snap-mandatory');
+    expect(carouselSource).not.toMatch(/from ['"][^'"]*carousel|swiper|embla|splide|slick/i);
+    expect(carouselSource).toMatch(/prefers-reduced-motion/);
+    expect(carouselSource).toContain('aria-live');
+    expect(carouselSource).toContain('r-control-secondary');
+    expect(carouselSource).toContain('aria-current');
+    // Only the visible slide is interactive; the rest are inert, not display:none.
+    expect(carouselSource).toContain('inert={active !== index ? true : undefined}');
   });
 });

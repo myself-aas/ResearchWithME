@@ -3,16 +3,16 @@
     "hero.text": {
       "xs": 1,
       "md": 2,
-      "lg": 5,
-      "xl": 5,
-      "2xl": 5
+      "lg": 12,
+      "xl": 12,
+      "2xl": 12
     },
     "hero.visual": {
       "xs": 1,
       "md": 2,
-      "lg": 7,
-      "xl": 7,
-      "2xl": 7
+      "lg": 12,
+      "xl": 12,
+      "2xl": 12
     },
     "writing.lead": {
       "xs": 1,
@@ -350,19 +350,25 @@
       ],
       "lg": [
         [
-          "hero.text",
+          "hero.text"
+        ],
+        [
           "hero.visual"
         ]
       ],
       "xl": [
         [
-          "hero.text",
+          "hero.text"
+        ],
+        [
           "hero.visual"
         ]
       ],
       "2xl": [
         [
-          "hero.text",
+          "hero.text"
+        ],
+        [
           "hero.visual"
         ]
       ]

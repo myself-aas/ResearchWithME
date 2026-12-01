@@ -16,17 +16,20 @@ function CardMedia({ post, priority = false, sizes }: { post?: PostMeta; priorit
   </div>;
 }
 
-export function EditorialCard({ post, variant = 'standard', label, showTags = false, priority = false, sizes }: {
+export function EditorialCard({ post, variant = 'standard', label, showTags = false, priority = false, sizes, titleAs = 'h3' }: {
   post: PostMeta; variant?: 'standard' | 'compact' | 'wide'; label?: string; showTags?: boolean; priority?: boolean; sizes?: string;
+  /** Heading level for the linked title; the hero carousel lifts titles to h2 so the page outline stays h1 → h2. */
+  titleAs?: 'h2' | 'h3';
 }) {
   const imageSizes = sizes ?? (variant === 'wide'
     ? '(min-width: 1152px) 1088px, (min-width: 1024px) calc(100vw - 64px), calc(100vw - 40px)'
     : '(min-width: 1280px) 360px, (min-width: 1024px) 50vw, (min-width: 576px) 50vw, calc(100vw - 40px)');
+  const Title = titleAs;
   return <article className={`r-card-${variant === 'compact' ? 'compact' : 'editorial'} r-editorial ${variant === 'wide' ? 'r-editorial-wide' : variant === 'compact' ? 'r-editorial-compact' : ''}`}>
     <CardMedia post={post} priority={priority} sizes={imageSizes} />
     <div className="r-editorial-content">
       <p className="r-editorial-meta">{label && <>{label} · </>}<time dateTime={post.date}>{formatDateShort(post.date)}</time> · {readingTimeLabel(post.readingTimeMinutes)}</p>
-      <h3 className="r-editorial-title"><Link href={post.href} prefetch={false}>{post.title}</Link></h3>
+      <Title className="r-editorial-title"><Link href={post.href} prefetch={false}>{post.title}</Link></Title>
       <p className="r-editorial-description">{post.description}</p>
       {showTags && post.tags.length > 0 && <ul className="r-editorial-tags" aria-label="Topics">{post.tags.slice(0, 3).map(tag => <li key={tag}><Link href={`/tags/${tagToSlug(tag)}`} prefetch={false}>#{tag}</Link></li>)}</ul>}
       <Link href={post.href} prefetch={false} aria-label={`Read article: ${post.title}`} className="r-editorial-action">Read article <ArrowRight className="r-icon" aria-hidden="true" /></Link>

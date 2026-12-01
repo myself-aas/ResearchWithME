@@ -8,7 +8,7 @@ export const type_ = {
     bn: "'Noto Sans Bengali', 'Kalpurush', system-ui, sans-serif",
   },
   roles: {
-    h1: { slot: 'hero.text', font: 'serif', weight: 600, lh: 1.10, measureCh: 24, min: 32, max: 52, targets: { xs: 32, md: 44, lg: 41, xl: 52, '2xl': 52 } },
+    h1: { slot: 'hero.text', font: 'serif', weight: 600, lh: 1.10, measureCh: 24, min: 32, max: 52, targets: { xs: 32, md: 44, lg: 44, xl: 52, '2xl': 52 } },
     h2: { slot: 'section.head', font: 'serif', weight: 600, lh: 1.20, measureCh: 32, min: 24, max: 32, targets: { xs: 24, md: 30, lg: 30, xl: 32, '2xl': 32 } },
     h3: { slot: 'card', font: 'serif', weight: 600, lh: 1.25, measureCh: 34, min: 20, max: 24, targets: { xs: 20, md: 22, lg: 22, xl: 24, '2xl': 24 } },
     body: { slot: 'prose', font: 'sans', weight: 400, lh: 1.65, measureCh: 68, fixed: 16 },

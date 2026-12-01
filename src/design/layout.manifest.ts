@@ -2,7 +2,9 @@
 const full = { xs: 1, md: 2, lg: 12, xl: 12, '2xl': 12 } as const;
 const split = (lg: number) => ({ xs: 1, md: 2, lg, xl: lg, '2xl': lg });
 export const layout = {
-  'hero.text': split(5), 'hero.visual': split(7),
+  // The hero is two stacked full-width rows: the statement row, then the
+  // featured essay carousel. No side-by-side hero split remains.
+  'hero.text': full, 'hero.visual': full,
   'writing.lead': split(7), 'writing.list': split(5),
   'topics.first': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
   'topics.second': { xs: 1, md: 1, lg: 4, xl: 4, '2xl': 4 },
@@ -34,8 +36,12 @@ const pair = (a: keyof typeof layout, b: keyof typeof layout) => ({
 const triple = (a: keyof typeof layout, b: keyof typeof layout, c: keyof typeof layout) => ({
   xs: [[a], [b], [c]], md: [[a, b], [c]], lg: [[a, b, c]], xl: [[a, b, c]], '2xl': [[a, b, c]],
 });
+// Both hero slots span the full grid at every tier; their rows never merge.
+const stack = (a: keyof typeof layout, b: keyof typeof layout) => ({
+  xs: [[a], [b]], md: [[a], [b]], lg: [[a], [b]], xl: [[a], [b]], '2xl': [[a], [b]],
+});
 export const layoutRows = [
-  pair('hero.text', 'hero.visual'), pair('writing.lead', 'writing.list'),
+  stack('hero.text', 'hero.visual'), pair('writing.lead', 'writing.list'),
   triple('topics.first', 'topics.second', 'topics.third'), pair('figure.frame', 'figure.notes'),
   triple('datasets.first', 'datasets.second', 'datasets.third'),
   pair('archive.filters', 'archive.feed'), pair('article.body', 'article.toc'),

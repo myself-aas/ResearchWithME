@@ -51,9 +51,9 @@
     "tier": "lg",
     "role": "h1",
     "slot": "hero.text",
-    "slotWidth": 381.333333,
-    "size": 41,
-    "cqi": 10.751748
+    "slotWidth": 960,
+    "size": 44,
+    "cqi": 4.583333
   },
   {
     "tier": "lg",
@@ -75,9 +75,9 @@
     "tier": "xl",
     "role": "h1",
     "slot": "hero.text",
-    "slotWidth": 483.333333,
+    "slotWidth": 1216,
     "size": 52,
-    "cqi": 10.758621
+    "cqi": 4.276316
   },
   {
     "tier": "xl",
@@ -99,9 +99,9 @@
     "tier": "2xl",
     "role": "h1",
     "slot": "hero.text",
-    "slotWidth": 483.333333,
+    "slotWidth": 1216,
     "size": 52,
-    "cqi": 10.758621
+    "cqi": 4.276316
   },
   {
     "tier": "2xl",

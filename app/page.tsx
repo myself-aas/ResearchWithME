@@ -29,6 +29,9 @@ export default function HomePage() {
   const prompts = suggestPrompts(getSearchIndex()).slice(0, 3);
   const spotlight = WIPE_COMPARE_DEFINITION;
   const updated = posts.map(post => post.updated ?? post.date).sort().at(-1);
+  // Hero showcase: truly featured essays first, then the newest archive fill.
+  // Cards label themselves "Featured" only when the frontmatter says so.
+  const heroPosts = [...posts.filter(post => post.featured), ...posts.filter(post => !post.featured)].slice(0, 4);
 
   function content(key: typeof design.section[number]['key']) {
     switch (key) {
@@ -113,7 +116,7 @@ export default function HomePage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }} />
     <SiteHeader />
     <main id="main-content" tabIndex={-1}>
-      <HomeHero post={featured} archiveCount={posts.length} archiveUpdated={updated} />
+      <HomeHero posts={heroPosts} archiveCount={posts.length} archiveUpdated={updated} />
       {design.section.filter(s => s.key !== 'hero').map(s => <section key={s.id} data-section={s.key} aria-labelledby={`${s.key}-heading`} className="r-section">
         <div className="r-grid r-heading"><div className="r-slot r-slot-section-head"><h2 id={`${s.key}-heading`} className="r-h2">{headings[s.key]}</h2></div></div>
         <div className="r-grid">{content(s.key)}</div>

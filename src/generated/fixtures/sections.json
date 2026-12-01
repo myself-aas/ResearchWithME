@@ -9,7 +9,7 @@
       },
       {
         "key": "hero.visual",
-        "primitive": "frame"
+        "primitive": "card"
       }
     ]
   },

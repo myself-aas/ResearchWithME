@@ -2,8 +2,8 @@
 
 ## S1 hero
 
-- hero.text → prose · xs: 1 / md: 2 / lg: 5 / xl: 5 / 2xl: 5
-- hero.visual → frame · xs: 1 / md: 2 / lg: 7 / xl: 7 / 2xl: 7
+- hero.text → prose · xs: 1 / md: 2 / lg: 12 / xl: 12 / 2xl: 12
+- hero.visual → card · xs: 1 / md: 2 / lg: 12 / xl: 12 / 2xl: 12
 
 ## S2 writing
 

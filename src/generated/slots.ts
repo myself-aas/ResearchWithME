@@ -5,18 +5,18 @@ export const slots = {
     "data-slot": "hero.text",
     "data-span-xs": 1,
     "data-span-md": 2,
-    "data-span-lg": 5,
-    "data-span-xl": 5,
-    "data-span-2xl": 5
+    "data-span-lg": 12,
+    "data-span-xl": 12,
+    "data-span-2xl": 12
   },
   "hero.visual": {
     "className": "r-slot r-slot-hero-visual",
     "data-slot": "hero.visual",
     "data-span-xs": 1,
     "data-span-md": 2,
-    "data-span-lg": 7,
-    "data-span-xl": 7,
-    "data-span-2xl": 7
+    "data-span-lg": 12,
+    "data-span-xl": 12,
+    "data-span-2xl": 12
   },
   "writing.lead": {
     "className": "r-slot r-slot-writing-lead",

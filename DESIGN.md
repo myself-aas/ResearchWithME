@@ -66,19 +66,32 @@ body and controls are Inter; headlines are Newsreader. A warm paper-and-pencil
 still life supports posts with no cover; it is labeled illustrative in alt text,
 not presented as a research artifact or the author's actual desk.
 
+The hero carousel reuses the editorial card family: full-width card slides whose
+content sits on the same solid ink overlay — never directly on artwork — with
+truly featured essays first and the newest archive filling the rest; a card is
+labeled "Featured" only when its frontmatter says so. The carousel is built on
+native scroll-snap, not a carousel library. Its autoplay pauses on hover,
+focus, a hidden tab, and any manual interaction (pointer, wheel, keys, dot
+selection), is toggled by a visible Pause/Play control, and is disabled
+entirely under `prefers-reduced-motion: reduce`. Slide dots and the toggle
+meet the 44px target minimum; inactive slides are `inert` so keyboard order
+follows the visible slide.
+
 ## Grid and type
 
 Grid width is computed, not padded twice: the manifest defines inner width,
-margin, gutter, and tracks at xs/md/lg/xl/2xl. Desktop hero slots are 5/7,
-writing 7/5, figure 6/6, author 8/4. Topic/evidence cards are 4/4/4 on desktop,
+margin, gutter, and tracks at xs/md/lg/xl/2xl. The hero renders as two stacked
+full-width rows — the statement row (h1, standfirst, archive stat, secondary
+path) and the featured essay carousel. Writing slots are 7/5, figure 6/6,
+author 8/4. Topic/evidence cards are 4/4/4 on desktop,
 1/1 then a full-width third card on tablet, and stacked on phones.
 
 The corrected lg span-3 width is **216px**. Generated geometry fixtures publish
 all span widths from full-precision arithmetic; rounding is for display only.
 
 Headings scale against their slot via tier-specific `cqi`, not the viewport.
-The hero target deliberately decreases from **44px at md** to **41px at lg**
-because the text column narrows. Inputs remain 16px.
+The hero statement row spans the full grid, so the h1 target is a monotonic
+scale: 32px on phones, **44px at md/lg**, 52px at xl and up. Inputs remain 16px.
 
 **Author-approved I4 correction:** h1/h2/h3 retain the supplied **24/32/34ch**
 measure caps. The 45–75ch rule applies to non-heading reading roles. Contrast,

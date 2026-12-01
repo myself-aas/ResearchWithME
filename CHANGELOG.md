@@ -6,12 +6,19 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
-- The homepage hero now argues for the essay it features: the frontmatter description serves as a
-  standfirst under the title, a mono stat line carries the real archive count and latest revision
-  date ("19 essays in the archive · revised Nov 2026" — computed from the archive, never hardcoded),
-  and a quiet `r-row-link` secondary path ("How this site reviews" → `/about`) sits under the
-  primary control. The empty-archive hero gains the same secondary cue. No new CSS, client JS, or
-  manifest changes; slots, spans, and the one-h1 contract are unchanged.
+- The homepage hero is rebuilt as two stacked full-width rows: a statement row (h1 value proposition,
+  standfirst, the real archive stat line, a quiet "How this site reviews" secondary path) and a
+  full-width auto-carousel of editorial card slides for the showcase — featured essays first, then
+  the newest archive fill, with cards labeled "Featured" only when their frontmatter says so. The
+  carousel is native scroll-snap (no carousel library): autoplay pauses on hover, focus, hidden
+  tabs, and any manual interaction, is toggled by a visible Pause/Play control, and is disabled
+  under `prefers-reduced-motion`; inactive slides are `inert`, slide dots and the toggle meet the
+  44px target, and slide changes are announced through a polite live region once autoplay is off.
+- Manifest changes behind it: `hero.text`/`hero.visual` now span the full grid at every tier with
+  stacked rows, the hero h1 scale is monotonic (32 → 44 → 44 → 52 → 52, replacing the approved 41px
+  lg dip that existed only because the old 5/7 text column narrowed), and the visual slot's
+  primitive is now `card`. `EditorialCard` gains an optional `titleAs` prop so hero slide titles
+  render as h2 (outline stays h1 → h2). Generated surfaces regenerated; no hand-edited outputs.
 - The mobile drawer's header now carries the "reme." wordmark instead of the word "Menu"; items are
   grouped under mono captions (Archive / Interactive / Elsewhere / Appearance) with the figure lab
   added, and the theme row is the generative theme switch — a segmented system/light/dark control
