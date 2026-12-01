@@ -30,7 +30,6 @@ export function EditorialCard({ post, variant = 'standard', label, showTags = fa
     <div className="r-editorial-content">
       <p className="r-editorial-meta">{label && <>{label} · </>}<time dateTime={post.date}>{formatDateShort(post.date)}</time> · {readingTimeLabel(post.readingTimeMinutes)}</p>
       <Title className="r-editorial-title"><Link href={post.href} prefetch={false}>{post.title}</Link></Title>
-      <p className="r-editorial-description">{post.description}</p>
       {showTags && post.tags.length > 0 && <ul className="r-editorial-tags" aria-label="Topics">{post.tags.slice(0, 3).map(tag => <li key={tag}><Link href={`/tags/${tagToSlug(tag)}`} prefetch={false}>#{tag}</Link></li>)}</ul>}
       <Link href={post.href} prefetch={false} aria-label={`Read article: ${post.title}`} className="r-editorial-action">Read article <ArrowRight className="r-icon" aria-hidden="true" /></Link>
     </div>

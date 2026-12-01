@@ -62,7 +62,7 @@ test('topic index stays compact and cards retain meaningful links', async ({ pag
   await expect(essay.getByRole('link', { name: `Read article: ${title}` })).toBeVisible();
 });
 
-test('editorial variants request appropriately sized images', async ({ page }) => {
+test('editorial variants request appropriately sized images', async ({ page, browser }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/blog');
   const card = page.locator('article.r-editorial').first();
@@ -70,12 +70,18 @@ test('editorial variants request appropriately sized images', async ({ page }) =
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   const result = await image.evaluate((img: HTMLImageElement) => ({ request: Number(new URL(img.currentSrc).searchParams.get('w')), display: img.getBoundingClientRect().width }));
   expect(result.request).toBeGreaterThanOrEqual(result.display);
-  await page.goto('/tags');
-  const topicImage = page.locator('.r-editorial-topic-compact img').first();
+  // The first topic cover shares its source file with the archive grid above,
+  // so a warm HTTP cache keeps the larger already-fetched candidate instead of
+  // re-selecting from srcset. Measure the compact selection cold, isolated.
+  const cold = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const fresh = await cold.newPage();
+  await fresh.goto('/tags');
+  const topicImage = fresh.locator('.r-editorial-topic-compact img').first();
   await expect.poll(() => topicImage.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   const topic = await topicImage.evaluate((img: HTMLImageElement) => ({ request: Number(new URL(img.currentSrc).searchParams.get('w')), display: img.getBoundingClientRect().width }));
   expect(topic.request).toBeGreaterThanOrEqual(topic.display);
   expect(topic.request).toBeLessThan(384);
+  await cold.close();
 });
 
 test('compact topic cards remain readable in forced colors and print', async ({ page }) => {

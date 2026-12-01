@@ -6,6 +6,12 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- Editorial cards no longer render the standfirst description: the overlay keeps the mono meta line,
+  serif linked title, optional topics, and the "Read article" action (topic cards unchanged). The
+  unused `.r-editorial-description` rule is removed from the generated surfaces, and the image
+  sizing spec now measures the compact topic selection in an isolated context — the cover file is
+  shared with the archive grid, so a warm HTTP cache kept a larger already-fetched candidate and
+  made the old in-page check race-prone.
 - The homepage hero is one full-bleed banner, per the author's reference: featured essay covers
   rotate as the section's background images beneath a transparent header (solid again on scroll),
   pulled up behind it by the generated `.r-hero-banner` margin. The visible overlay carries only
