@@ -2,7 +2,7 @@
   "light": {
     "bg-canvas": "#F2F2F7",
     "bg-surface": "#F2F2F7",
-    "bg-brand": "#1C1C1E",
+    "bg-brand": "#C93D0C",
     "text-ink": "#1C1C1E",
     "text-ink-secondary": "#1C1C1E",
     "text-disabled": "#1C1C1E",
@@ -23,22 +23,22 @@
   "dark": {
     "bg-canvas": "#1C1C1E",
     "bg-surface": "#1C1C1E",
-    "bg-brand": "#FFD60A",
+    "bg-brand": "#C93D0C",
     "text-ink": "#F2F2F7",
     "text-ink-secondary": "#F2F2F7",
     "text-disabled": "#FF3B30",
     "bg-mark": "#1C1C1E",
-    "text-on-primary": "#1C1C1E",
+    "text-on-primary": "#F2F2F7",
     "border-line": "#F2F2F7",
     "border-strong": "#F2F2F7",
     "focus-ring": "#FF3B30",
-    "status-ok": "#FFD60A",
+    "status-ok": "#C93D0C",
     "status-warn": "#FF9F0A",
     "status-error": "#FF3B30",
     "status-info": "#F2F2F7",
     "series-1": "#FF3B30",
     "series-2": "#FF9F0A",
-    "series-3": "#FFD60A",
+    "series-3": "#C93D0C",
     "series-4": "#F2F2F7"
   }
 }

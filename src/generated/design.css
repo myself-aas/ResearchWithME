@@ -5,7 +5,7 @@
 :root {
   --bg-canvas: #F2F2F7;
   --bg-surface: #F2F2F7;
-  --bg-brand: #1C1C1E;
+  --bg-brand: #C93D0C;
   --text-ink: #1C1C1E;
   --text-ink-secondary: #1C1C1E;
   --text-disabled: #1C1C1E;
@@ -24,8 +24,8 @@
   --series-4: #FF3B30;
   --state-surfaceHover: #e7e7ec;
   --state-surfaceActive: #dddde1;
-  --state-primaryHover: #3a3a3c;
-  --state-primaryActive: #4b4b4e;
+  --state-primaryHover: #cf562d;
+  --state-primaryActive: #d26540;
   --state-selected: #e1e1e6;
   --space-1: 4px;
   --space-2: 8px;
@@ -63,53 +63,53 @@
 :root[data-theme='reme-dark'], :root.dark {
   --bg-canvas: #1C1C1E;
   --bg-surface: #1C1C1E;
-  --bg-brand: #FFD60A;
+  --bg-brand: #C93D0C;
   --text-ink: #F2F2F7;
   --text-ink-secondary: #F2F2F7;
   --text-disabled: #FF3B30;
   --bg-mark: #1C1C1E;
-  --text-on-primary: #1C1C1E;
+  --text-on-primary: #F2F2F7;
   --border-line: #F2F2F7;
   --border-strong: #F2F2F7;
   --focus-ring: #FF3B30;
-  --status-ok: #FFD60A;
+  --status-ok: #C93D0C;
   --status-warn: #FF9F0A;
   --status-error: #FF3B30;
   --status-info: #F2F2F7;
   --series-1: #FF3B30;
   --series-2: #FF9F0A;
-  --series-3: #FFD60A;
+  --series-3: #C93D0C;
   --series-4: #F2F2F7;
   --state-surfaceHover: #272729;
   --state-surfaceActive: #313134;
-  --state-primaryHover: #dfbc0d;
-  --state-primaryActive: #cdad0e;
+  --state-primaryHover: #cf562d;
+  --state-primaryActive: #d26540;
   --state-selected: #2d2d2f;
 }
 @media (prefers-color-scheme: dark) { :root:not(.light):not([data-theme='reme-light']) {
   --bg-canvas: #1C1C1E;
   --bg-surface: #1C1C1E;
-  --bg-brand: #FFD60A;
+  --bg-brand: #C93D0C;
   --text-ink: #F2F2F7;
   --text-ink-secondary: #F2F2F7;
   --text-disabled: #FF3B30;
   --bg-mark: #1C1C1E;
-  --text-on-primary: #1C1C1E;
+  --text-on-primary: #F2F2F7;
   --border-line: #F2F2F7;
   --border-strong: #F2F2F7;
   --focus-ring: #FF3B30;
-  --status-ok: #FFD60A;
+  --status-ok: #C93D0C;
   --status-warn: #FF9F0A;
   --status-error: #FF3B30;
   --status-info: #F2F2F7;
   --series-1: #FF3B30;
   --series-2: #FF9F0A;
-  --series-3: #FFD60A;
+  --series-3: #C93D0C;
   --series-4: #F2F2F7;
   --state-surfaceHover: #272729;
   --state-surfaceActive: #313134;
-  --state-primaryHover: #dfbc0d;
-  --state-primaryActive: #cdad0e;
+  --state-primaryHover: #cf562d;
+  --state-primaryActive: #d26540;
   --state-selected: #2d2d2f;
 } }
 .reme-page { background: var(--bg-canvas); color: var(--text-ink); font-family: var(--v4-font-sans); padding-block-end: var(--space-20); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); caret-color: var(--text-ink); }

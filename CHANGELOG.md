@@ -6,6 +6,22 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The brand primary is the favicon's deep tomato (`#C93D0C`) in both themes; yellow is retired from
+  the palette entirely. Primary filled controls (buttons, skip link, range accent, `bg-brand`) were
+  the v4 "urban neon" max-contrast fills — ink in light, yellow in dark — chosen because tomato red
+  cannot host the system's 7:1 label text; they now carry the favicon tomato with a paper label at
+  4.5:1 (WCAG AA), the same standard as the legacy 2026-11-25 tomato palette and
+  `tokens:check`. The v4 contrast floor for declared text pairs drops from 7:1 to AA 4.5:1, and
+  transient primary hover/active state fills are gated at the 3:1 UI threshold (base surfaces keep
+  7:1). Dark-theme accent roles that were yellow split by gate: text-bearing roles (knowledge
+  evidence/discussion, emerging badge) take tomato `#FF3B30` or orange `#FF9F0A` to clear 4.5:1 on
+  the ink canvas; icon/accent roles (trust verified/peer-reviewed/uncertain, provenance
+  cited/inferred, workflow synthesized/published, collaboration consensus, citation
+  article/preprint/software, chart series 3/7, graph evidence/discussion/supports) take the deep
+  tomato `#C93D0C`. Code-panel string/attr tokens (pinned dark in both themes) move yellow → orange
+  `#FF9F0A` (8.3:1). Dark `text-inverse` is remapped to ink so it keeps contrast on the paper
+  inverse surface now that `text-on-primary` is paper in both themes. Regenerated:
+  `src/generated/*`, `docs/design/*.generated.md`, `tokens/generated/*`.
 - The homepage "Recent writing" bento is now a tall-lead mosaic: the lead essay spans eight desktop
   columns and two rows (the layout manifest gains an optional per-tier `rows` field, emitted as
   `grid-row: span`), two cards fill the right column, and the bottom row tiles the remaining width

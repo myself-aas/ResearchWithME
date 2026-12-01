@@ -6,13 +6,11 @@ export const primitive = {
       "900": "#1C1C1E"
     },
     "tomato": {
-      "500": "#FF3B30"
+      "500": "#FF3B30",
+      "700": "#C93D0C"
     },
     "orange": {
       "500": "#FF9F0A"
-    },
-    "yellow": {
-      "500": "#FFD60A"
     }
   },
   "typography": {
@@ -103,15 +101,15 @@ export const primitive = {
   "graph": {
     "node": {
       "source": "#FF3B30",
-      "evidence": "#FFD60A",
+      "evidence": "#C93D0C",
       "claim": "#FF9F0A",
-      "discussion": "#FFD60A",
+      "discussion": "#C93D0C",
       "publication": "#FF9F0A",
       "archived": "#1C1C1E"
     },
     "edge": {
       "cites": "#FF3B30",
-      "supports": "#FFD60A",
+      "supports": "#C93D0C",
       "contradicts": "#FF3B30",
       "derives": "#FF9F0A",
       "relates": "#1C1C1E",
@@ -135,9 +133,9 @@ export const semanticLight = {
   "focus": "#1C1C1E",
   "selection": "#F2F2F7",
   "action": {
-    "primary": "#1C1C1E",
-    "primary-hover": "#1C1C1E",
-    "primary-pressed": "#1C1C1E",
+    "primary": "#C93D0C",
+    "primary-hover": "#C93D0C",
+    "primary-pressed": "#C93D0C",
     "on-primary": "#F2F2F7",
     "destructive": "#1C1C1E",
     "link": "#1C1C1E",
@@ -220,10 +218,10 @@ export const semanticLight = {
   "code-panel-text": "#F2F2F7",
   "code-token-comment": "#F2F2F7",
   "code-token-keyword": "#FF3B30",
-  "code-token-string": "#FFD60A",
+  "code-token-string": "#FF9F0A",
   "code-token-number": "#FF9F0A",
   "code-token-function": "#F2F2F7",
-  "code-token-attr": "#FFD60A",
+  "code-token-attr": "#FF9F0A",
   "code-token-builtin": "#FF9F0A",
   "code-token-deletion": "#FF3B30"
 } as const;
@@ -242,10 +240,10 @@ export const semanticDark = {
   "focus": "#FF3B30",
   "selection": "#1C1C1E",
   "action": {
-    "primary": "#FFD60A",
-    "primary-hover": "#FFD60A",
-    "primary-pressed": "#FFD60A",
-    "on-primary": "#1C1C1E",
+    "primary": "#C93D0C",
+    "primary-hover": "#C93D0C",
+    "primary-pressed": "#C93D0C",
+    "on-primary": "#F2F2F7",
     "destructive": "#FF3B30",
     "link": "#F2F2F7",
     "visited": "#F2F2F7"
@@ -256,27 +254,27 @@ export const semanticDark = {
   },
   "knowledge": {
     "source": "#FF3B30",
-    "evidence": "#FFD60A",
+    "evidence": "#FF3B30",
     "insight": "#FF9F0A",
-    "discussion": "#FFD60A",
+    "discussion": "#FF3B30",
     "contradiction": "#FF3B30",
     "publication": "#FF9F0A",
     "archive": "#F2F2F7"
   },
   "trust": {
-    "verified": "#FFD60A",
+    "verified": "#C93D0C",
     "replicated": "#FF9F0A",
-    "peer-reviewed": "#FFD60A",
+    "peer-reviewed": "#C93D0C",
     "emerging": "#FF9F0A",
-    "uncertain": "#FFD60A",
+    "uncertain": "#C93D0C",
     "contested": "#FF3B30",
     "unknown": "#F2F2F7"
   },
   "provenance": {
     "direct-source": "#FF9F0A",
-    "cited-source": "#FFD60A",
+    "cited-source": "#C93D0C",
     "derived": "#FF9F0A",
-    "inferred": "#FFD60A",
+    "inferred": "#C93D0C",
     "ai-assisted": "#FF9F0A",
     "unresolved": "#F2F2F7"
   },
@@ -284,29 +282,29 @@ export const semanticDark = {
     "discovered": "#FF9F0A",
     "extracted": "#FF9F0A",
     "validated": "#FF9F0A",
-    "synthesized": "#FFD60A",
+    "synthesized": "#C93D0C",
     "reviewed": "#FF9F0A",
-    "published": "#FFD60A",
+    "published": "#C93D0C",
     "archived": "#F2F2F7"
   },
   "collaboration": {
     "comment": "#FF9F0A",
     "suggestion": "#FF9F0A",
     "review": "#FF9F0A",
-    "consensus": "#FFD60A",
+    "consensus": "#C93D0C",
     "disagreement": "#FF3B30"
   },
   "citation": {
-    "article": "#FFD60A",
+    "article": "#C93D0C",
     "dataset": "#FF9F0A",
     "book": "#FF9F0A",
-    "preprint": "#FFD60A",
-    "software": "#FFD60A",
+    "preprint": "#C93D0C",
+    "software": "#C93D0C",
     "protocol": "#FF9F0A",
     "webpage": "#F2F2F7"
   },
   "domainText": {
-    "emerging": "#FFD60A",
+    "emerging": "#FF9F0A",
     "uncertain": "#FF9F0A"
   },
   "chart": {
@@ -316,21 +314,21 @@ export const semanticDark = {
     "series": {
       "1": "#FF3B30",
       "2": "#FF9F0A",
-      "3": "#FFD60A",
+      "3": "#C93D0C",
       "4": "#F2F2F7",
       "5": "#FF3B30",
       "6": "#FF9F0A",
-      "7": "#FFD60A"
+      "7": "#C93D0C"
     }
   },
   "code-panel-bg": "#1C1C1E",
   "code-panel-text": "#F2F2F7",
   "code-token-comment": "#F2F2F7",
   "code-token-keyword": "#FF3B30",
-  "code-token-string": "#FFD60A",
+  "code-token-string": "#FF9F0A",
   "code-token-number": "#FF9F0A",
   "code-token-function": "#F2F2F7",
-  "code-token-attr": "#FFD60A",
+  "code-token-attr": "#FF9F0A",
   "code-token-builtin": "#FF9F0A",
   "code-token-deletion": "#FF3B30"
 } as const;
@@ -392,9 +390,9 @@ export const motion = {
 export const component = {
   "button": {
     "primary": {
-      "background": "#1C1C1E",
-      "backgroundHover": "#1C1C1E",
-      "backgroundPressed": "#1C1C1E",
+      "background": "#C93D0C",
+      "backgroundHover": "#C93D0C",
+      "backgroundPressed": "#C93D0C",
       "foreground": "#F2F2F7",
       "radius": "0.5rem",
       "focusRing": "#1C1C1E"
@@ -437,7 +435,7 @@ export const component = {
     "border": "#1C1C1E",
     "sidebar-border": "#1C1C1E",
     "input": "#1C1C1E",
-    "primary": "#1C1C1E",
+    "primary": "#C93D0C",
     "primary-foreground": "#F2F2F7",
     "muted": "#F2F2F7",
     "muted-foreground": "#1C1C1E",
