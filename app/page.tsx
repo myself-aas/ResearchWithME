@@ -116,7 +116,7 @@ export default function HomePage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }} />
     <SiteHeader overlay />
     <main id="main-content" tabIndex={-1}>
-      <HomeHero posts={heroPosts} archiveCount={posts.length} archiveUpdated={updated} />
+      <HomeHero posts={heroPosts} />
       {design.section.filter(s => s.key !== 'hero').map(s => <section key={s.id} data-section={s.key} aria-labelledby={`${s.key}-heading`} className="r-section">
         <div className="r-grid r-heading"><div className="r-slot r-slot-section-head"><h2 id={`${s.key}-heading`} className="r-h2">{headings[s.key]}</h2></div></div>
         <div className="r-grid">{content(s.key)}</div>

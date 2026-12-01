@@ -62,6 +62,11 @@ describe('reme v4 adapted navigation & hero contract', () => {
     expect(heroSource).toContain('r-hero r-hero-banner');
     expect(heroSource).toContain('name="hero.text"');
     expect(heroSource).toContain('name="hero.visual"');
+    // The banner shows only essay titles and CTAs: the statement is visually
+    // hidden inside the banner and the stat/review-path copy is omitted there.
+    expect(heroSource).toContain('r-h1 sr-only');
+    expect(heroSource).not.toContain('How this site reviews');
+    expect(heroSource).not.toContain('essays in the archive');
     expect(heroSource).not.toContain('4vw');
   });
 
@@ -81,17 +86,23 @@ describe('reme v4 adapted navigation & hero contract', () => {
     expect(carouselSource).toContain('<h2 className="sr-only">{label}</h2>');
     // Full-bleed banner: covers as background slides over the pinned-dark
     // code-panel base (resolvable contrast for overlay text in both themes),
-    // a paper wash behind the transparent header, story segments in a dark
-    // chip, and a white pill CTA.
+    // a paper wash behind the transparent header, a white pill CTA, and a
+    // visible overlay that carries only the title and that CTA.
     expect(carouselSource).toContain('bg-code-panel-bg');
     expect(carouselSource).toContain('bg-gradient-to-t from-code-panel-bg');
     expect(carouselSource).toContain('from-canvas');
-    expect(carouselSource).toContain('aria-label="Choose a slide"');
     expect(carouselSource).toContain('PostCover');
     expect(carouselSource).toContain("slots['hero.visual']");
+    expect(carouselSource).toContain('Read study');
+    expect(carouselSource).not.toMatch(/Featured study|readingTimeLabel|line-clamp/);
     // The overlay content is pointer-transparent except its interactive
     // elements, so swipes reach the background track.
     expect(carouselSource).toContain('pointer-events-none');
     expect(carouselSource).toContain('pointer-events-auto');
+    // Controls sit under the banner, right-aligned and deliberately small
+    // (24px targets, ink bars on the page canvas — author-approved).
+    expect(carouselSource).toContain('justify-end');
+    expect(carouselSource).toContain('h-6 w-6');
+    expect(carouselSource).toContain('bg-ink');
   });
 });

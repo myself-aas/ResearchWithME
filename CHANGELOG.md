@@ -8,16 +8,17 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - The homepage hero is one full-bleed banner, per the author's reference: featured essay covers
   rotate as the section's background images beneath a transparent header (solid again on scroll),
-  pulled up behind it by the generated `.r-hero-banner` margin. Overlay content sits on a
-  pinned-dark `code-panel` base with washes — the statement (h1 value proposition, archive stat
-  line, "How this site reviews"), then the per-slide essay block (mono meta line, serif title,
-  clamped standfirst, white pill "Read study" CTA). Featured essays come first, the newest archive
-  fills the rest, and a slide says "Featured" only when its frontmatter says so. The carousel is
+  pulled up behind it by the generated `.r-hero-banner` margin. The visible overlay carries only
+  the active essay's serif title and its white pill "Read study" CTA on a pinned-dark `code-panel`
+  base with washes; the page's h1 statement is visually hidden inside the banner (outline, one-h1
+  contract, and SEO copy intact), and the archive stat line and secondary review path are omitted
+  on this surface. Featured essays come first, the newest archive fills the rest. The carousel is
   native scroll-snap (no carousel library); the overlay layer is pointer-transparent except its
   interactive elements so swipes reach the background track. Autoplay pauses on hover, focus,
-  hidden tabs, and any manual interaction, is toggled by a visible Pause/Play control, and is
-  disabled under `prefers-reduced-motion`; story progress segments are 44px labelled buttons with
-  `aria-current`, inactive slides are `inert`, and slide changes are announced through a polite
+  hidden tabs, and any manual interaction, is toggled by a small Pause/Play control, and is
+  disabled under `prefers-reduced-motion`; the story progress segments and the toggle sit below
+  the banner, right-aligned and deliberately small (24px targets, an author-approved exception to
+  the 44px rule), inactive slides are `inert`, and slide changes are announced through a polite
   live region once autoplay is off. The no-JS header rule moves from `position: static` to
   `relative` (the banner now extends behind the header, and a static header ignores `z-index`, so
   the noscript nav would be unclickable), and slide text gains `overflow-wrap: break-word` so long

@@ -69,25 +69,29 @@ not presented as a research artifact or the author's actual desk.
 The hero renders as one full-bleed banner (author-approved reference on this
 branch, amending the no-overlay rule for this surface only): the featured
 essay covers rotate as the section's background images beneath the transparent
-header, pulled up behind it by the generated `.r-hero-banner` margin. Each
+header, pulled up behind it by the generated `.r-hero-banner` margin. The
+visible overlay carries only the active essay's serif title and its white
+pill "Read study" CTA (44px target); the page's h1 statement is visually
+hidden inside the banner so the outline and SEO copy survive without
+cluttering the image, and the archive stat line and secondary review path are
+omitted on this surface (`/about` remains in the footer navigation). Each
 slide sits on the pinned-dark `code-panel` base — the same palette `PostCover`
 artwork pins in both themes — with a paper wash behind the transparent header
 (so the ink nav stays readable over any cover and the CI contrast gates
-resolve a background) and a dark wash anchoring the overlaid content: the
-statement (h1, archive stat, secondary path), then the per-slide essay block
-(mono meta line, serif title, clamped standfirst, white pill "Read study"
-CTA). Slides lead with truly featured essays and fill with the newest
-archive; a slide says "Featured" only when its frontmatter says so. The
+resolve a background) and a dark wash anchoring the title and CTA. Slides
+lead with truly featured essays and fill with the newest archive. The
 carousel is built on native scroll-snap, not a carousel library; the overlay
 content layer is pointer-transparent except its interactive elements so
 swipes reach the background track. Its autoplay pauses on hover, focus, a
 hidden tab, and any manual interaction (pointer, wheel, keys, segment
 selection), is toggled by a visible Pause/Play control, and is disabled
 entirely under `prefers-reduced-motion: reduce`. The story progress segments
-are 44px labelled buttons with `aria-current`; inactive slides are `inert` so
-keyboard order follows the visible slide. A visually hidden h2 heads the
-carousel and slide titles stay h3: the outline remains h1 → h2 → h3. The
-header regains its solid canvas surface once the reader scrolls.
+and the toggle sit below the banner, right-aligned and deliberately small
+(24px targets — an author-approved exception to the 44px rule for these
+unobtrusive controls). Inactive slides are `inert` so keyboard order follows
+the visible slide. A visually hidden h2 heads the carousel and slide titles
+stay h3: the outline remains h1 → h2 → h3. The header regains its solid
+canvas surface once the reader scrolls.
 
 ## Grid and type
 
