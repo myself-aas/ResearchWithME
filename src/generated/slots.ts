@@ -54,6 +54,15 @@ export const slots = {
     "data-span-xl": 4,
     "data-span-2xl": 4
   },
+  "writing.fifth": {
+    "className": "r-slot r-slot-writing-fifth",
+    "data-slot": "writing.fifth",
+    "data-span-xs": 1,
+    "data-span-md": 1,
+    "data-span-lg": 4,
+    "data-span-xl": 4,
+    "data-span-2xl": 4
+  },
   "writing.more": {
     "className": "r-slot r-slot-writing-more",
     "data-slot": "writing.more",

@@ -124,6 +124,7 @@
 .r-slot-writing-second { grid-column: span 1; }
 .r-slot-writing-third { grid-column: span 1; }
 .r-slot-writing-fourth { grid-column: span 1; }
+.r-slot-writing-fifth { grid-column: span 1; }
 .r-slot-writing-more { grid-column: span 1; }
 .r-slot-topics-first { grid-column: span 1; }
 .r-slot-topics-second { grid-column: span 1; }
@@ -176,6 +177,7 @@
 .r-slot-writing-second { grid-column: span 1; }
 .r-slot-writing-third { grid-column: span 1; }
 .r-slot-writing-fourth { grid-column: span 1; }
+.r-slot-writing-fifth { grid-column: span 1; }
 .r-slot-writing-more { grid-column: span 1; }
 .r-slot-topics-first { grid-column: span 1; }
 .r-slot-topics-second { grid-column: span 1; }
@@ -225,10 +227,11 @@
 .r-section { margin-block-start: 72px; }
 .r-slot-hero-text { grid-column: span 12; }
 .r-slot-hero-visual { grid-column: span 12; }
-.r-slot-writing-lead { grid-column: span 8; }
+.r-slot-writing-lead { grid-column: span 8; grid-row: span 2; }
 .r-slot-writing-second { grid-column: span 4; }
 .r-slot-writing-third { grid-column: span 4; }
 .r-slot-writing-fourth { grid-column: span 4; }
+.r-slot-writing-fifth { grid-column: span 4; }
 .r-slot-writing-more { grid-column: span 4; }
 .r-slot-topics-first { grid-column: span 4; }
 .r-slot-topics-second { grid-column: span 4; }
@@ -285,10 +288,11 @@
 .r-section { margin-block-start: 80px; }
 .r-slot-hero-text { grid-column: span 12; }
 .r-slot-hero-visual { grid-column: span 12; }
-.r-slot-writing-lead { grid-column: span 8; }
+.r-slot-writing-lead { grid-column: span 8; grid-row: span 2; }
 .r-slot-writing-second { grid-column: span 4; }
 .r-slot-writing-third { grid-column: span 4; }
 .r-slot-writing-fourth { grid-column: span 4; }
+.r-slot-writing-fifth { grid-column: span 4; }
 .r-slot-writing-more { grid-column: span 4; }
 .r-slot-topics-first { grid-column: span 4; }
 .r-slot-topics-second { grid-column: span 4; }
@@ -345,10 +349,11 @@
 .r-section { margin-block-start: 80px; }
 .r-slot-hero-text { grid-column: span 12; }
 .r-slot-hero-visual { grid-column: span 12; }
-.r-slot-writing-lead { grid-column: span 8; }
+.r-slot-writing-lead { grid-column: span 8; grid-row: span 2; }
 .r-slot-writing-second { grid-column: span 4; }
 .r-slot-writing-third { grid-column: span 4; }
 .r-slot-writing-fourth { grid-column: span 4; }
+.r-slot-writing-fifth { grid-column: span 4; }
 .r-slot-writing-more { grid-column: span 4; }
 .r-slot-topics-first { grid-column: span 4; }
 .r-slot-topics-second { grid-column: span 4; }
@@ -483,7 +488,7 @@
 
 /* Editorial cards use fixed light-mode ink/paper so the text surface is
    legible over any cover in both themes. Content remains in normal flow. */
-.r-editorial { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; overflow: hidden; inline-size: 100%; min-inline-size: 0; min-block-size: 320px; background: #1C1C1E; color: #F2F2F7; }
+.r-editorial { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; overflow: hidden; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 320px; background: #1C1C1E; color: #F2F2F7; }
 .r-editorial::before { content: ''; grid-area: 1 / 1; inline-size: 100%; aspect-ratio: 2 / 3; visibility: hidden; pointer-events: none; }
 .r-editorial-wide { min-block-size: 384px; }
 .r-editorial-wide::before { aspect-ratio: 2 / 1; }

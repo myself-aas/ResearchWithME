@@ -19,7 +19,14 @@
       "md": 2,
       "lg": 8,
       "xl": 8,
-      "2xl": 8
+      "2xl": 8,
+      "rows": {
+        "xs": 1,
+        "md": 1,
+        "lg": 2,
+        "xl": 2,
+        "2xl": 2
+      }
     },
     "writing.second": {
       "xs": 1,
@@ -36,6 +43,13 @@
       "2xl": 4
     },
     "writing.fourth": {
+      "xs": 1,
+      "md": 1,
+      "lg": 4,
+      "xl": 4,
+      "2xl": 4
+    },
+    "writing.fifth": {
       "xs": 1,
       "md": 1,
       "lg": 4,
@@ -409,6 +423,9 @@
           "writing.fourth"
         ],
         [
+          "writing.fifth"
+        ],
+        [
           "writing.more"
         ]
       ],
@@ -422,6 +439,9 @@
         ],
         [
           "writing.fourth",
+          "writing.fifth"
+        ],
+        [
           "writing.more"
         ]
       ],
@@ -431,8 +451,12 @@
           "writing.second"
         ],
         [
-          "writing.third",
+          "writing.lead",
+          "writing.third"
+        ],
+        [
           "writing.fourth",
+          "writing.fifth",
           "writing.more"
         ]
       ],
@@ -442,8 +466,12 @@
           "writing.second"
         ],
         [
-          "writing.third",
+          "writing.lead",
+          "writing.third"
+        ],
+        [
           "writing.fourth",
+          "writing.fifth",
           "writing.more"
         ]
       ],
@@ -453,8 +481,12 @@
           "writing.second"
         ],
         [
-          "writing.third",
+          "writing.lead",
+          "writing.third"
+        ],
+        [
           "writing.fourth",
+          "writing.fifth",
           "writing.more"
         ]
       ]

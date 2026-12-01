@@ -24,7 +24,7 @@ export default function HomePage() {
   const posts = getAllPostMeta();
   const featured = getFeaturedPost();
   const lead = posts.find(post => post.slug !== featured?.slug) ?? featured;
-  const rest = posts.filter(post => post.slug !== lead?.slug).slice(0, 3);
+  const rest = posts.filter(post => post.slug !== lead?.slug).slice(0, 4);
   const topics = getAllTags().slice(0, 3);
   const topicCovers = selectTopicCovers(topics, posts);
   const prompts = suggestPrompts(getSearchIndex()).slice(0, 3);
@@ -40,7 +40,7 @@ export default function HomePage() {
         <DesignSlot name="writing.lead">
           {lead ? <EditorialCard post={lead} variant="wide" sizes={HOME_LEAD_SIZES} /> : <p className="r-body">{design.locales.en['writing.empty']}</p>}
         </DesignSlot>
-        {([['writing.second', rest[0]], ['writing.third', rest[1]], ['writing.fourth', rest[2]]] as const).map(([slot, post]) =>
+        {([['writing.second', rest[0]], ['writing.third', rest[1]], ['writing.fourth', rest[2]], ['writing.fifth', rest[3]]] as const).map(([slot, post]) =>
           <DesignSlot key={slot} name={slot}>
             {post ? <EditorialCard post={post} variant="wide" sizes={HOME_BENTO_SIZES} /> : null}
           </DesignSlot>)}

@@ -4,7 +4,7 @@ import { design, type Design } from '../../src/design';
 
 export const tiers = ['xs', 'md', 'lg', 'xl', '2xl'] as const;
 const positive = z.number().positive();
-const span = z.object({ xs: positive.int(), md: positive.int(), lg: positive.int(), xl: positive.int(), '2xl': positive.int() });
+const span = z.object({ xs: positive.int(), md: positive.int(), lg: positive.int(), xl: positive.int(), '2xl': positive.int(), rows: z.object({ xs: positive.int(), md: positive.int(), lg: positive.int(), xl: positive.int(), '2xl': positive.int() }).optional() });
 const tierNumbers = z.object({ xs: positive, md: positive, lg: positive, xl: positive, '2xl': positive });
 const variant = z.record(z.string(), z.union([z.string(), z.number()]));
 const schema = z.object({
@@ -199,7 +199,10 @@ export function renderDesign(d: Design = design): Record<string, string> {
   for (const g of geometry(d)) {
     const b = d.breakpoint[g.tier].min, t = d.grid.tiers[g.tier];
     let rules = `.r-grid { --cols: ${t.columns}; --gap: ${t.gutter}px; --pad: ${t.margin}px; }\n.r-section { margin-block-start: ${d.space.sectionGap[g.tier]}px; }\n`;
-    for (const [slot, spans] of Object.entries(d.layout)) rules += `.r-slot-${key(slot)} { grid-column: span ${spans[g.tier]}; }\n`;
+    for (const [slot, spans] of Object.entries(d.layout)) {
+      const rows = 'rows' in spans ? (spans as typeof spans & { rows: Record<(typeof tiers)[number], number> }).rows[g.tier] : 1;
+      rules += `.r-slot-${key(slot)} { grid-column: span ${spans[g.tier]};${rows > 1 ? ` grid-row: span ${rows};` : ''} }\n`;
+    }
     if (g.tier !== 'xs' && g.tier !== 'md') for (const [slot, p] of Object.entries(d.placement)) rules += `.r-slot-${key(slot)} { grid-column: ${p.start} / span ${d.layout[slot as keyof typeof d.layout][g.tier]};${'maxInline' in p ? ` max-inline-size: ${p.maxInline}px; inline-size: 100%; justify-self: center;` : ''} }\n`;
     for (const [role, value] of Object.entries(d.type.roles)) {
       if ('targets' in value) {

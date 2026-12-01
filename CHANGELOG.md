@@ -6,6 +6,14 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The homepage "Recent writing" bento is now a tall-lead mosaic: the lead essay spans eight desktop
+  columns and two rows (the layout manifest gains an optional per-tier `rows` field, emitted as
+  `grid-row: span`), two cards fill the right column, and the bottom row tiles the remaining width
+  with two more cards and the "All essays" archive tile — five essays shown in total. Tablets show
+  the lead full-width above paired tiles; phones stack. Editorial cards now fill their stretched
+  grid slots (`block-size: 100%`, resolving to auto in non-stretched contexts), and the no-JS
+  landing check waits for `domcontentloaded` rather than the `load` event, which a stalled image
+  request can delay indefinitely.
 - The homepage "Recent writing" section is a responsive bento grid of editorial cards: the lead
   essay spans eight desktop columns beside one card, then three equal cards and a new "All essays"
   archive tile (the generated `r-card` default variant with the `r-topic` link treatment) tile the

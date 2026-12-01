@@ -6,7 +6,7 @@ export function surfaceCSS(d: Design): string {
   return `
 /* Editorial cards use fixed light-mode ink/paper so the text surface is
    legible over any cover in both themes. Content remains in normal flow. */
-.r-editorial { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; overflow: hidden; inline-size: 100%; min-inline-size: 0; min-block-size: ${d.space.steps[16] * 5}px; background: ${d.color.roles['text-ink'].light}; color: ${d.color.roles['bg-canvas'].light}; }
+.r-editorial { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; overflow: hidden; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: ${d.space.steps[16] * 5}px; background: ${d.color.roles['text-ink'].light}; color: ${d.color.roles['bg-canvas'].light}; }
 .r-editorial::before { content: ''; grid-area: 1 / 1; inline-size: 100%; aspect-ratio: 2 / 3; visibility: hidden; pointer-events: none; }
 .r-editorial-wide { min-block-size: ${d.space.steps[16] * 6}px; }
 .r-editorial-wide::before { aspect-ratio: 2 / 1; }

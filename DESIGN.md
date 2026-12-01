@@ -98,11 +98,14 @@ canvas surface once the reader scrolls.
 Grid width is computed, not padded twice: the manifest defines inner width,
 margin, gutter, and tracks at xs/md/lg/xl/2xl. The hero renders as two stacked
 full-width rows — the statement row (h1, standfirst, archive stat, secondary
-path) and the featured essay carousel. Recent writing is a responsive bento
-grid: the lead essay spans eight desktop columns beside one card, then three
-equal cards and an "All essays" archive tile tile the grid exactly (8+4, then
-4+4+4); tablets show the lead full-width with paired tiles, phones stack.
-Figure slots are 6/6, author 8/4. Topic/evidence cards are 4/4/4 on desktop,
+path) and the featured essay carousel. Recent writing is a tall-lead bento
+grid: the lead essay spans eight desktop columns and two rows, two cards fill
+the right column, and the bottom row tiles the remaining width with two more
+cards and an "All essays" archive tile (8×2, 4+4, then 4+4+4 — no holes);
+tablets show the lead full-width above paired tiles, phones stack. Editorial
+cards fill their stretched grid slots (`block-size: 100%`, which resolves to
+auto in non-stretched contexts). Figure slots are 6/6, author 8/4.
+Topic/evidence cards are 4/4/4 on desktop,
 1/1 then a full-width third card on tablet, and stacked on phones.
 
 The corrected lg span-3 width is **216px**. Generated geometry fixtures publish

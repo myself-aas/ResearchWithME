@@ -11,6 +11,7 @@
 - writing.second → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
 - writing.third → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
 - writing.fourth → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
+- writing.fifth → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
 - writing.more → card · xs: 1 / md: 1 / lg: 4 / xl: 4 / 2xl: 4
 - Empty: `writing.empty`
 
