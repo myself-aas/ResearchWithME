@@ -39,7 +39,7 @@ export default function FAQAccordion({ items }: { items: Frontmatter['faq'] }) {
               >
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-8 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary/5 font-mono text-[0.6875rem] font-bold text-brand-text"
+                  className="inline-flex h-8 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle font-mono text-[0.6875rem] font-bold text-ink-secondary"
                 >
                   {number}
                 </span>

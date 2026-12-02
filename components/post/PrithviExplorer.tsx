@@ -142,11 +142,11 @@ export default function PrithviExplorer() {
             <div aria-live="polite" className="flex min-h-8 flex-wrap justify-center gap-1.5">
               {metadataEnabled ? (
                 <>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[0.6875rem] text-brand-text">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-1 font-mono text-[0.6875rem] text-ink-secondary">
                     <MapPin className="h-3 w-3" aria-hidden="true" />
                     latitude + longitude
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[0.6875rem] text-brand-text">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-1 font-mono text-[0.6875rem] text-ink-secondary">
                     <CalendarDays className="h-3 w-3" aria-hidden="true" />
                     year + day of year
                   </span>

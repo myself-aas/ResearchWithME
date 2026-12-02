@@ -27,7 +27,10 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the new `text-brand-text` class (links, author links, eyebrows, icons, interactive-figure text),
   gated by `tokens:check`. Small decorative icons that carry no information (`aria-hidden`
   ornaments in figure chrome) drop to muted/foreground ink instead, and the two filled tomato
-  buttons no longer darken on hover (3.7:1 label on the hover fill fails AA). Regenerated:
+  buttons no longer darken on hover (3.7:1 label on the hover fill fails AA). The brand-tinted
+  metadata chips in the Prithvi explorer, FAQ numbers, and the archive "Clear filters" hover
+  become neutral surface chips with ink-secondary text — brand text on a 10% tomato wash only
+  reaches 3.9:1 (light) / 4.5:1 (dark) on card, below the AA text gate. Regenerated:
   `src/generated/*`, `docs/design/*.generated.md`, `tokens/generated/*`.
 - The homepage "Recent writing" bento is now a tall-lead mosaic: the lead essay spans eight desktop
   columns and two rows (the layout manifest gains an optional per-tier `rows` field, emitted as

@@ -134,7 +134,7 @@ export default function ArchiveExplorer({
           {activeTopic ? <> in <span className="font-semibold text-foreground">#{topics.find((topic) => topic.slug === activeTopic)?.tag}</span></> : null}
         </p>
         {hasFilters && (
-          <button type="button" onClick={clearFilters} className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-brand-text transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <button type="button" onClick={clearFilters} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3 text-xs font-semibold text-ink-secondary transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Clear filters
           </button>
