@@ -33,9 +33,9 @@ export default function BrandLogo({ size = 'md', label, className = '' }: BrandL
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       <span className={`${sizes[size].text} font-serif font-extrabold leading-none tracking-tighter text-ink`}>
-        <span className="text-brand">re</span>
+        <span className="text-brand-text">re</span>
         <span>me</span>
-        <span className="text-brand">.</span>
+        <span className="text-brand-text">.</span>
       </span>
     </span>
   );

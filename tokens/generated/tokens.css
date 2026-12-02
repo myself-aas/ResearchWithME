@@ -129,6 +129,7 @@
   --reme-action-visited: #1C1C1E;
   --reme-brand-mark: #1C1C1E;
   --reme-brand-mark-inverse: #F2F2F7;
+  --reme-brand-text: #C93D0C;
   --reme-knowledge-source: #1C1C1E;
   --reme-knowledge-evidence: #1C1C1E;
   --reme-knowledge-insight: #1C1C1E;
@@ -258,6 +259,7 @@
     --reme-action-visited: #F2F2F7;
     --reme-brand-mark: #F2F2F7;
     --reme-brand-mark-inverse: #F2F2F7;
+    --reme-brand-text: #FF3B30;
     --reme-knowledge-source: #FF3B30;
     --reme-knowledge-evidence: #FF3B30;
     --reme-knowledge-insight: #FF9F0A;
@@ -346,6 +348,7 @@
   --reme-action-visited: #F2F2F7;
   --reme-brand-mark: #F2F2F7;
   --reme-brand-mark-inverse: #F2F2F7;
+  --reme-brand-text: #FF3B30;
   --reme-knowledge-source: #FF3B30;
   --reme-knowledge-evidence: #FF3B30;
   --reme-knowledge-insight: #FF9F0A;

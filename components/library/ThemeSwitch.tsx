@@ -131,7 +131,7 @@ export function ThemeSwitchControl() {
             onClick={() => choose(option)}
             aria-label={`${LONG_LABELS[option]}${ready && preference === option ? ' (current)' : ''}`}
             className={`relative z-10 inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-2 font-sans text-xs font-medium transition-colors duration-200 ease-standard focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${
-              preference === option ? 'text-brand' : 'text-ink-secondary hover:text-ink'
+              preference === option ? 'text-brand-text' : 'text-ink-secondary hover:text-ink'
             }`}
           >
             <SegmentIcon preference={option} />

@@ -106,7 +106,7 @@ export default function SelfCheckQuiz({
 
       {answered && (
         <div aria-live="polite" className="mt-4">
-          <p className={`font-mono text-xs font-semibold ${isAnswerCorrect(question, chosen) ? 'text-brand' : 'text-destructive'}`}>
+          <p className={`font-mono text-xs font-semibold ${isAnswerCorrect(question, chosen) ? 'text-brand-text' : 'text-destructive'}`}>
             {isAnswerCorrect(question, chosen) ? 'Correct.' : `Not quite — the answer is option ${correctIndex(question) + 1}.`}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">

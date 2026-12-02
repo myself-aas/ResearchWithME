@@ -84,7 +84,7 @@ export default function HotspotAtlas({
 
       {active && (
         <div aria-live="polite" className="mt-4 rounded-xl border border-line bg-canvas px-4 py-3.5">
-          <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-brand">
+          <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-brand-text">
             {activeIndex + 1} / {points.length} — {active.label}
           </p>
           <p className="mt-1.5 font-sans text-sm leading-relaxed text-ink-secondary">{active.detail}</p>

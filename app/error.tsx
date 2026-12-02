@@ -16,7 +16,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <p className="mt-4 max-w-xl font-sans text-base leading-relaxed text-ink-secondary">
         The error has been logged. Retrying usually works; if it keeps failing, the archive and the rest of the
         site are still readable. The machine-readable form of this response is{' '}
-        <Link href="/errors/500" className="text-brand underline underline-offset-4 hover:text-brand-pressed">
+        <Link href="/errors/500" className="text-brand-text underline underline-offset-4 hover:text-brand-pressed">
           problem+json
         </Link>
         .

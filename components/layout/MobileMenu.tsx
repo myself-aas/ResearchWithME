@@ -88,7 +88,7 @@ const itemClass =
 
 function ItemChip({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-selection text-brand">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-selection text-brand-text">
       <Icon className="h-4 w-4" aria-hidden="true" />
     </span>
   );

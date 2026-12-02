@@ -50,7 +50,7 @@ export default function CiteBox({ citation, bibtex, markdown }: CiteBoxProps) {
           id="cite-heading"
           className="flex items-center gap-2 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink"
         >
-          <Quote className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+          <Quote className="h-3.5 w-3.5 text-brand-text" aria-hidden="true" />
           Cite this essay
         </h2>
         {available.length > 1 && (

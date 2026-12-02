@@ -66,7 +66,7 @@ export default function AssumptionSwitches({
                     <span className="mt-0.5 block font-sans text-xs text-ink-secondary">{assumption.note}</span>
                   )}
                 </span>
-                <span className={`ml-auto font-mono text-[0.6875rem] uppercase tracking-wider ${on ? 'text-brand' : 'text-ink-secondary'}`}>
+                <span className={`ml-auto font-mono text-[0.6875rem] uppercase tracking-wider ${on ? 'text-brand-text' : 'text-ink-secondary'}`}>
                   {on ? 'On' : 'Off'}
                 </span>
               </button>

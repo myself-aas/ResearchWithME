@@ -122,7 +122,7 @@ export default async function PostPage({ params }: PostPageProps) {
                   By{' '}
                   <Link
                     href="/about"
-                    className="font-semibold text-brand underline underline-offset-4 hover:text-brand-pressed"
+                    className="font-semibold text-brand-text underline underline-offset-4 hover:text-brand-pressed"
                   >
                     {AUTHOR.name}
                   </Link>

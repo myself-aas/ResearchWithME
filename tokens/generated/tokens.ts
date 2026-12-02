@@ -143,7 +143,8 @@ export const semanticLight = {
   },
   "brand": {
     "mark": "#1C1C1E",
-    "mark-inverse": "#F2F2F7"
+    "mark-inverse": "#F2F2F7",
+    "text": "#C93D0C"
   },
   "knowledge": {
     "source": "#1C1C1E",
@@ -250,7 +251,8 @@ export const semanticDark = {
   },
   "brand": {
     "mark": "#F2F2F7",
-    "mark-inverse": "#F2F2F7"
+    "mark-inverse": "#F2F2F7",
+    "text": "#FF3B30"
   },
   "knowledge": {
     "source": "#FF3B30",

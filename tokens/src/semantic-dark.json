@@ -23,7 +23,8 @@
   },
   "brand": {
     "mark": "{v4.dark.text-ink}",
-    "mark-inverse": "{primitive.color.neutral.0}"
+    "mark-inverse": "{primitive.color.neutral.0}",
+    "text": "{primitive.color.tomato.500}"
   },
   "knowledge": {
     "source": "{primitive.color.tomato.500}",

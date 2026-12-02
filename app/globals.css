@@ -143,6 +143,11 @@
   --color-brand: var(--color-action-primary);
   --color-brand-hover: var(--color-action-primary-hover);
   --color-brand-pressed: var(--color-action-primary-pressed);
+  /* Brand-colored TEXT (links, accents, marks): the favicon's deep tomato in
+     light (4.5:1 on paper) and the brighter tomato in dark (4.8:1 on the ink
+     canvas) — the deep tomato fill is AA-only as a fill with a paper label,
+     so text roles must not ride --color-brand in dark. */
+  --color-brand-text: var(--reme-brand-text);
   /* The logo mark's own ink, remapped per theme from tokens/src/semantic-*. */
   --color-brand-mark: var(--reme-brand-mark);
   --color-verified: var(--color-trust-verified);

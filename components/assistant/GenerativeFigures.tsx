@@ -35,7 +35,7 @@ function FigureFrame({
   return (
     <div className="my-1 overflow-hidden rounded-xl border border-line bg-canvas">
       <div className="flex items-center gap-2 border-b border-line px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">
-        <WandSparkles className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+        <WandSparkles className="h-3.5 w-3.5 text-brand-text" aria-hidden="true" />
         <span>Interactive figure · {title}</span>
         <span className="ml-auto normal-case tracking-normal">{toolName.replace('show_', '').replaceAll('_', ' ')}</span>
       </div>
