@@ -53,7 +53,7 @@ export default function PipelineExplorer({
       className="my-10 overflow-hidden rounded-3xl border border-border bg-card shadow-raised"
     >
       <div className="border-b border-border bg-gradient-to-br from-muted/80 via-card to-card px-5 py-5 sm:px-7 sm:py-6">
-        <p className="inline-flex items-center gap-2 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary">
+        <p className="inline-flex items-center gap-2 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-brand-text">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           {eyebrow}
         </p>
@@ -114,7 +114,7 @@ export default function PipelineExplorer({
               {stage.footer && <div className="mt-4">{stage.footer}</div>}
             </section>
             {index < stages.length - 1 && (
-              <div className="flex items-center justify-center text-primary/70 md:px-0.5" aria-hidden="true">
+              <div className="flex items-center justify-center text-brand-text md:px-0.5" aria-hidden="true">
                 <ArrowDown className="h-4 w-4 md:hidden" />
                 <ArrowRight className="hidden h-4 w-4 md:block" />
               </div>

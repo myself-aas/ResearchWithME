@@ -33,7 +33,7 @@ export default async function PostOpengraphImage({
           flexDirection: 'column',
           justifyContent: 'space-between',
           background: semanticLight.canvas,
-          color: semanticLight['text-primary'],
+          color: semanticLight.canvas,
           padding: '64px 72px',
           borderTop: `16px solid ${semanticLight.action.primary}`,
         }}

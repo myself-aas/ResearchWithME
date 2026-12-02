@@ -44,7 +44,7 @@ export default function TocNav({ entries }: { entries: TocEntry[] }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-brand-text">
             <ListTree className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -92,7 +92,7 @@ export default function TocNav({ entries }: { entries: TocEntry[] }) {
                 <span
                   aria-hidden="true"
                   className={`mt-0.5 font-mono text-[0.6875rem] font-semibold tabular-nums ${
-                    isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-primary'
+                    isActive ? 'text-brand-text' : 'text-muted-foreground group-hover:text-brand-text'
                   }`}
                 >
                   {String(index + 1).padStart(2, '0')}

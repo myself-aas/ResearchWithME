@@ -7,7 +7,7 @@ export default function FAQAccordion({ items }: { items: Frontmatter['faq'] }) {
     <section aria-labelledby="faq-heading" className="mx-auto mt-12 max-w-[68ch] border-t border-border pt-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+          <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-brand-text">
             <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />
             Quick answers · {items.length} questions
           </p>
@@ -39,7 +39,7 @@ export default function FAQAccordion({ items }: { items: Frontmatter['faq'] }) {
               >
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-8 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary/5 font-mono text-[0.6875rem] font-bold text-primary"
+                  className="inline-flex h-8 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary/5 font-mono text-[0.6875rem] font-bold text-brand-text"
                 >
                   {number}
                 </span>

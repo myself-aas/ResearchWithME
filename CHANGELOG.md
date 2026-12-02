@@ -23,8 +23,11 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   inverse surface now that `text-on-primary` is paper in both themes. Brand-colored text gets its
   own `brand.text` role — light keeps the deep tomato (4.5:1 on paper), dark switches to tomato
   `#FF3B30` (4.8:1 on the ink canvas) — because the deep tomato is AA-legible only as a fill
-  carrying a paper label; every `text-brand` usage (links, accents, marks) moves to the new
-  `text-brand-text` utility, gated by `tokens:check`. Regenerated:
+  carrying a paper label; every brand-colored text utility (`text-brand`, `text-primary`) moves to
+  the new `text-brand-text` class (links, author links, eyebrows, icons, interactive-figure text),
+  gated by `tokens:check`. Small decorative icons that carry no information (`aria-hidden`
+  ornaments in figure chrome) drop to muted/foreground ink instead, and the two filled tomato
+  buttons no longer darken on hover (3.7:1 label on the hover fill fails AA). Regenerated:
   `src/generated/*`, `docs/design/*.generated.md`, `tokens/generated/*`.
 - The homepage "Recent writing" bento is now a tall-lead mosaic: the lead essay spans eight desktop
   columns and two rows (the layout manifest gains an optional per-tier `rows` field, emitted as
