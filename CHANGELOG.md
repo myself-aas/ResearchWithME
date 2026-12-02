@@ -20,7 +20,11 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   article/preprint/software, chart series 3/7, graph evidence/discussion/supports) take the deep
   tomato `#C93D0C`. Code-panel string/attr tokens (pinned dark in both themes) move yellow → orange
   `#FF9F0A` (8.3:1). Dark `text-inverse` is remapped to ink so it keeps contrast on the paper
-  inverse surface now that `text-on-primary` is paper in both themes. Regenerated:
+  inverse surface now that `text-on-primary` is paper in both themes. Brand-colored text gets its
+  own `brand.text` role — light keeps the deep tomato (4.5:1 on paper), dark switches to tomato
+  `#FF3B30` (4.8:1 on the ink canvas) — because the deep tomato is AA-legible only as a fill
+  carrying a paper label; every `text-brand` usage (links, accents, marks) moves to the new
+  `text-brand-text` utility, gated by `tokens:check`. Regenerated:
   `src/generated/*`, `docs/design/*.generated.md`, `tokens/generated/*`.
 - The homepage "Recent writing" bento is now a tall-lead mosaic: the lead essay spans eight desktop
   columns and two rows (the layout manifest gains an optional per-tier `rows` field, emitted as
