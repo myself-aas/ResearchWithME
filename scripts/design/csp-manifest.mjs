@@ -19,10 +19,18 @@
  *   node scripts/design/csp-manifest.mjs --verify  # fail when it is stale
  *
  * Run `npm run csp:gen` after every build that changes rendered HTML (content
- * edits, new routes, dependency bumps) and commit the result. CI verifies the
- * committed manifest against a fresh build, and the production smoke test
- * verifies served pages against the served CSP at runtime — a stale manifest
- * cannot pass silently.
+ * edits, new routes, dependency bumps) and commit the result. The production
+ * smoke test verifies served pages against the served CSP at runtime — a
+ * stale manifest cannot pass silently there.
+ *
+ * `csp:verify` is a local staleness check, NOT a CI gate: webpack module ids
+ * are nondeterministic across clean checkouts (the same source produces
+ * different `error-*.js`/`page-*.js` chunk ids and therefore different RSC
+ * flight-script bytes on every fresh build), so a byte-exact manifest
+ * comparison against a fresh CI build would fail on every push. The
+ * runtime certification that actually matters is the production smoke's
+ * served-page-vs-served-policy check plus the CSP_RUNTIME_HASHES superset
+ * validation, both of which run against the build that ships.
  *
  * Only executable inline scripts are hashed: `<script type="application/ld+json">`
  * blocks are data, not code, and CSP does not govern them. The theme boot

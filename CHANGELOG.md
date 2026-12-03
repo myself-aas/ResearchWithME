@@ -6,6 +6,13 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- The CSP hash manifest is no longer verified as a CI gate: webpack module ids
+  are nondeterministic across clean checkouts, so a byte-exact comparison
+  against a fresh CI build failed on every push even when the committed
+  manifest matched the build that shipped it. `csp:verify` remains a local
+  staleness check; the runtime certification is the production smoke's
+  served-page-vs-served-policy check plus the CSP_RUNTIME_HASHES superset
+  validation.
 - The strict CSP now holds on the OpenNext/workerd runtime, not just the
   standalone server. The Worker bundle re-serializes the theme boot script
   through `Function.prototype.toString` (the standalone bundle keeps the

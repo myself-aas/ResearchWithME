@@ -35,8 +35,10 @@ export function applyDocumentTheme(preference: ThemePreference, prefersDark: boo
  * value is the storage key constant.
  *
  * Its CSP hash is NOT derived here: request-time re-derivation disagreed
- * with the emitted bytes on the Worker runtime, so the committed
- * `CSP_RUNTIME_HASHES` table (generated from the *emitted* HTML by
+ * with the emitted bytes on the Worker runtime, and webpack module ids are
+ * nondeterministic across clean checkouts, so even a deterministic
+ * re-derivation would stale the committed manifest on every rebuild. The
+ * committed `CSP_RUNTIME_HASHES` table (generated from the *emitted* HTML by
  * `npm run csp:gen`) is the single source of truth, re-validated against
  * every running runtime by the production smoke's `csp:check` stage.
  */

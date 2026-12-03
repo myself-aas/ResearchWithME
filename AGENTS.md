@@ -888,8 +888,15 @@ hashes, with no `'unsafe-inline'`, no `'unsafe-eval'` and no
   inline scripts (theme boot + RSC flight) can never match a request nonce.
   They are sanctioned by build-time hashes in
   `lib/security/csp-manifest.generated.ts`, produced by `npm run csp:gen`
-  from `.next/server/app` and verified by `npm run csp:verify` (CI runs it
-  after the production build; a stale manifest fails the build).
+  from `.next/server/app` and checked locally by `npm run csp:verify`.
+  **`csp:verify` is not a CI gate**: webpack module ids are nondeterministic
+  across clean checkouts (the same source produces different `error-*.js` /
+  `page-*.js` chunk ids and therefore different RSC flight-script bytes on
+  every fresh build), so a byte-exact comparison against a fresh CI build
+  fails on every push even when the committed manifest is correct for the
+  build that shipped it. The runtime certification is the production smoke:
+  served pages are checked against their served policies and the
+  `CSP_RUNTIME_HASHES` table is re-validated against the served pages.
 - External chunks are same-origin and sanctioned by `'self'`. Hash sources do
   not sanction external scripts in current Chromium, and `strict-dynamic`
   would make browsers ignore `'self'` — both verified empirically before the
