@@ -103,6 +103,7 @@
     "autoprefixer": "^10.6.1",
     "eslint": "9.39.1",
     "eslint-config-next": "15.5.28",
+    "lighthouse": "^13.7.0",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.1.11",
     "tsx": "^4.23.15",
