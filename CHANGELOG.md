@@ -5,6 +5,16 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- The strict CSP now holds on the OpenNext/workerd runtime, not just the
+  standalone server. The Worker bundle re-serializes the theme boot script
+  through `Function.prototype.toString` (the standalone bundle keeps the
+  `lib/theme` literal intact), so the request-time digest blocked it on every
+  dynamic route; the digest now comes from the committed `CSP_RUNTIME_HASHES`
+  table generated from the emitted HTML, and per-route hash coverage is bounded
+  so the header stays under the 16 KB limit some runtimes enforce.
+  `npm run verify:worker` passes end to end. See AGENTS.md §21.1.
+
 ### Added
 - `npm run lighthouse:gate` (`scripts/design/lighthouse-gate.mjs`): five-run
   mobile 4G Lighthouse measurement with the brief's Gate 2 criteria enforced on

@@ -905,6 +905,24 @@ hashes, with no `'unsafe-inline'`, no `'unsafe-eval'` and no
 - Inline *styles* still ride `style-src 'self' 'unsafe-inline'` until the
   whole-site token migration retires them; that is tracked with the migration,
   not with the script policy.
+- **The Worker runtime (workerd/OpenNext) is certified too.** Bundlers
+  transpile differently per target: the standalone bundle kept
+  `lib/theme`'s `THEME_INIT_SCRIPT` template literal intact while the
+  workerd bundle re-serialized it through `Function.prototype.toString`, so
+  the old request-time `crypto.subtle` digest blocked the boot script on
+  every dynamic route there. The script is now a plain string literal and its
+  digest comes from the committed `CSP_RUNTIME_HASHES` table — generated
+  from the *emitted* HTML (`npm run csp:gen`), never re-derived at request
+  time. Per-route hash coverage is bounded (matched route + not-found
+  fallback) because a site-wide union pushed the single header past the 16 KB
+  limit some runtimes enforce (undici `HeadersOverflowError`); the markdown
+  rewrite path omits hashes entirely (its response is nonce-covered).
+  `test/theme-boot-script.test.ts` executes the real boot script against a
+  fake DOM and compares every outcome with the pure functions, and the
+  production smoke's `csp runtime table` stage re-validates the digests
+  against the *served* pages on every runtime. `npm run verify:worker`
+  (build → artifact limits → content/markdown → full browser suite) passes
+  end to end.
 
 Certification is three-layered: `npm run test:production` re-checks every
 served page against its served policy at runtime (inline scripts must match a
