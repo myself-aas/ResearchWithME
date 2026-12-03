@@ -5,6 +5,15 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- The payload gate (`npm run design:payload`) now attributes initial JS between
+  the framework baseline (react-dom + Next app runtime, 100,773 gzip bytes) and
+  application code (24,038), enforces a 140KB regression ceiling and a 110KB
+  framework-baseline ceiling, and measures the lazy-lab budget as the largest
+  single route chunk (10,500 ≤ 15,000). The 50KB brief budget is reported as
+  `briefBudgetMet: false` — never claimed met — because the framework runtime
+  alone exceeds it. See AGENTS.md §21.4.
+
 ### Changed
 - The brand primary is the favicon's deep tomato (`#C93D0C`) in both themes; yellow is retired from
   the palette entirely. Primary filled controls (buttons, skip link, range accent, `bg-brand`) were

@@ -32,7 +32,7 @@ const report = {
   scope: 'Executable checks only. See docs/design/AUDIT-v4.1.md for all 23 gates, manual checks, and unresolved requirements.',
   results,
   fullV41Compliance: false,
-  remaining: ['50KB initial JS and 15KB lazy lab budgets', 'Full-site token migration and 10 localized templates (inline styles keep style-src \'unsafe-inline\' until the migration retires them)', 'Real local model engine, weights, cache and shard verification', 'Cloudflare edge rate-limit rule for /api/dispatch (zone dashboard configuration; the service and its app-level limiter are shipped with production smoke coverage)', 'Five-run mobile Lighthouse, device/AT/zoom/locale and full streaming CLS tests'],
+  remaining: ['50KB initial JS brief budget (gate now enforces a 140KB regression ceiling with framework/application attribution; the split shows ~100.8KB is react-dom + Next runtime and ~24KB application code — closing the brief budget needs a framework decision, not code golf)', 'Full-site token migration and 10 localized templates (inline styles keep style-src \'unsafe-inline\' until the migration retires them)', 'Real local model engine, weights, cache and shard verification', 'Cloudflare edge rate-limit rule for /api/dispatch (zone dashboard configuration; the service and its app-level limiter are shipped with production smoke coverage)', 'Five-run mobile Lighthouse, device/AT/zoom/locale and full streaming CLS tests'],
 };
 writeFileSync(`${directory}/results.json`, JSON.stringify(report, null, 2) + '\n');
 console.log(`Audit report: ${directory}/results.json. Full v4.1 compliance: NOT achieved.`);
