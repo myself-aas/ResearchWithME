@@ -889,13 +889,15 @@ hashes, with no `'unsafe-inline'`, no `'unsafe-eval'` and no
   They are sanctioned by build-time hashes in
   `lib/security/csp-manifest.generated.ts`, produced by `npm run csp:gen`
   from `.next/server/app` and checked locally by `npm run csp:verify`.
-  **`csp:verify` is not a CI gate**: webpack module ids are nondeterministic
-  across clean checkouts (the same source produces different `error-*.js` /
-  `page-*.js` chunk ids and therefore different RSC flight-script bytes on
-  every fresh build), so a byte-exact comparison against a fresh CI build
-  fails on every push even when the committed manifest is correct for the
-  build that shipped it. The runtime certification is the production smoke:
-  served pages are checked against their served policies and the
+  **`csp:verify` is not a CI gate**: webpack module ids are path-dependent
+  (the same source built from a different directory produces different
+  `error-*.js` / `page-*.js` chunk ids and therefore different RSC
+  flight-script bytes), so the committed manifest only matches builds made
+  from the repository checkout path. CI regenerates the manifest from its own
+  build and rebuilds once so the middleware bundles it (build → `csp:gen` →
+  build; verified end to end: fresh directory → build → csp:gen → build →
+  `test:production` EXIT=0). The runtime certification is the production
+  smoke: served pages are checked against their served policies and the
   `CSP_RUNTIME_HASHES` table is re-validated against the served pages.
 - External chunks are same-origin and sanctioned by `'self'`. Hash sources do
   not sanction external scripts in current Chromium, and `strict-dynamic`

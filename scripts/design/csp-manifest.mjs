@@ -24,13 +24,16 @@
  * stale manifest cannot pass silently there.
  *
  * `csp:verify` is a local staleness check, NOT a CI gate: webpack module ids
- * are nondeterministic across clean checkouts (the same source produces
- * different `error-*.js`/`page-*.js` chunk ids and therefore different RSC
- * flight-script bytes on every fresh build), so a byte-exact manifest
- * comparison against a fresh CI build would fail on every push. The
- * runtime certification that actually matters is the production smoke's
- * served-page-vs-served-policy check plus the CSP_RUNTIME_HASHES superset
- * validation, both of which run against the build that ships.
+ * are path-dependent (the same source built from a different directory
+ * produces different `error-*.js`/`page-*.js` chunk ids and therefore
+ * different RSC flight-script bytes), so the committed manifest only matches
+ * builds made from the repository checkout path. CI therefore regenerates
+ * the manifest from its own build and rebuilds once so the middleware
+ * bundles it (build → `csp:gen` → build; verified: fresh directory → build →
+ * csp:gen → build → `test:production` EXIT=0). The runtime certification
+ * that matters is the production smoke's served-page-vs-served-policy check
+ * plus the CSP_RUNTIME_HASHES superset validation, both of which run against
+ * the build that ships.
  *
  * Only executable inline scripts are hashed: `<script type="application/ld+json">`
  * blocks are data, not code, and CSP does not govern them. The theme boot
