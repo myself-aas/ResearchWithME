@@ -867,12 +867,50 @@ figure registry, whose author/constitution rules remain unchanged.
 ### §21.1 Follow-up security and CI
 
 `lib/security/headers.ts` owns response headers. COOP/COEP/CORP are enforced;
-resource origins are first-party-only. Inline hydration/legacy-figure policy
-exceptions remain, so strict CSP is not certified. Model asset infrastructure
+resource origins are first-party-only. Model asset infrastructure
 validates sizes, same-origin paths, SHA-256 and versioned cache contents, but
 no model/engine is installed. Never turn that infrastructure into an inference
 availability claim. CI smoke tests use `npm run test:production` and the tested
 standalone-server lifecycle helper rather than `next start`.
+
+**Strict CSP is enforced for scripts.** `middleware.ts` sets a per-request
+`Content-Security-Policy` on every HTML route and forwards it on the *request*
+headers — that is where Next's render layer reads the nonce from
+(`get-script-nonce-from-header`), so Next nonces the scripts it renders. The
+production `script-src` is `'self' 'nonce-…' 'wasm-unsafe-eval'` plus SHA-256
+hashes, with no `'unsafe-inline'`, no `'unsafe-eval'` and no
+`'strict-dynamic'`:
+
+- Prerendered pages are served from the build cache byte-exact, so their
+  inline scripts (theme boot + RSC flight) can never match a request nonce.
+  They are sanctioned by build-time hashes in
+  `lib/security/csp-manifest.generated.ts`, produced by `npm run csp:gen`
+  from `.next/server/app` and verified by `npm run csp:verify` (CI runs it
+  after the production build; a stale manifest fails the build).
+- External chunks are same-origin and sanctioned by `'self'`. Hash sources do
+  not sanction external scripts in current Chromium, and `strict-dynamic`
+  would make browsers ignore `'self'` — both verified empirically before the
+  source mix was fixed (`lib/security/headers.ts` records the matrix).
+- `generateBuildId: 'reme-v4.1'` in `next.config.ts` pins the build identity:
+  the prerendered HTML embeds the buildId in one flight script per page, and a
+  random buildId would make the committed hash manifest stale on every
+  rebuild. Nothing in this repo consumes build identity (no `pages/` data
+  routes, hashed asset filenames, `no-store` HTML).
+- Non-HTML machine routes (APIs, MCP, well-known artifacts, feeds, per-essay
+  markdown) are outside the middleware matcher and get the static
+  `MACHINE_ROUTES_CSP` (`script-src 'none'`) from `next.config.ts`.
+- Inline *styles* still ride `style-src 'self' 'unsafe-inline'` until the
+  whole-site token migration retires them; that is tracked with the migration,
+  not with the script policy.
+
+Certification is three-layered: `npm run test:production` re-checks every
+served page against its served policy at runtime (inline scripts must match a
+nonce or a hash; external scripts must be same-origin), and
+`test/browser/reme-v4-csp.spec.ts` loads static, dynamic and 404 routes in
+Chromium asserting zero CSP console violations plus executed boot scripts.
+After any change that alters rendered HTML (content, routes, dependencies),
+run `npm run build && npm run csp:gen`, then build once more so the middleware
+bundles the fresh manifest, and commit it.
 
 
 ### §21.2 Worker content and font-budget completeness

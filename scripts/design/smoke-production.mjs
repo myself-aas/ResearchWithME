@@ -1,5 +1,6 @@
 import { checkMarkdown } from '../design/check-markdown.mjs';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { withProductionServer } from './production-server.mjs';
 
 const routes = ['/', '/blog', '/tags', '/about', '/search', '/assistant', '/lab/genui', '/rss.xml', '/feed.json', '/llms.txt', '/robots.txt', '/sitemap.xml', '/search-index.json', '/blog/welcome-to-the-new-researchwithme', '/blog/welcome-to-the-new-researchwithme/markdown', '/.well-known/security.txt'];
@@ -33,6 +34,80 @@ async function checkSearchPayload(origin) {
   const index = await fetch(`${origin}/search-index.json`, { signal: AbortSignal.timeout(15000) });
   assert((await index.arrayBuffer()).byteLength > 0, 'Archive index is empty.');
   console.log(`PASS search payload: ${searchBytes} bytes gzip`);
+}
+
+/**
+ * Strict CSP certification at the HTTP level (v4.1 brief Gate 7, audit item
+ * 3): every executable inline script on the served page must be sanctioned by
+ * the served policy (request nonce or build-time SHA-256 hash), external
+ * scripts must all be same-origin (sanctioned by 'self'), machine routes must
+ * forbid scripts entirely, and markdown negotiation must keep the policy.
+ * A stale `csp:gen` manifest fails here — cached pages would lose their
+ * scripts — rather than silently shipping a page without JavaScript.
+ */
+const sha256 = (bytes) => `sha256-${createHash('sha256').update(bytes).digest('base64')}`;
+
+function cspDirectives(header) {
+  const directives = {};
+  for (const part of String(header ?? '').split(';')) {
+    const [name, ...rest] = part.trim().split(/\s+/);
+    if (name) directives[name] = rest;
+  }
+  return directives;
+}
+
+/** Executable inline scripts (JSON-LD and other data blocks are not code). */
+function inlineScripts(html) {
+  const out = [];
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const attrs = match[1];
+    if (/\bsrc\s*=/.test(attrs)) continue;
+    const type = attrs.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const kind = (type ? (type[1] ?? type[2] ?? '') : '').trim().toLowerCase();
+    if (kind !== '' && !/^(?:text\/javascript|module|application\/javascript)$/.test(kind)) continue;
+    out.push({ body: match[2], nonce: (attrs.match(/nonce\s*=\s*(?:"([^"]*)"|'([^']*)')/i)?.slice(1).find(Boolean)) ?? null });
+  }
+  return out;
+}
+
+function assertCspCoverage(origin, path, label, { expectNonce } = {}) {
+  return fetch(origin + path, { signal: AbortSignal.timeout(15000) }).then(async (response) => {
+    const html = await response.text();
+    const directives = cspDirectives(response.headers.get('content-security-policy'));
+    const scriptSrc = directives['script-src'] ?? [];
+    assert(Boolean(html), `${label}: empty page`);
+    assert(!scriptSrc.includes("'unsafe-inline'") && !scriptSrc.includes("'unsafe-eval'"), `${label}: script-src must not allow inline/eval`);
+    assert(scriptSrc.includes("'self'"), `${label}: script-src must include 'self' for same-origin chunks`);
+    assert(!scriptSrc.includes("'strict-dynamic'"), `${label}: strict-dynamic would ignore 'self' and block cached chunk tags`);
+    assert(scriptSrc.includes("'wasm-unsafe-eval'"), `${label}: script-src must keep wasm-unsafe-eval`);
+    const hashes = new Set(scriptSrc.filter(s => s.startsWith("'sha256-")).map(s => s.slice(1, -1)));
+    const nonces = new Set(scriptSrc.filter(s => s.startsWith("'nonce-")).map(s => s.slice(7, -1)));
+    const inline = inlineScripts(html);
+    assert(inline.length > 0, `${label}: no executable inline scripts found`);
+    const unsanctioned = inline.filter(s => !(s.nonce && nonces.has(s.nonce)) && !hashes.has(sha256(s.body)));
+    assert(unsanctioned.length === 0, `${label}: ${unsanctioned.length}/${inline.length} inline scripts unsanctioned by the served CSP`);
+    if (expectNonce) {
+      assert(nonces.size === 1, `${label}: expected exactly one request nonce`);
+      assert(inline.some(s => s.nonce && nonces.has(s.nonce)), `${label}: expected nonced inline scripts`);
+    }
+    for (const match of html.matchAll(/<script\b[^>]*\bsrc\s*=\s*"([^"]+)"/gi)) {
+      assert(match[1].startsWith('/') && !match[1].startsWith('//'), `${label}: cross-origin script ${match[1]}`);
+    }
+    console.log(`PASS csp ${label}: ${inline.length} inline scripts sanctioned, ${scriptSrc.length} sources`);
+  });
+}
+
+async function checkCsp(origin) {
+  await assertCspCoverage(origin, '/', 'landing (prerendered)');
+  await assertCspCoverage(origin, '/search?q=csp', 'search (dynamic)', { expectNonce: true });
+  await assertCspCoverage(origin, '/definitely-not-a-page-csp', '404 (fallback hashes)');
+  for (const path of ['/api/health', '/feed.json', '/llms.txt']) {
+    const response = await fetch(origin + path, { signal: AbortSignal.timeout(15000) });
+    assert((response.headers.get('content-security-policy') ?? '').includes("script-src 'none'"), `${path}: machine routes must forbid scripts`);
+  }
+  const markdown = await fetch(origin + '/', { headers: { accept: 'text/markdown' }, signal: AbortSignal.timeout(15000) });
+  assert(markdown.headers.get('content-security-policy'), 'markdown negotiation must keep the CSP');
+  assert((markdown.headers.get('content-type') ?? '').includes('markdown'), 'markdown negotiation must convert');
 }
 
 async function checkDispatch(origin) {
@@ -88,6 +163,7 @@ await withProductionServer(async origin => {
   await checkMarkdown(origin);
   await checkHeaders(origin);
   await checkSearchPayload(origin);
+  await checkCsp(origin);
   await checkDispatch(origin);
   checkBrowser(origin);
 }, { port: 3100 });

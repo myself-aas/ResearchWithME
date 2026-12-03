@@ -52,6 +52,12 @@ jobs:
       - name: Production build
         run: npm run build
 
+      # The committed CSP hash manifest must match the pages this build just
+      # prerendered; a stale manifest would leave cached HTML's scripts
+      # unsanctioned by the served policy. Regenerate + commit on drift.
+      - name: CSP hash manifest (committed vs built pages)
+        run: npm run csp:verify
+
       # §14 of AGENTS.md, executed against the artifacts that ship: one h1 per
       # page, unique titles and descriptions, canonical == final URL, JSON-LD
       # resolved by @id, no orphans, sitemap ↔ page parity, feeds and

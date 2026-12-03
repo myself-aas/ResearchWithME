@@ -174,6 +174,24 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   validation, honeypot, delivery, and the 429 burst end to end. The contact page is
   deliberately unchanged — it still links GitHub issues and the private security
   advisory, and the "no contact form" copy remains true. See `AGENTS.md` §21.3.
+- Strict Content-Security-Policy for scripts (v4.1 audit item 3): every HTML
+  route now gets a per-request nonce policy from `middleware.ts` — forwarded on
+  the request headers, which is where Next's render layer reads it — with
+  `'self'`, `'wasm-unsafe-eval'`, and build-time SHA-256 hashes for the
+  prerendered pages' cached inline scripts (theme boot + RSC flight), and no
+  `'unsafe-inline'`, no `'unsafe-eval'`, no `'strict-dynamic'`. Non-HTML
+  machine routes get `script-src 'none'`. The prerendered hashes live in the
+  committed generated manifest `lib/security/csp-manifest.generated.ts`
+  (`npm run csp:gen` / `csp:verify`; CI verifies it after the build), and
+  `generateBuildId` is pinned so the manifest stays byte-stable across
+  rebuilds. The source mix is empirical: current Chromium does not sanction
+  external `<script src>` tags by hash, and `strict-dynamic` would make it
+  ignore `'self'` — both measured before the policy was fixed. Certification
+  is three-layered: unit tests, the production smoke re-checking every served
+  page against its served policy, and `test/browser/reme-v4-csp.spec.ts`
+  asserting zero CSP violations plus executed boot scripts on static, dynamic
+  and 404 routes. Inline *styles* keep `style-src 'unsafe-inline'` until the
+  whole-site token migration retires them. See `AGENTS.md` §21.1.
 
 ### Changed
 - Article hero made minimalist: title and one byline row (`By <author> · date · updated · reading

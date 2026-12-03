@@ -1,4 +1,57 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { contentSecurityPolicy } from '@/lib/security/headers';
+import { themeInitScriptHash } from '@/lib/theme';
+import {
+  CSP_FALLBACK_HASHES,
+  CSP_ROUTE_HASHES,
+} from '@/lib/security/csp-manifest.generated';
+
+/**
+ * Strict CSP for every HTML route (v4.1 brief §8.4 / audit item 3).
+ *
+ * The middleware owns the `Content-Security-Policy` header for the routes the
+ * matcher covers — all HTML pages — because a per-request nonce must be
+ * generated at serve time, including for prerendered pages. The policy is
+ * forwarded on the *request* headers, which is where Next's render layer
+ * (`get-script-nonce-from-header`) reads the nonce from, so Next nonces the
+ * scripts it renders (flight data, hydration bootstraps); the static pre-paint
+ * theme script is covered by its own SHA-256 hash, computed from the same
+ * `lib/theme` module the layout renders, so the digest cannot drift.
+ * Production `script-src` is `'self' 'nonce-…' 'wasm-unsafe-eval'` plus
+ * SHA-256 hashes — the theme boot script's and the prerendered-page manifest's
+ * (cached HTML can never see a request nonce) — with no `'unsafe-inline'`, no
+ * `'unsafe-eval'`, and no `'strict-dynamic'` (which would make browsers ignore
+ * `'self'` and block the cached chunk tags prerendered pages serve; the source
+ * mix is empirical — see `lib/security/headers.ts`).
+ * Non-HTML machine routes are excluded by the matcher and get the static
+ * `MACHINE_ROUTES_CSP` from `next.config.ts` instead.
+ *
+ * Base64 of 128 random bits; never reused across requests.
+ */
+function requestNonce(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+/**
+ * Build-time SHA-256 sources for the page at `pathname`.
+ *
+ * Prerendered pages are served from the build cache byte-exact: a
+ * request-time nonce can never reach their inline scripts, so `csp:gen`
+ * hashes them from the built HTML and the policy carries both (the nonce
+ * covers the same page if it is ever re-rendered at request time, the hashes
+ * cover the cached original). Unknown paths get the prerendered not-found
+ * page's hashes; dynamically rendered routes match none and rely on the
+ * nonce. The manifest is a committed generated artifact — `csp:verify`
+ * (CI, after the build) and the production smoke CSP check keep it honest.
+ */
+function prerenderedHashes(pathname: string): string[] {
+  const normalized = pathname.replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/';
+  const route = CSP_ROUTE_HASHES[normalized] ?? CSP_FALLBACK_HASHES;
+  return [...route.inline];
+}
 
 /**
  * Content negotiation for agents.
@@ -43,19 +96,35 @@ const INTERNAL_ROUTE = '/api/agent-markdown';
 const TARGET_HEADER = 'x-agent-markdown-target';
 
 export async function middleware(request: NextRequest) {
+  const development = process.env.NODE_ENV === 'development';
+  const nonce = requestNonce();
+  const policy = development
+    ? contentSecurityPolicy({ development })
+    : contentSecurityPolicy({
+        nonce,
+        scriptHashes: [await themeInitScriptHash(), ...prerenderedHashes(request.nextUrl.pathname)],
+      });
+  const headers = new Headers(request.headers);
+  // Next's render layer parses the nonce out of the `content-security-policy`
+  // *request* header (`get-script-nonce-from-header`) and applies it to the
+  // scripts and styles it renders; the same policy goes on the response so
+  // the browser enforces it. Client-supplied values are overwritten.
+  headers.set('Content-Security-Policy', policy);
+
   if (!wantsMarkdown(request.headers.get('accept'))) {
-    const response = NextResponse.next();
+    const response = NextResponse.next({ request: { headers } });
     response.headers.append('Vary', 'Accept');
+    response.headers.set('Content-Security-Policy', policy);
     return response;
   }
 
   // Pass the target as a *request* header, overwriting any client-supplied value.
-  const headers = new Headers(request.headers);
   headers.set(TARGET_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   const response = NextResponse.rewrite(new URL(INTERNAL_ROUTE, request.nextUrl.origin), {
     request: { headers },
   });
   response.headers.append('Vary', 'Accept');
+  response.headers.set('Content-Security-Policy', policy);
   return response;
 }
 
