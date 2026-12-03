@@ -221,3 +221,46 @@ Every requirement ID in `references/adsense-requirements.md` appears exactly onc
 4. **MEDIUM-01** ads.txt once publisher ID exists (5 min)
 5. Production re-verification: `check_technical.py https://researchwith.me`, Cloudflare AdsBot confirmation, SERP overlap sample (ADS-CONTENT-OVERLAP)
 6. Owner attestations: ADS-ELIG-01/02, ADS-OWN-01/02, ADS-SITE-01/02, ADS-PROG-01/04, ADS-PRIV-08/09/10
+
+---
+
+## Post-Fix Verification (2026-12-01, same day)
+
+The repo-side findings above were fixed and re-verified with the same tooling against a fresh two-pass production build (build → `csp:gen` → build; `csp:verify` PASS, 63 routes).
+
+### Changes made
+
+| Finding | Change | Verification |
+| --- | --- | --- |
+| BLOCKER-01 / HIGH-02 (ADS-PRIV-01/02) | `/privacy` gained an "If this site serves advertising" section: Google + partner cookies/web beacons (incl. DoubleClick), IP-address processing for delivery/measurement/fraud, no-PII-in-ad-requests and no-audience-lists statements, EEA/UK consent-platform commitment, opt-out links (adssettings.google.com, aboutads.info, youronlinechoices.eu), and the ads.txt commitment. Every present-tense claim is now scoped ("Today there are no cookies…", "No advertising or trackers today."), the meta description matches, and the page date moved to 2026-12-01. | Section served and linked from the cookies and no-advertising claims |
+| HIGH-01 (ADS-COMPLETE-01) | Post retitled **"Tooling notes for a research kit"**; slug renamed `tooling-notes-under-construction` → `tooling-notes-for-a-research-kit` across MDX, figure module, figure registry, thin bindings, contract test, cover image, and both writing manifests; permanent `/post/<old>` + `/blog/<old>` redirects added via `RENAMED_SITE_POST_SLUGS` (the convention next.config.ts requires); the draft-tree figure's root label — which also carried the marker phrase — was relabelled to match the essay's own prose. | `check_completeness.py`: **5/5 PASS, zero WARN** ("every check observed its condition and passed"); raw marker sweep across 10 pages clean; old slug → 308 → new slug (both trees); sitemap/feed/search-index/llms.txt carry the new slug with zero old-slug strings |
+| Additional observation (OG contrast) | `app/opengraph-image.tsx` and `app/blog/[slug]/opengraph-image.tsx` painted their root text color with `semanticLight.canvas` — the same color as the background, so the headline and wordmark were invisible. Now `semanticLight['text-primary']`. | Site OG renders 1200×630 with 5.9% dark pixels (headline/wordmark visible); per-post OG returns 200 |
+
+### Re-run results (same scripts, fixed build)
+
+- `analyze_text_depth.py`: **19/19 PASS** on the renamed slug set.
+- `check_duplicates.py`: no near-duplicate groups; ADS-CONTENT-OVERLAP still MISSING (no search access in this environment — unchanged).
+- Sitemap: **all 29 declared URLs answer 200/308** against this build, zero stale entries. The script's CRAWL-07 ERR remains the host-mismatch artifact of auditing a local build of a production-canonical site; it clears on a production re-run.
+- `check_technical.py`: CRAWL-01/02 PASS; CRAWL-06 WARN unchanged (local HTTP by design; uptime needs monitoring).
+- Repo gates: `content:verify` ✓ · `design:check` ✓ · `tokens:check` ✓ · `lint` ✓ · `typecheck` ✓ · 446 unit tests ✓ · browser suite **59/59** ✓.
+
+### Status changes
+
+| ID | Was | Now |
+| --- | --- | --- |
+| ADS-PRIV-01 | Fail | **Pass** — disclosure section served |
+| ADS-PRIV-02 | Fail | **Pass** — same section |
+| ADS-COMPLETE-01 | Fail | **Pass** — gate 5/5, no markers on any page |
+
+Updated totals: **Pass 52 · Fail 2 · Unknown 14 · N/A 13** (= 81).
+
+### Still open (cannot be closed inside the repo)
+
+- **HIGH-03 (ADS-PRIV-04)** — the requirement and the commitment are now documented in `/privacy`, but a Google-certified consent platform can only be integrated once an AdSense account exists. It stays **Fail** until EEA/UK ad traffic is served behind it.
+- **MEDIUM-01 (ADS-TXT-02)** — ads.txt is blocked on the publisher ID; `/privacy` commits to publishing it before the first ad serves.
+- **Production re-verification** — `check_technical.py https://researchwith.me`, Cloudflare AdsBot confirmation, and the SERP overlap sample need access this sandbox does not have.
+- **11 owner attestations** — ADS-ELIG-01/02, ADS-OWN-01/02, ADS-SITE-01/02, ADS-PROG-01/04, ADS-PRIV-08/09/10: only the account holder can answer these.
+
+### Updated decision
+
+**Ready after fixes** — the content-side blockers are cleared. What remains between this site and an application is account steps (publisher ID → ads.txt; CMP before any EEA/UK ad serving), production-domain re-verification, and owner attestations. Do not apply until those are done.

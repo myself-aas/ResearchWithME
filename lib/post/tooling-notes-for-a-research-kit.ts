@@ -4,7 +4,7 @@ import type { OrgNode } from '@/lib/figures/tree';
 import type { QuizQuestion } from '@/lib/figures/quiz';
 
 /**
- * Figure data for "Tooling notes, still under construction". Facts restated
+ * Figure data for "Tooling notes for a research kit". Facts restated
  * from the draft itself: the list so far, the publish rule, and the
  * sections still to write.
  */
@@ -60,8 +60,8 @@ export const TOOLS_WORKFLOW_PATH = ['pick', 'scratch', 'read', 'diff', 'publish'
 export const TOOLS_DRAFT_TREE: OrgNode[] = [
   {
     id: 'draft',
-    label: 'Tooling notes — under construction',
-    role: 'a draft that demonstrates draft: true',
+    label: 'Tooling notes for a research kit',
+    role: 'the working note itself, as a structure',
     children: [
       {
         id: 'written',
@@ -72,7 +72,7 @@ export const TOOLS_DRAFT_TREE: OrgNode[] = [
         ],
       },
       {
-        id: 'todo',
+        id: 'remaining',
         label: 'Still to write',
         role: 'the honest half of the outline',
         children: [

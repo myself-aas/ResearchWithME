@@ -7,7 +7,7 @@ import { jsonLdScript, webPageJsonLd } from '@/lib/seo/jsonld';
 import { AUTHOR, CONTACT, SITE } from '@/lib/site';
 
 const description =
-  'What ResearchWithMe stores and what it does not: no accounts, no analytics, no advertising, one theme preference, memory-only archive chat, and the hosting that keeps it online.';
+  'What ResearchWithMe stores and what it does not: no accounts, no analytics, and no advertising today — plus the exact disclosures that would apply if advertising is ever enabled, one theme preference, memory-only archive chat, and the hosting that keeps it online.';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy',
@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/privacy',
 });
 
-const updated = '2026-11-26';
+const updated = '2026-12-01';
 
 export default function PrivacyPage() {
   return (
@@ -31,12 +31,14 @@ export default function PrivacyPage() {
         <header className="border-b border-line pb-8">
           <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">Privacy</p>
           <h1 className="mt-3 font-serif text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-ink text-balance">
-            This site does not want your data.
+            Today, this site does not want your data.
           </h1>
           <p className="mt-5 max-w-2xl font-sans text-lg leading-relaxed text-ink-secondary">
             {SITE.name} is a static blog. There is no account system, no comment section, no newsletter, and
             no analytics script. This page lists the few things that are still technically true when you
-            read it.
+            read it — and, in one clearly marked section, exactly what would change if this site ever
+            serves advertising, because a privacy page that stops being true at monetization is not a
+            privacy page.
           </p>
           <p className="mt-4 font-mono text-xs text-ink-secondary">
             Last updated <time dateTime={updated}>{updated}</time>
@@ -58,7 +60,13 @@ export default function PrivacyPage() {
               The archive assistant keeps conversations in memory in the current tab. It does not create an anonymous identity, sync threads, or store session tokens. An older version described optional cloud sync; this build does not enable it.
             </p>
             <p>
-              There are no cookies. No session identifier, no consent banner, and no fingerprinting script.
+              Today there are no cookies from this site: no session identifier, no consent banner, and no
+              fingerprinting script. If advertising is ever enabled, Google and its partners set their own
+              — the 
+              <a href="#ads-heading" className="text-brand-text underline underline-offset-4 hover:text-brand-pressed">
+                advertising section
+              </a> 
+              below lists each disclosure and its opt-out links.
             </p>
           </div>
         </section>
@@ -73,8 +81,12 @@ export default function PrivacyPage() {
               scripts, so there is no page-view counter, heat map, or session recording.
             </li>
             <li>
-              <strong className="font-semibold text-ink">No advertising or trackers.</strong> Nothing on the
-              page follows you to another site.
+              <strong className="font-semibold text-ink">No advertising or trackers today.</strong> 
+              Nothing on the page follows you to another site. If that changes, the 
+              <a href="#ads-heading" className="text-brand-text underline underline-offset-4 hover:text-brand-pressed">
+                advertising section
+              </a> 
+              states what would be set and how to opt out.
             </li>
             <li>
               <strong className="font-semibold text-ink">No accounts.</strong> You cannot sign in, because
@@ -117,6 +129,57 @@ export default function PrivacyPage() {
             <p>
               Fonts are self-hosted, so no font request leaves for a third party. Feeds and the sitemap are
               static files.
+            </p>
+          </div>
+        </section>
+
+        <section aria-labelledby="ads-heading" id="advertising" className="mt-10">
+          <h2 id="ads-heading" className="font-serif text-2xl font-bold tracking-tight text-ink">
+            If this site serves advertising
+          </h2>
+          <div className="mt-4 space-y-4 font-sans text-base leading-relaxed text-ink-secondary">
+            <p>
+              No advertising is served today. If that ever changes, this section is the disclosure that
+              comes with it: it is written now, it is updated in the same commit that first serves an
+              ad, and the date at the top of this page moves with it.
+            </p>
+            <p>
+              <strong className="font-semibold text-ink">Cookies and web beacons.</strong> Google and its
+              advertising partners use cookies and web beacons — including the DoubleClick cookie — to
+              serve and measure ads, and they may read those cookies on later visits. Google&apos;s use of
+              the data collected on this site is governed by its own policies rather than by this page.
+            </p>
+            <p>
+              <strong className="font-semibold text-ink">IP addresses.</strong> Ad partners may process
+              your IP address for ad delivery, frequency capping, measurement, and fraud prevention. This
+              site passes no personally identifiable information to Google in ad requests and builds no
+              audience lists from your activity.
+            </p>
+            <p>
+              <strong className="font-semibold text-ink">Consent for EEA and UK visitors.</strong> Where
+              the law requires it, a Google-certified consent platform runs before any ad script loads,
+              and this page links to it before ads are enabled for that traffic.
+            </p>
+            <p>
+              <strong className="font-semibold text-ink">Opt out.</strong> Personalized advertising can be
+              limited through Google&apos;s 
+              <a href="https://adssettings.google.com" target="_blank" rel="noreferrer noopener" className="text-brand-text underline underline-offset-4 hover:text-brand-pressed">
+                Ads Settings
+              </a>
+              , the opt-out pages at 
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noreferrer noopener" className="text-brand-text underline underline-offset-4 hover:text-brand-pressed">
+                aboutads.info
+              </a> 
+              and 
+              <a href="https://www.youronlinechoices.eu/" target="_blank" rel="noreferrer noopener" className="text-brand-text underline underline-offset-4 hover:text-brand-pressed">
+                youronlinechoices.eu
+              </a>
+              , and your browser&apos;s own cookie controls. Blocking scripts entirely still leaves every
+              article readable — advertising would be an addition, never a gate.
+            </p>
+            <p>
+              An <code className="font-mono text-sm text-ink">ads.txt</code> file listing Google as an
+              authorized seller is published with the first ad account, before any ad is served.
             </p>
           </div>
         </section>

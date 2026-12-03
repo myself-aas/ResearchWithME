@@ -6,6 +6,18 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- AdSense audit findings (docs/design/ADS-AUDIT.md, post-fix verification
+  section): `/privacy` now carries an "If this site serves advertising"
+  disclosure — Google/partner cookies and web beacons (including DoubleClick),
+  IP-address handling, no PII in ad requests, the EEA/UK consent-platform
+  commitment, opt-out links, and the ads.txt commitment — and every
+  present-tense "no cookies / no advertising" claim is scoped to today. The
+  essay formerly titled with an unfinished-work marker phrase is retitled
+  "Tooling notes for a research kit" with its slug renamed and permanent
+  `/post/` + `/blog/` redirects added; the completeness gate's strong marker
+  is gone (gate now 5/5 PASS, zero WARN). OG images no longer paint their
+  root text color with the canvas token — the headline and wordmark were
+  invisible against the background — they use `text-primary` now.
 - The CSP hash manifest is no longer verified byte-exactly as a CI gate:
   webpack module ids are path-dependent, so a fresh CI build's RSC flight
   scripts hash differently than the committed manifest and every CSP check

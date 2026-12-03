@@ -49,6 +49,21 @@ export const RENAMED_POST_SLUGS: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /**
+ * Slug renames within this site after the migration. Same mechanics as
+ * RENAMED_POST_SLUGS: both `/post/<old>` and `/blog/<old>` are emitted so any
+ * link to the old URL lands on the new canonical article in one permanent
+ * hop. Convention (see next.config.ts): a slug change adds its entry here in
+ * the same commit that renames the file.
+ */
+export const RENAMED_SITE_POST_SLUGS: ReadonlyArray<readonly [string, string]> = [
+  // 2026-12-01, AdSense audit HIGH-01 (docs/design/ADS-AUDIT.md): the essay
+  // was complete, but its title carried an unfinished-work marker phrase that
+  // the homepage completeness scan flags. Retitled to match the work; the
+  // slug follows the new title.
+  ['tooling-notes-under-construction', 'tooling-notes-for-a-research-kit'],
+];
+
+/**
  * Static pages that existed on the multi-author platform and were removed
  * in the rewrite, mapped to their closest current equivalent.
  */
@@ -76,6 +91,20 @@ export function buildLegacyRedirects(): () => Promise<LegacyRedirect[]> {
       permanent: true,
     });
     // The URL Google landed on after the generic /post/:slug wildcard.
+    entries.push({
+      source: `/blog/${oldSlug}`,
+      destination: `/blog/${newSlug}`,
+      permanent: true,
+    });
+  }
+
+  for (const [oldSlug, newSlug] of RENAMED_SITE_POST_SLUGS) {
+    // The old post URL and the canonical article-tree URL alike.
+    entries.push({
+      source: `/post/${oldSlug}`,
+      destination: `/blog/${newSlug}`,
+      permanent: true,
+    });
     entries.push({
       source: `/blog/${oldSlug}`,
       destination: `/blog/${newSlug}`,

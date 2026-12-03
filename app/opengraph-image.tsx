@@ -17,7 +17,7 @@ export default function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           background: semanticLight.canvas,
-          color: semanticLight.canvas,
+          color: semanticLight['text-primary'],
           padding: '72px 84px',
           borderTop: `18px solid ${semanticLight.action.primary}`,
         }}
