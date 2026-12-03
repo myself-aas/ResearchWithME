@@ -90,12 +90,14 @@ function collect() {
   const files = walk(APP_DIR).filter((file) => file.endsWith('.html')).sort();
   const routes = {};
   let fallback = null;
+  const runtime = new Set();
 
   for (const file of files) {
     const key = routeKey(file);
     if (!key) continue;
     const html = readFileSync(file, 'utf8');
     const inline = executableInlineScripts(html).map((body) => sha256(body));
+    for (const digest of inline) runtime.add(digest);
     if (key === '/_not-found') {
       // Served for unknown paths, whose requests get the nonce policy; the
       // fallback hashes keep the cached 404 page's scripts legal anyway.
@@ -107,10 +109,10 @@ function collect() {
   if (!fallback) {
     throw new Error('No /_not-found prerender found; the manifest needs the 404 page hashes.');
   }
-  return { routes, fallback };
+  return { routes, fallback, runtime: [...runtime].sort() };
 }
 
-function render({ routes, fallback }) {
+function render({ routes, fallback, runtime }) {
   const ts = (value) => JSON.stringify(value);
   const routeEntries = Object.keys(routes)
     .sort()
@@ -126,6 +128,14 @@ function render({ routes, fallback }) {
 // carries the not-found fallback hashes. External chunks are same-origin and
 // sanctioned by 'self', so they need no hashes here.
 //
+// CSP_RUNTIME_HASHES is generated from the *emitted* HTML, not from a
+// request-time re-derivation: bundlers transpile function literals
+// differently per target (standalone vs workerd), and the Worker runtime's
+// \`crypto.subtle\` digest of \`lib/theme\`'s THEME_INIT_SCRIPT disagreed with
+// the bytes it actually emitted for one script on dynamic routes. The
+// production smoke's \`csp:check\` stage re-validates these digests against
+// every running runtime before release.
+//
 // Regenerate after any build that changes rendered HTML: \`npm run csp:gen\`.
 // CI runs \`npm run csp:verify\` after the production build, and the production
 // smoke test re-checks served pages against the served policy at runtime.
@@ -136,6 +146,14 @@ export interface CspRouteHashes {
 
 /** Hashes of the prerendered /_not-found page, used for unknown paths. */
 export const CSP_FALLBACK_HASHES: CspRouteHashes = { inline: [${fallback.inline.map(ts).join(', ')}] };
+
+/**
+ * Union of every inline-script digest the emitted build carries, across all
+ * prerendered pages. middleware.ts adds these to every policy so scripts the
+ * runtime re-serializes (theme boot, flight data) are always sanctioned even
+ * when they are not part of a concrete prerendered route.
+ */
+export const CSP_RUNTIME_HASHES: CspRouteHashes = { inline: [${runtime.map(ts).join(', ')}] };
 
 /** Per-route hashes for every concretely prerendered HTML page. */
 export const CSP_ROUTE_HASHES: Record<string, CspRouteHashes> = {

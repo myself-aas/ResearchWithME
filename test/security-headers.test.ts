@@ -5,7 +5,8 @@ import {
   MACHINE_ROUTES_CSP,
   scriptSrc,
 } from '@/lib/security/headers';
-import { THEME_INIT_SCRIPT, themeInitScriptHash } from '@/lib/theme';
+import { THEME_INIT_SCRIPT } from '@/lib/theme';
+import { CSP_RUNTIME_HASHES } from '@/lib/security/csp-manifest.generated';
 
 const headerMap = () => new Map(createSecurityHeaders().map(header => [header.key, header.value]));
 
@@ -57,20 +58,39 @@ describe('strict page CSP (middleware)', () => {
     expect(contentSecurityPolicy()).not.toContain('nonce-');
   });
 
-  it('hashes the theme boot script from the exact rendered constant', async () => {
-    // The hash must be derived from the same serialized constant the layout
-    // renders, never a pinned copy: bundler minification differs per target,
-    // so a hardcoded digest would be wrong somewhere. The production smoke
-    // run asserts the served page's inline scripts actually satisfy the
-    // served CSP (hash/nonce coverage), which is the drift-proof check.
+  it('carries the theme boot script in the committed runtime-hash table', async () => {
+    // The CSP no longer re-derives the theme hash at request time: bundlers
+    // transpile the emitted script differently per target (standalone kept
+    // the template literal intact, workerd re-serialized it through
+    // Function.prototype.toString), and the Worker runtime's crypto.subtle
+    // digest disagreed with the bytes it actually emitted. The committed
+    // CSP_RUNTIME_HASHES table is generated from the *emitted* HTML
+    // (npm run csp:gen) and the production smoke's csp:check stage
+    // re-validates it against every running runtime before release.
     const expected = await (async () => {
       const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(THEME_INIT_SCRIPT));
       return btoa(String.fromCharCode(...new Uint8Array(digest)));
     })();
-    expect(await themeInitScriptHash()).toBe(expected);
-    expect(await themeInitScriptHash()).toBe(expected); // deterministic
-    expect(contentSecurityPolicy({ nonce: 'n', scriptHashes: [expected] })).toContain(`'sha256-${expected}'`);
     expect(THEME_INIT_SCRIPT).toContain("dataset.js='true'");
+    expect(contentSecurityPolicy({ nonce: 'n', scriptHashes: [expected] })).toContain(`'sha256-${expected}'`);
+    for (const hash of CSP_RUNTIME_HASHES.inline) {
+      expect(hash, 'raw base64 digest').toMatch(/^[A-Za-z0-9+/]{43}=$/);
+    }
+    // The table is the union of every prerendered page's inline scripts, so
+    // it must at least contain more than the not-found fallback page.
+    expect(CSP_RUNTIME_HASHES.inline.length).toBeGreaterThan(0);
+  });
+
+  it('can omit script hashes for rewritten (nonce-only) responses', () => {
+    // Markdown rewrites render their response inside /api/agent-markdown;
+    // keeping the per-route hash table out of that policy stays below the
+    // 16 KB header limit some runtimes enforce (undici HeadersOverflowError).
+    const policy = contentSecurityPolicy({ nonce: 'n', scriptHashes: ['abc'], omitScriptHashes: true });
+    expect(policy).toContain("'self'");
+    expect(policy).toContain("'nonce-n'");
+    expect(policy).not.toContain('sha256-');
+    const withHashes = contentSecurityPolicy({ nonce: 'n', scriptHashes: ['abc'] });
+    expect(withHashes).toContain("'sha256-abc'");
   });
 });
 

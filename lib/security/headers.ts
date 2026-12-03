@@ -17,6 +17,16 @@ export interface ContentSecurityPolicyOptions {
   nonce?: string;
   /** Base64 SHA-256 hashes of trusted static inline scripts (theme boot). */
   scriptHashes?: readonly string[];
+  /**
+   * When true, the SHA-256 sources are dropped and the policy keeps only
+   * `'self'`, the request nonce, and `wasm-unsafe-eval`. Used when serving a
+   * response whose inline scripts are all nonce-covered, to stay inside
+   * HTTP header size limits (the full per-route hash list can push a single
+   * header past 16 KB on some runtimes). Prerendered pages never reach this
+   * path: their HTML is served byte-exact from the cache and must keep the
+   * hashes, so this flag is only set for routes the middleware *rewrites*.
+   */
+  omitScriptHashes?: boolean;
 }
 
 /**
@@ -51,7 +61,9 @@ export function scriptSrc(options: ContentSecurityPolicyOptions = {}): string {
   const sources: string[] = ["'self'"];
   if (options.nonce) sources.push(`'nonce-${options.nonce}'`);
   sources.push("'wasm-unsafe-eval'");
-  for (const hash of options.scriptHashes ?? []) sources.push(`'sha256-${hash}'`);
+  if (!options.omitScriptHashes) {
+    for (const hash of options.scriptHashes ?? []) sources.push(`'sha256-${hash}'`);
+  }
   return sources.join(' ');
 }
 

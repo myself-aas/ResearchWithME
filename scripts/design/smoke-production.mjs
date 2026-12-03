@@ -2,6 +2,7 @@ import { checkMarkdown } from '../design/check-markdown.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { withProductionServer } from './production-server.mjs';
+import { readFileSync } from 'node:fs';
 
 const routes = ['/', '/blog', '/tags', '/about', '/search', '/assistant', '/lab/genui', '/rss.xml', '/feed.json', '/llms.txt', '/robots.txt', '/sitemap.xml', '/search-index.json', '/blog/welcome-to-the-new-researchwithme', '/blog/welcome-to-the-new-researchwithme/markdown', '/.well-known/security.txt'];
 
@@ -43,7 +44,11 @@ async function checkSearchPayload(origin) {
  * scripts must all be same-origin (sanctioned by 'self'), machine routes must
  * forbid scripts entirely, and markdown negotiation must keep the policy.
  * A stale `csp:gen` manifest fails here — cached pages would lose their
- * scripts — rather than silently shipping a page without JavaScript.
+ * scripts — rather than silently shipping a page without JavaScript. The
+ * CSP_RUNTIME_HASHES table is re-validated against the *served* pages on
+ * every runtime: bundlers transpile differently per target, so a digest that
+ * only matches the standalone build's bytes fails loudly on workerd instead
+ * of silently blocking a script in production.
  */
 const sha256 = (bytes) => `sha256-${createHash('sha256').update(bytes).digest('base64')}`;
 
@@ -99,8 +104,27 @@ function assertCspCoverage(origin, path, label, { expectNonce } = {}) {
 
 async function checkCsp(origin) {
   await assertCspCoverage(origin, '/', 'landing (prerendered)');
+  await assertCspCoverage(origin, '/blog', 'blog index (prerendered)');
   await assertCspCoverage(origin, '/search?q=csp', 'search (dynamic)', { expectNonce: true });
   await assertCspCoverage(origin, '/definitely-not-a-page-csp', '404 (fallback hashes)');
+  // The CSP_RUNTIME_HASHES table (generated from the emitted HTML by
+  // `npm run csp:gen`) must be a superset of every prerendered page's inline
+  // scripts on every runtime: bundlers transpile differently per target
+  // (standalone vs workerd), and this is the check that catches a target
+  // that re-serializes a script the digest table missed. The table is parsed
+  // straight from the generated TypeScript source — no bundler needed.
+  const manifestSource = readFileSync(new URL('../../lib/security/csp-manifest.generated.ts', import.meta.url), 'utf8');
+  const table = manifestSource.match(/export const CSP_RUNTIME_HASHES[^=]*=\s*\{\s*inline:\s*\[([^\]]*)\]/);
+  assert(table, 'CSP_RUNTIME_HASHES table not found in the generated manifest');
+  const runtime = new Set(table[1].match(/"[A-Za-z0-9+/]{43}="/g)?.map(t => t.slice(1, -1)) ?? []);
+  assert(runtime.size > 0, 'CSP_RUNTIME_HASHES table is empty');
+  for (const path of ['/', '/blog', '/definitely-not-a-page-csp']) {
+    const response = await fetch(origin + path, { signal: AbortSignal.timeout(15000) });
+    const html = await response.text();
+    const missing = inlineScripts(html).filter(s => !runtime.has(sha256(s.body).slice(7)));
+    assert(missing.length === 0, `${path}: ${missing.length} inline scripts missing from CSP_RUNTIME_HASHES`);
+  }
+  console.log(`PASS csp runtime table: ${runtime.size} digests cover every prerendered inline script on this runtime`);
   for (const path of ['/api/health', '/feed.json', '/llms.txt']) {
     const response = await fetch(origin + path, { signal: AbortSignal.timeout(15000) });
     assert((response.headers.get('content-security-policy') ?? '').includes("script-src 'none'"), `${path}: machine routes must forbid scripts`);

@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { contentSecurityPolicy } from '@/lib/security/headers';
-import { themeInitScriptHash } from '@/lib/theme';
 import {
   CSP_FALLBACK_HASHES,
   CSP_ROUTE_HASHES,
@@ -23,6 +22,12 @@ import {
  * `'unsafe-eval'`, and no `'strict-dynamic'` (which would make browsers ignore
  * `'self'` and block the cached chunk tags prerendered pages serve; the source
  * mix is empirical — see `lib/security/headers.ts`).
+ *
+ * Hash coverage is per-route and deliberately bounded: only the matched
+ * prerendered route's own inline scripts (plus the not-found fallback) enter
+ * the policy. A site-wide union would push the single header past the 16 KB
+ * limit some runtimes enforce (undici rejects it as `HeadersOverflowError`),
+ * and the nonce already covers every script on dynamically rendered routes.
  * Non-HTML machine routes are excluded by the matcher and get the static
  * `MACHINE_ROUTES_CSP` from `next.config.ts` instead.
  *
@@ -44,8 +49,21 @@ function requestNonce(): string {
  * covers the same page if it is ever re-rendered at request time, the hashes
  * cover the cached original). Unknown paths get the prerendered not-found
  * page's hashes; dynamically rendered routes match none and rely on the
- * nonce. The manifest is a committed generated artifact — `csp:verify`
- * (CI, after the build) and the production smoke CSP check keep it honest.
+ * nonce.
+ *
+ * The theme boot script is NOT hashed at request time: bundlers transpile
+ * the emitted script differently per target (the standalone bundle kept the
+ * `lib/theme` template literal intact, the workerd bundle re-serialized it
+ * through `Function.prototype.toString`), and on the Worker runtime the
+ * request-time `crypto.subtle` digest disagreed with the bytes that were
+ * actually emitted, so that one script blocked on every dynamic route. The
+ * committed `CSP_RUNTIME_HASHES` table (generated from the *emitted* HTML by
+ * `npm run csp:gen`) is the ground truth, and the production smoke's
+ * `csp:check` stage re-validates every served page against the served policy
+ * on every runtime before release.
+ *
+ * The manifest is a committed generated artifact — `csp:verify` (CI, after
+ * the build) and the production smoke CSP check keep it honest.
  */
 function prerenderedHashes(pathname: string): string[] {
   const normalized = pathname.replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/';
@@ -98,11 +116,18 @@ const TARGET_HEADER = 'x-agent-markdown-target';
 export async function middleware(request: NextRequest) {
   const development = process.env.NODE_ENV === 'development';
   const nonce = requestNonce();
+  const wantMarkdown = wantsMarkdown(request.headers.get('accept'));
+  // The markdown rewrite renders its own response inside `/api/agent-markdown`;
+  // that response's scripts (if any) are nonce-covered by Next, so its policy
+  // carries no hashes and stays far below every runtime's header limit. The
+  // HTML path keeps the route's prerendered hashes — its cached pages are
+  // served byte-exact and can never see a request nonce.
   const policy = development
     ? contentSecurityPolicy({ development })
     : contentSecurityPolicy({
         nonce,
-        scriptHashes: [await themeInitScriptHash(), ...prerenderedHashes(request.nextUrl.pathname)],
+        omitScriptHashes: wantMarkdown,
+        scriptHashes: wantMarkdown ? [] : prerenderedHashes(request.nextUrl.pathname),
       });
   const headers = new Headers(request.headers);
   // Next's render layer parses the nonce out of the `content-security-policy`
@@ -111,7 +136,7 @@ export async function middleware(request: NextRequest) {
   // the browser enforces it. Client-supplied values are overwritten.
   headers.set('Content-Security-Policy', policy);
 
-  if (!wantsMarkdown(request.headers.get('accept'))) {
+  if (!wantMarkdown) {
     const response = NextResponse.next({ request: { headers } });
     response.headers.append('Vary', 'Accept');
     response.headers.set('Content-Security-Policy', policy);
