@@ -54,6 +54,7 @@
     "design:payload": "tsx scripts/design/payload.ts",
     "design:lint:all": "tsx scripts/design/audit-source.ts",
     "csp:gen": "node scripts/design/csp-manifest.mjs",
+    "lighthouse:gate": "node scripts/design/lighthouse-gate.mjs",
     "csp:verify": "node scripts/design/csp-manifest.mjs --verify",
     "audit:all": "node scripts/design/audit-all.mjs",
     "test:production": "node scripts/design/smoke-production.mjs",

@@ -69,7 +69,7 @@ The existing figure registry is intentionally preserved; its author-approval and
 | # | Gate | Status | Evidence / remaining requirement |
 | ---: | --- | --- | --- |
 | 1 | Payload | **Partial** | Initial JS 124,811 >50,000 brief budget (reported, not met; framework baseline 100,773 + application 24,038; 140KB regression ceiling enforced). Largest lazy route chunk 10,500 ≤15,000. All served font faces and fallback artwork pass their limits. |
-| 2 | Lighthouse | **Unmeasured** | No median-of-five throttled mobile Lighthouse run; do not infer scores from unit/build/axe passes. |
+| 2 | Lighthouse | **Partial** | `scripts/design/lighthouse-gate.mjs` measures the median of five mobile 4G runs against the served production build (Performance ≥95; Accessibility/Best Practices/SEO =100) and enforces it honestly. Sandbox measurement: medians 100/100/100/100 (spread 97–100). Authoritative certification requires the CI/production host; do not infer scores from unit/build/axe passes. |
 | 3 | CLS | **Partial** | Bounded GenUI status fixture <0.05 in production browser test. Font swap, all templates and arbitrary large streamed trees are not certified. |
 | 4 | Grid geometry | **Partial** | Landing geometry across seven widths, including generated 720px caps, ±0.5px. Declared subpage contracts are not all rendered/measured. |
 | 5 | Overflow | **Partial** | Landing 320–1536 and catalog containers pass. All ten templates, 1920px and true 400% zoom unmeasured. |
@@ -99,7 +99,7 @@ The existing figure registry is intentionally preserved; its author-approval and
 3. **Localized site templates:** implement real `/en/` and `/bn/` routing/catalog UI, preserve existing canonical/feed behavior deliberately, migrate archive/article/topic/lab/dataset/search/about/utility layouts and no-JS flows. Do not label English articles Bengali or publish fabricated translations/hreflang.
 4. **Model delivery:** select licensed ≤150MB weights and a real engine; wire the tested same-origin asset downloader into explicit model consent and add cancel-safe inference-worker streaming and validated tool output. The downloader already enforces ≤20MiB per shard, ≤150MB total, manifest paths/size/hash, credential omission, redirect rejection, bounded reads and versioned Cache Storage; it is not yet connected to a model engine. No weights were supplied in this request; generated placeholder binaries are not a solution.
 5. **Dispatch:** the first-party handler is implemented (`POST /api/dispatch`; contract, validation, honeypot, delivery and rate-limit burst are covered by `npm run test:production` — see AGENTS.md §21.3). Delivery integration is an operator-configured HTTPS webhook (`DISPATCH_WEBHOOK_URL`); unconfigured deployments answer 503 `dispatch_not_configured`, so delivery is never falsely reported, and the working contact links are preserved unchanged. Remaining: apply the Cloudflare edge rate-limit rule on `/api/dispatch` (5 requests / 10 minutes / client IP — zone dashboard configuration, not repository code) and set the webhook secret at deploy time.
-6. **Certification:** complete the remaining Lighthouse, locales, visual baselines, full-stream CLS, device/AT/zoom/landscape, fallback-font metric and no-JS checks.
+6. **Certification:** the five-run mobile Lighthouse gate is implemented and measured (`npm run lighthouse:gate`, sandbox medians all 100). Remaining: locales, visual baselines, full-stream CLS, device/AT/zoom/landscape, fallback-font metric and no-JS checks.
 
 ## Reproduce
 

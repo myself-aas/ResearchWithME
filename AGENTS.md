@@ -986,6 +986,19 @@ and the gzip of every built client chunk *not* declared there.
 Do not "fix" a failing payload by relaxing these ceilings; the brief budget
 verdict is part of the report, not a gate to game.
 
+### §21.5 Lighthouse gate
+
+`scripts/design/lighthouse-gate.mjs` (`npm run lighthouse:gate`) runs
+Lighthouse five times against the served production build with mobile
+emulation and the default mobile 4G throttling profile, then enforces the
+brief's Gate 2 criteria on the **median**: Performance ≥95, Accessibility /
+Best Practices / SEO =100. It never fabricates a score — a miss fails the run
+with the actual numbers and per-run spread, and `audit:all` includes the gate
+when `LIGHTHOUSE_CHROMIUM_PATH` points at a Chromium executable (the sandbox
+has no playwright browser cache). The sandbox measurement (medians 100 across
+all four categories, Performance spread 97–100) is a measurement, not a
+certificate: authoritative certification happens on the CI/production host.
+
 ## Graphify
 
 This repo is indexed in Graphify. For questions about code structure, callers,

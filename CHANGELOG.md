@@ -6,6 +6,11 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `npm run lighthouse:gate` (`scripts/design/lighthouse-gate.mjs`): five-run
+  mobile 4G Lighthouse measurement with the brief's Gate 2 criteria enforced on
+  the median (Performance ≥95; Accessibility/Best Practices/SEO =100). Wired
+  into `audit:all` when `LIGHTHOUSE_CHROMIUM_PATH` is set; never fabricates a
+  score. Sandbox medians: 100/100/100/100.
 - The payload gate (`npm run design:payload`) now attributes initial JS between
   the framework baseline (react-dom + Next app runtime, 100,773 gzip bytes) and
   application code (24,038), enforces a 140KB regression ceiling and a 110KB
