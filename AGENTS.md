@@ -1004,7 +1004,21 @@ and the gzip of every built client chunk *not* declared there.
 Do not "fix" a failing payload by relaxing these ceilings; the brief budget
 verdict is part of the report, not a gate to game.
 
-### §21.5 Lighthouse gate
+### §21.5 CLS, device and Lighthouse certification
+
+`test/browser/reme-v4-cls.spec.ts` measures CLS with the standard
+`layout-shift` observer (buffered) on every route template at 390px —
+landing, blog index, article, tags, about, search, lab, genui catalog,
+assistant, 404 — plus an actual assistant streaming interaction; every route
+must stay <0.05. `test/browser/reme-v4-device.spec.ts` asserts zero horizontal
+overflow at 320/360/390/768/1024/1280/1536/1920px across all eight templates,
+a 400%-zoom-equivalent case (320px @ 4× device scale factor), Bangla
+system-font rendering, and reduced-motion containment. These are the
+automatable slices of the brief's manual device matrix; the manual matrix
+(real iOS/Android/Firefox, VoiceOver/NVDA, foldables, classic scrollbars)
+stays manual and must not be relabeled passing.
+
+### §21.6 Lighthouse gate
 
 `scripts/design/lighthouse-gate.mjs` (`npm run lighthouse:gate`) runs
 Lighthouse five times against the served production build with mobile

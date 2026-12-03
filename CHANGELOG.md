@@ -16,6 +16,13 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `npm run verify:worker` passes end to end. See AGENTS.md §21.1.
 
 ### Added
+- Full-site CLS certification (`test/browser/reme-v4-cls.spec.ts`): the
+  buffered `layout-shift` observer measures every route template at 390px plus
+  an actual assistant streaming interaction — all <0.05 (worst 0.0027).
+- Device-surface certification (`test/browser/reme-v4-device.spec.ts`): zero
+  horizontal overflow at 320–1920px across all eight templates, a 400%-zoom
+  equivalent (320px @ 4× DSF), Bangla system-font rendering, and reduced-motion
+  containment. The brief's manual device matrix stays manual.
 - `npm run lighthouse:gate` (`scripts/design/lighthouse-gate.mjs`): five-run
   mobile 4G Lighthouse measurement with the brief's Gate 2 criteria enforced on
   the median (Performance ≥95; Accessibility/Best Practices/SEO =100). Wired
