@@ -160,6 +160,20 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   every interactive post figure must server-render its initial state and must be maintained as
   generative UI, via `MessagePrimitive.Content components={{ tools: { by_name } }}` — the
   `makeAssistantToolUI` escape hatch is deprecated in assistant-ui 0.15.x.
+- The dispatch service: `POST /api/dispatch` is the site's only write interface — an
+  agent or client sends `email` + `message` and the handler validates, rate-limits,
+  and forwards to the operator's delivery webhook (`DISPATCH_WEBHOOK_URL`). It is a
+  service, not a mailbox: nothing is stored or logged, a filled honeypot answers 202
+  but delivers nothing, unconfigured deployments answer 503 `dispatch_not_configured`
+  instead of pretending to deliver, and rate limiting is two-tiered — a Cloudflare
+  edge rule (5 POSTs / 10 min / client IP, zone configuration) plus an in-isolate
+  fixed-window limiter keyed by a daily-salted SHA-256 hash, so no raw IP is
+  persisted (`lib/dispatch/`). The endpoint is catalogued in the RFC 9727
+  api-catalog (fifth entry with a `dispatch.json` OpenAPI spec), llms.txt, the agent
+  card, and a GET contract document; `npm run test:production` exercises contract,
+  validation, honeypot, delivery, and the 429 burst end to end. The contact page is
+  deliberately unchanged — it still links GitHub issues and the private security
+  advisory, and the "no contact form" copy remains true. See `AGENTS.md` §21.3.
 
 ### Changed
 - Article hero made minimalist: title and one byline row (`By <author> · date · updated · reading

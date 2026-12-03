@@ -15,7 +15,7 @@ describe('RFC 9727 api-catalog', () => {
   it('returns a linkset array with one entry per API', () => {
     const catalog = buildApiCatalog();
     expect(Array.isArray(catalog.linkset)).toBe(true);
-    expect(catalog.linkset).toHaveLength(4);
+    expect(catalog.linkset).toHaveLength(5);
   });
 
   it('gives every entry an anchor and the required link relations', () => {
@@ -39,6 +39,7 @@ describe('RFC 9727 api-catalog', () => {
     expect(anchors).toContain('https://researchwith.me/search-index.json');
     expect(anchors).toContain('https://researchwith.me/llms.txt');
     expect(anchors).toContain('https://researchwith.me/');
+    expect(anchors).toContain('https://researchwith.me/api/dispatch');
   });
 
   it('links every service-desc at a served OpenAPI spec', () => {
@@ -83,6 +84,17 @@ describe('OpenAPI specifications', () => {
     const paths = Object.keys(getOpenApiSpec('markdown.json')!.paths);
     expect(paths).toContain('/');
     expect(paths).toContain('/blog/{slug}/markdown');
+  });
+
+  it('documents the dispatch API with POST and GET on /api/dispatch', () => {
+    const spec = getOpenApiSpec('dispatch.json')!;
+    const entry = spec.paths['/api/dispatch'] as Record<string, Record<string, unknown>>;
+    expect(entry).toHaveProperty('post');
+    expect(entry).toHaveProperty('get');
+    const post = entry.post as { responses: Record<string, unknown> };
+    expect(post.responses).toHaveProperty('202');
+    expect(post.responses).toHaveProperty('429');
+    expect(post.responses).toHaveProperty('503');
   });
 
   it('returns null for unknown spec names', () => {

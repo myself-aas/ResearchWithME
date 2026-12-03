@@ -858,8 +858,10 @@ figure registry, whose author/constitution rules remain unchanged.
   browser tests, payload and whole-tree inventory. Noncompliance must remain a
   nonzero exit; manual/unmeasured gates must not be relabeled passing.
 - The 50KB initial-JS / 80KB font / 15KB lazy-lab budgets remain unchanged.
-  Locale routes, strict nonce CSP, actual model inference/delivery, dispatch and full
-  multi-template migration are not certified by this integration.
+  Locale routes, strict nonce CSP, actual model inference/delivery and full
+  multi-template migration are not certified by this integration. The dispatch
+  service (§21.3) is shipped and smoke-tested; its authoritative rate limit is
+  a Cloudflare edge rule, which is zone configuration rather than code.
 
 
 ### §21.1 Follow-up security and CI
@@ -887,6 +889,37 @@ remote deployment success from a local dry run.
 All served WOFF2 faces, including editorial italic, belong in the manifest and
 the unchanged 80KB font budget. Only roman faces are preloaded. Scientific/UI
 glyph checks and system Bengali/device checks remain distinct claims.
+
+### §21.3 Dispatch service
+
+`POST /api/dispatch` (`app/api/dispatch/route.ts`, `lib/dispatch/`) is the site's
+only write interface: an agent or client sends `email` + `message`, the service
+validates, rate-limits, and forwards to the operator's delivery webhook. It is a
+service, not a mailbox — nothing is stored or logged, the contact page stays
+form-free, and the promise "no form that quietly stores your address" still
+holds. Without a configured webhook the endpoint answers 503
+`dispatch_not_configured`; it never pretends to deliver.
+
+- **Environment**: `DISPATCH_WEBHOOK_URL` — an HTTPS endpoint (loopback http is
+  allowed for local preview only) that receives
+  `{email, message, dispatchedAt, origin}` with `credentials: omit`,
+  `redirect: error`, and a bounded 10s timeout.
+- **Rate limiting is two-tiered.** The authoritative gate is a Cloudflare edge
+  rate-limiting rule on `/api/dispatch`: 5 requests / 10 minutes / client IP,
+  action `block`, response 429. That rule is zone configuration (dashboard or
+  Rules API) and must be applied at deploy time; it cannot be expressed in this
+  repository. The application-level gate in `lib/dispatch/rate-limit.ts` is
+  defense in depth that also works off-Cloudflare: a fixed 10-minute window per
+  daily-salted SHA-256 hash of the client IP — no raw IP is ever persisted.
+- **Abuse controls**: hidden honeypot field (`website`) — a filled honeypot
+  answers 202 like success but delivers nothing; 64 KiB body cap; JSON and
+  form-encoded bodies only; stable error codes that never echo submitted
+  content.
+- **Discovery**: the endpoint is in the RFC 9727 api-catalog (5th entry,
+  `dispatch.json` OpenAPI spec), llms.txt, the agent card's interface list, and
+  its own GET contract document. `npm run test:production` exercises contract,
+  validation, honeypot, delivery status, and the 429 burst end to end.
+
 
 ## Graphify
 
