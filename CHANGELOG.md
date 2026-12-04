@@ -87,6 +87,12 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   alone exceeds it. See AGENTS.md §21.4.
 
 ### Changed
+- The `reme.` wordmark lockup is now split-colored everywhere it renders: "re" and the
+  period carry the brand accent (light `#C93D0C`, dark `#FF3B30` — the contrast-safe
+  brightened shade), "me" carries the ink colour (near-black in light, near-white in
+  dark), matching the owner's brand spec. The header, drawer, and footer already did
+  this through `BrandLogo`; the two OpenGraph images rendered the wordmark in a single
+  ink colour and now use the same split (verified in the emitted PNGs).
 - The brand primary is the favicon's deep tomato (`#C93D0C`) in both themes; yellow is retired from
   the palette entirely. Primary filled controls (buttons, skip link, range accent, `bg-brand`) were
   the v4 "urban neon" max-contrast fills — ink in light, yellow in dark — chosen because tomato red
