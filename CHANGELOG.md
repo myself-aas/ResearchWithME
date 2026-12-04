@@ -5,7 +5,23 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed
+### Added
+- The `videos/` pipeline the token build always promised (build.mjs §44):
+  `videos/shared/reme-tokens.mjs` bridges the generated video contract
+  (`tokens.video.json`) to Remotion, and the first composition —
+  `citation-end-card`, 1920×1080 at the standard 30 fps for the contract's
+  5-second scene — reads every color, font, and timing from it. Remotion
+  4.0.548 (the remotion-render skill's version) joins devDependencies with
+  `video:compositions` / `video:bundle` / `video:render` / `video:still`
+  scripts. `test/video-compositions.test.ts` certifies the composition
+  offline (no browser): token-derived fps/frame/duration, JSON-serializable
+  props, and anti-drift assertions against `lib/site.ts`. The MDX `Video`
+  component now takes intrinsic dimensions (defaulting to the contract's
+  landscape-HD frame) so the player reserves space like `Figure` does.
+  Rendering itself is not certified in the CI sandbox — Remotion's bundled
+  browser downloads from `remotion.media`, which the network policy resets —
+  so the audit (docs/design/REMOTION-AUDIT.md) lists the exact owner steps
+  for a networked machine. `out/**` is now ESLint-ignored (generated bundles).
 - AdSense audit findings (docs/design/ADS-AUDIT.md, post-fix verification
   section): `/privacy` now carries an "If this site serves advertising"
   disclosure — Google/partner cookies and web beacons (including DoubleClick),

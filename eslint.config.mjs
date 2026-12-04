@@ -19,6 +19,7 @@ export default defineConfig([
     // bundles, which are not project code (AGENTS.md §19).
     '.agents/**',
     'tokens/generated/**',
+    'out/**',
     'cloudflare-env.d.ts',
     'next-env.d.ts',
   ]),
