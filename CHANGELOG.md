@@ -22,6 +22,12 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   boot-script specs fail loudly on the old shape), `/` renders header + hero +
   hydration with zero CSP violations, and the standalone/CI flows are
   unchanged.
+- **CI: the `PR title` check no longer dies at startup.** Every run since
+  2026-12-03 ended in `startup_failure` with zero jobs and no logs, while the
+  fully SHA-pinned `quality.yml` ran green throughout the same window. The
+  only unpinned action in the repo was `amannn/action-semantic-pull-request@v6`;
+  the step now pins the full commit SHA `66e7292` (what `v6` resolves to),
+  matching the repo-wide convention (PR #54).
 
 ### Added
 - **New essay: "HEART-Net: Architecture, Benchmarks, and What a 0.35 MB
