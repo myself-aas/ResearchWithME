@@ -5,6 +5,24 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Production outage (2026-12-04): the live site served a full-screen error
+  boundary instead of the app.** The Cloudflare dashboard build bundles the
+  committed CSP manifest, but that table is cut from one build shape on one
+  path — webpack module ids move with the checkout, and the OpenNext inner
+  build emits HTML that differs from a plain `next build`. The served policy
+  therefore blocked the inline boot scripts (theme + flight), hydration
+  crashed, and `error.tsx` covered the whole frontend. CI stayed green only
+  because it rebuilds twice (`build → csp:gen → build`); the dashboard
+  cannot. The Worker build now heals itself: `scripts/build-next-or-worker.mjs`
+  regenerates the manifest from its own emitted HTML after the OpenNext build
+  and rebuilds once when it changed, on both the `WORKERS_CI` and the new
+  `--worker` (`npm run build:worker`) entry points. Verified against workerd
+  with a single dashboard-shaped build: `npm run test:worker` 59/59 (the CSP
+  boot-script specs fail loudly on the old shape), `/` renders header + hero +
+  hydration with zero CSP violations, and the standalone/CI flows are
+  unchanged.
+
 ### Added
 - The `videos/` pipeline the token build always promised (build.mjs §44):
   `videos/shared/reme-tokens.mjs` bridges the generated video contract
