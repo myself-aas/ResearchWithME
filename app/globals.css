@@ -998,7 +998,15 @@ html .shadow-2xs {
   }
 }
 
-/* Keep icon targets operable when a reader enlarges root text. */
+/* Keep icon targets operable when a reader enlarges root text. The fixed
+   target-token box is deliberate: these controls carry rem-based utility
+   sizes (h-11/w-11) that would scale with root text, and the repo's reflow
+   contract (test/browser/reme-v4-audit-fixes.spec.ts: no horizontal scroll
+   at a 320 px viewport with 200% text) caps how large the header row may
+   grow. A min-size floor instead of this fixed box lets the icons scale to
+   88 px at 200% text and overflow that viewport — measured, then reverted.
+   The fixed 44 px box keeps every icon target operable (I17) at any text
+   size while the row reflows. */
 .site-header-icon { inline-size: var(--target-min); block-size: var(--target-min); min-block-size: var(--target-min); flex-shrink: 0; }
 
 /* Safe-area awareness (viewport-fit=cover): keep the sticky header's controls

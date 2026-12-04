@@ -72,3 +72,18 @@ docs/design/UIUX-AUDIT.md                  this report
 ## Verdict
 
 **Ready.** No CRITICAL or HIGH rule violations remain. The four fixed findings were the complete set of actionable gaps across the ten priority categories; everything else verified sound, with the accepted observations recorded above so the reasoning survives the audit. The three new contract tests pin the fixes against regression.
+
+## Post-audit follow-up (2026-12-04)
+
+Three residual defects carried in the session's working notes (originally numbered 1, 3,
+and 4) were re-verified against the code and a runtime tab-order audit of the production
+build. Two were fixed (3 and 4); one (1) was closed as no-change after its candidate fix
+was implemented, measured, and reverted for violating a pinned reflow contract. The
+original findings above are left untouched as the historical record; this section is the
+follow-up.
+
+| # | Defect (re-verified) | Fix | Verification |
+| --- | --- | --- | --- |
+| 1 | `.site-header-icon` (`app/globals.css`) pins the header icon targets with fixed `inline-size`/`block-size` on the target token. The follow-up list suspected this fixed box: an unlayered fixed size overrides the rem-based utility sizes (`h-11`/`w-11`) on the same elements, so the box cannot grow with root text. | **Closed as no-change.** The candidate fix (min-size floors, so the box grows with root text) was implemented and measured — 44×44 at default root size, 55×55 at 20 px — and then **reverted**: it breaks the repo's own reflow contract. At a 320 px viewport with 200% text the growing icons reach 88 px and push the header row past the viewport, failing `test/browser/reme-v4-audit-fixes.spec.ts` ("200% text reflows at 320px": `scrollWidth <= width`, WCAG 1.4.10). The fixed 44 px box already satisfies the rule's stated intent — every icon target stays operable (I17) at any text size — while the row reflows. The rule's comment now records the contract and the reverted experiment. | Reflow spec green again; icons measure 44×44 at default and 200% text (fixed, by design). |
+| 3 | The code-copy button (`components/mdx/CodeBlock.tsx`) was a 32 px target (`min-h-8`), below the site's own 44 px invariant (I17, `scripts/design/system.ts`). The original positive finding — carousel controls as "the only sub-44 px controls on the site" — missed it; the 24 px carousel controls remain the accepted, author-noted exception. | Real 44 px target: `min-h-11`. | Copy-control bounding box measures 44 px tall in the runtime check; quality gates pass. |
+| 4 | The `/search` input had no visible keyboard focus ring. `focus:outline-none` (utilities layer) overrode the global `:where(a, button, input, …):focus-visible` ring (base layer), and the `focus-visible:outline-*` utilities set width and color but never style — a runtime tab audit measured `outline-style: none` on keyboard focus (WCAG 2.4.7). It was the only failing stop of 72 tab stops across `/`, a post page, and `/search`. | Removed `focus:outline-none`; text inputs always match `:focus-visible`, so the base ring and the `focus-visible` utilities now agree. | Runtime tab audit re-run after the fix: 0 gaps across all three surfaces. |

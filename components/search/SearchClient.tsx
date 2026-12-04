@@ -148,7 +148,11 @@ export default function SearchClient({
             placeholder="Search essays, topics, or site destinations…"
             aria-label="Search posts"
             autoComplete="off"
-            className="h-14 w-full rounded-full border border-line bg-surface pl-12 pr-14 font-sans text-base text-ink placeholder:text-ink-secondary focus:border-brand focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            /* No focus:outline-none here: text inputs always match
+               :focus-visible, and killing the outline on :focus (utilities
+               layer) also killed the global base-layer :focus-visible ring —
+               the keyboard ring measured `outline-style: none` at runtime. */
+            className="h-14 w-full rounded-full border border-line bg-surface pl-12 pr-14 font-sans text-base text-ink placeholder:text-ink-secondary focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           />
           {query && (
             <button

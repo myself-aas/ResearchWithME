@@ -37,10 +37,12 @@ export default function CodeBlock({
       <pre ref={preRef} className={`${className ?? ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`} {...props} tabIndex={0} role="region" aria-label="Code block, scroll horizontally to read">
         {children}
       </pre>
+      {/* min-h-11: the copy control is a real 44 px touch target per the
+          design system's I17 target invariant — not a 32 px pill. */}
       <button
         type="button"
         onClick={copy}
-        className="absolute right-2 top-2 inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line bg-surface/90 px-2.5 py-1 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus group-hover:opacity-100 max-sm:opacity-100"
+        className="absolute right-2 top-2 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-line bg-surface/90 px-2.5 py-1 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus group-hover:opacity-100 max-sm:opacity-100"
         aria-label={copied ? 'Code copied' : failed ? 'Copy failed' : 'Copy code'}
       >
         {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
