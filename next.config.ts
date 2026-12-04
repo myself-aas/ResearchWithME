@@ -1,11 +1,31 @@
-import { createSecurityHeaders } from './lib/security/headers';
+import { createSecurityHeaders, MACHINE_ROUTES_CSP } from './lib/security/headers';
 import { homepageLinkHeader } from './lib/api-catalog';
 import { buildLegacyRedirects } from './lib/redirects';
 import { withAui } from '@assistant-ui/next';
 import type { NextConfig } from 'next';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 
-const securityHeaders = createSecurityHeaders(process.env.NODE_ENV === 'development');
+const securityHeaders = createSecurityHeaders();
+
+/**
+ * Non-HTML routes the middleware matcher skips (machine-readable artifacts,
+ * APIs, the MCP endpoint, per-essay markdown). These responses are JSON or
+ * text and never execute scripts, so they get the strictest static policy
+ * instead of the per-request nonce policy `middleware.ts` sets on HTML.
+ */
+const machineRouteSources = [
+  '/api/:path*',
+  '/mcp/:path*',
+  '/.well-known/:path*',
+  '/llms.txt',
+  '/robots.txt',
+  '/sitemap.xml',
+  '/feed.json',
+  '/rss.xml',
+  '/search-index.json',
+  '/auth.md',
+  '/blog/:path*/markdown',
+];
 
 /**
  * Caching policy.
@@ -37,6 +57,17 @@ const feedRoutes = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  /**
+   * Pinned build identity. The prerendered HTML embeds the buildId in one
+   * RSC flight script per page, and the strict CSP manifest
+   * (`scripts/design/csp-manifest.mjs`) hashes that HTML byte-for-byte —
+   * a random buildId would make every rebuild produce different hashes and
+   * the committed manifest would never match the build that bundles it.
+   * Nothing here consumes build identity: no `pages/` data routes, hashed
+   * asset filenames, `no-store` HTML, and the CSP manifest check is the
+   * consumer that requires stability.
+   */
+  generateBuildId: () => 'reme-v4.1',
   // `next dev` blocks cross-origin requests for its own assets and HMR socket.
   // The sandboxed preview is proxied from a different origin, so allow that
   // origin family in development only; production configuration is unchanged.
@@ -93,7 +124,13 @@ const nextConfig: NextConfig = {
     return [
       // Default to no-store for all potentially negotiated page routes. Feed and
       // immutable asset exceptions below are excluded by the middleware matcher.
+      // The CSP for these routes is set per-request by `middleware.ts`; the
+      // static machine-route policies below cover what the matcher skips.
       { source: '/:path*', headers: [...securityHeaders, { key: 'Vary', value: 'Accept' }, { key: 'Cache-Control', value: HTML_CACHE }] },
+      ...machineRouteSources.map((source) => ({
+        source,
+        headers: [{ key: 'Content-Security-Policy', value: MACHINE_ROUTES_CSP }],
+      })),
       { source: '/_next/static/:path*', headers: [{ key: 'Cache-Control', value: ASSET_CACHE }] },
       ...feedRoutes.map((source) => ({
         source,

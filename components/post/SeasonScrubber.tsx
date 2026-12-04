@@ -79,7 +79,7 @@ export default function SeasonScrubber({ initialMonth = 5 }: { initialMonth?: nu
           />
           <ul className="mt-1 flex justify-between font-mono text-[0.625rem] uppercase tracking-wider text-ink-secondary" aria-hidden="true">
             {MONTH_LABELS.map((label) => (
-              <li key={label} className={label === frame.label ? 'font-bold text-brand' : ''}>
+              <li key={label} className={label === frame.label ? 'font-bold text-brand-text' : ''}>
                 {label[0]}
               </li>
             ))}
@@ -88,13 +88,13 @@ export default function SeasonScrubber({ initialMonth = 5 }: { initialMonth?: nu
 
         <div className="mt-4 rounded-xl border border-line bg-canvas p-3.5">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-ink-secondary">
-            <MoveHorizontal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+            <MoveHorizontal className="h-3.5 w-3.5 text-brand-text" aria-hidden="true" />
             <span>The paper&apos;s four pretraining frames:</span>
             {PRETRAINING_MONTHS.map((m, index) => (
               <span
                 key={m}
                 className={`rounded-full px-2.5 py-1 font-semibold ${
-                  m === month ? 'bg-brand text-on-primary' : 'bg-selection text-brand'
+                  m === month ? 'bg-brand text-on-primary' : 'bg-selection text-brand-text'
                 }`}
               >
                 T{index + 1} · {MONTH_LABELS[m]}

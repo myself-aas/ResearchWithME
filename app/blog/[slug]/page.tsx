@@ -122,7 +122,7 @@ export default async function PostPage({ params }: PostPageProps) {
                   By{' '}
                   <Link
                     href="/about"
-                    className="font-semibold text-brand underline underline-offset-4 hover:text-brand-pressed"
+                    className="font-semibold text-brand-text underline underline-offset-4 hover:text-brand-pressed"
                   >
                     {AUTHOR.name}
                   </Link>
@@ -201,11 +201,11 @@ export default async function PostPage({ params }: PostPageProps) {
                 <div className="mt-4 flex flex-wrap items-center gap-4">
                   <Link
                     href="/about"
-                    className="font-sans text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
+                    className="font-sans text-sm font-semibold text-brand-text underline underline-offset-4 hover:text-brand-text/80"
                   >
                     More about the author
                   </Link>
-                  <SocialIcons className="gap-1.5 [&_a]:h-8 [&_a]:w-8 [&_a]:rounded-lg [&_a]:border-0 [&_a]:bg-transparent [&_a]:text-primary [&_a:hover]:text-primary/70" />
+                  <SocialIcons className="gap-1.5 [&_a]:h-8 [&_a]:w-8 [&_a]:rounded-lg [&_a]:border-0 [&_a]:bg-transparent [&_a]:text-brand-text [&_a:hover]:text-brand-text/70" />
                 </div>
               </div>
             </footer>
@@ -220,7 +220,7 @@ export default async function PostPage({ params }: PostPageProps) {
                     <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                     Newer
                   </span>
-                  <span className="article-nav-title mt-1.5 block font-serif text-lg font-semibold leading-snug text-foreground group-hover:text-primary">
+                  <span className="article-nav-title mt-1.5 block font-serif text-lg font-semibold leading-snug text-foreground group-hover:text-brand-text">
                     {newer.title}
                   </span>
                 </Link>
@@ -236,7 +236,7 @@ export default async function PostPage({ params }: PostPageProps) {
                     Older
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </span>
-                  <span className="article-nav-title mt-1.5 block font-serif text-lg font-semibold leading-snug text-foreground group-hover:text-primary">
+                  <span className="article-nav-title mt-1.5 block font-serif text-lg font-semibold leading-snug text-foreground group-hover:text-brand-text">
                     {older.title}
                   </span>
                 </Link>
@@ -245,7 +245,7 @@ export default async function PostPage({ params }: PostPageProps) {
 
             {related.length > 0 && (
               <section aria-labelledby="related-heading" className="mx-auto mt-12 max-w-[68ch]">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">More to explore</p>
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-brand-text">More to explore</p>
                 <h2 id="related-heading" className="mt-2 font-serif text-2xl font-bold tracking-tight text-foreground">
                   Keep reading
                 </h2>
@@ -268,7 +268,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 href={SITE.licenseUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
+                className="font-semibold text-brand-text underline underline-offset-4 hover:text-brand-text/80"
               >
                 {SITE.license}
               </a>

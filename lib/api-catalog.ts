@@ -63,7 +63,7 @@ const STATUS_LINK: LinkObject = {
 };
 
 /** Spec names, also used as the `[name]` route parameter. */
-export const OPENAPI_SPECS = ['feeds.json', 'search.json', 'llms.json', 'markdown.json'] as const;
+export const OPENAPI_SPECS = ['feeds.json', 'search.json', 'llms.json', 'markdown.json', 'dispatch.json'] as const;
 export type OpenApiSpecName = (typeof OPENAPI_SPECS)[number];
 
 function specHref(name: OpenApiSpecName): string {
@@ -98,6 +98,12 @@ export function buildApiCatalog(): ApiCatalog {
       {
         anchor: absoluteUrl('/'),
         'service-desc': [{ href: specHref('markdown.json'), type: 'application/json' }],
+        'service-doc': [SERVICE_DOC],
+        status: [STATUS_LINK],
+      },
+      {
+        anchor: absoluteUrl('/api/dispatch'),
+        'service-desc': [{ href: specHref('dispatch.json'), type: 'application/json' }],
         'service-doc': [SERVICE_DOC],
         status: [STATUS_LINK],
       },
@@ -338,11 +344,104 @@ export function markdownSpec(): OpenApiDocument {
   };
 }
 
+/** OpenAPI 3.1 for the dispatch intake API. */
+export function dispatchSpec(): OpenApiDocument {
+  return {
+    openapi: '3.1.0',
+    info: {
+      title: 'ResearchWithMe Dispatch API',
+      version: '1.0.0',
+      description:
+        'Programmatic message dispatch. POST a reply-to address and a message; the service validates, rate-limits (5 POSTs / 10 min per hashed client IP, plus an authoritative Cloudflare edge rule), and forwards to the operator\'s delivery webhook. Nothing is stored and nothing is logged. Without a configured delivery webhook the endpoint answers 503 `dispatch_not_configured`.',
+    },
+    servers: serverList(),
+    paths: {
+      '/api/dispatch': {
+        post: {
+          summary: 'Submit a dispatch',
+          description:
+            'Accepts `application/json` or `application/x-www-form-urlencoded` with `email` (required, max 254 chars) and `message` (required, 1–5000 chars). An optional hidden field `website` must stay empty: a non-empty value is silently dropped. Accepted submissions answer 202 with `{status:"accepted",delivered:true}`.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['email', 'message'],
+                  properties: {
+                    email: { type: 'string', maxLength: 254, format: 'email' },
+                    message: { type: 'string', minLength: 1, maxLength: 5000 },
+                    website: { type: 'string', description: 'Honeypot. Must be absent or empty.' },
+                  },
+                },
+              },
+              'application/x-www-form-urlencoded': {
+                schema: {
+                  type: 'object',
+                  required: ['email', 'message'],
+                  properties: {
+                    email: { type: 'string', maxLength: 254, format: 'email' },
+                    message: { type: 'string', minLength: 1, maxLength: 5000 },
+                    website: { type: 'string', description: 'Honeypot. Must be absent or empty.' },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '202': {
+              description: 'Accepted and forwarded for delivery.',
+              headers: {
+                'RateLimit-Limit': { schema: { type: 'integer' } },
+                'RateLimit-Remaining': { schema: { type: 'integer' } },
+              },
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      status: { type: 'string', example: 'accepted' },
+                      delivered: { type: 'boolean' },
+                    },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Malformed body or invalid email/message.' },
+            '413': { description: 'Body exceeds the 64 KiB intake limit.' },
+            '415': { description: 'Unsupported media type.' },
+            '429': {
+              description: 'Rate limited (5 POSTs / 10 min per hashed client IP).',
+              headers: {
+                'Retry-After': { schema: { type: 'integer' } },
+              },
+            },
+            '502': { description: 'The delivery webhook could not be reached or returned an error.' },
+            '503': { description: 'No delivery webhook is configured on this deployment.' },
+          },
+        },
+        get: {
+          summary: 'Dispatch API contract',
+          description: 'Machine-readable description of the accepted fields and limits.',
+          responses: {
+            '200': {
+              description: 'Contract document.',
+              headers: { Allow: { schema: { type: 'string' } } },
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
 const SPEC_BUILDERS: Record<OpenApiSpecName, () => OpenApiDocument> = {
   'feeds.json': feedsSpec,
   'search.json': searchSpec,
   'llms.json': llmsSpec,
   'markdown.json': markdownSpec,
+  'dispatch.json': dispatchSpec,
 };
 
 /** Look up a served OpenAPI document by its route name, or null. */

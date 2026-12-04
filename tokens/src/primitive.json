@@ -5,13 +5,11 @@
       "900": "#1C1C1E"
     },
     "tomato": {
-      "500": "#FF3B30"
+      "500": "#FF3B30",
+      "700": "#C93D0C"
     },
     "orange": {
       "500": "#FF9F0A"
-    },
-    "yellow": {
-      "500": "#FFD60A"
     }
   },
   "typography": {
@@ -102,15 +100,15 @@
   "graph": {
     "node": {
       "source": "#FF3B30",
-      "evidence": "#FFD60A",
+      "evidence": "#C93D0C",
       "claim": "#FF9F0A",
-      "discussion": "#FFD60A",
+      "discussion": "#C93D0C",
       "publication": "#FF9F0A",
       "archived": "#1C1C1E"
     },
     "edge": {
       "cites": "#FF3B30",
-      "supports": "#FFD60A",
+      "supports": "#C93D0C",
       "contradicts": "#FF3B30",
       "derives": "#FF9F0A",
       "relates": "#1C1C1E",

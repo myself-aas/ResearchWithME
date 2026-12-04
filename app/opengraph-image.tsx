@@ -22,7 +22,14 @@ export default function OpengraphImage() {
           borderTop: `18px solid ${semanticLight.action.primary}`,
         }}
       >
-        <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em' }}>reme.</div>
+        {/* The brand lockup: "re" and the period carry the brand orange, "me"
+            the ink colour — the same split the BrandLogo component renders.
+            Satori needs an explicit flex container for multi-child nodes. */}
+        <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em' }}>
+          <span style={{ color: semanticLight.brand.text }}>re</span>
+          <span>me</span>
+          <span style={{ color: semanticLight.brand.text }}>.</span>
+        </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ fontSize: 76, lineHeight: 1.05, letterSpacing: '-0.03em', maxWidth: 960, fontWeight: 700 }}>

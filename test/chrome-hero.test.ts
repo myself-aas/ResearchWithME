@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { formatMonthYear, readingTimeLabel } from '@/lib/content/format';
-import { FOOTER_NAV, NAV } from '@/lib/site';
+import { FOOTER_NAV, isCurrentPath, NAV } from '@/lib/site';
 
 const REFACTORED_FILES = [
   'app/page.tsx',
@@ -104,5 +104,51 @@ describe('reme v4 adapted navigation & hero contract', () => {
     expect(carouselSource).toContain('justify-end');
     expect(carouselSource).toContain('h-6 w-6');
     expect(carouselSource).toContain('bg-ink');
+  });
+
+  it('matches only the current page and its nested routes, never a bare prefix', () => {
+    expect(isCurrentPath('/blog', '/blog')).toBe(true);
+    expect(isCurrentPath('/blog/replication-notes', '/blog')).toBe(true);
+    expect(isCurrentPath('/lab/prithvi-explorer', '/lab')).toBe(true);
+    expect(isCurrentPath('/blogpost', '/blog')).toBe(false);
+    expect(isCurrentPath('/tags-replication', '/tags')).toBe(false);
+    expect(isCurrentPath('/', '/')).toBe(true);
+    expect(isCurrentPath('/blog', '/')).toBe(false);
+  });
+
+  it('keeps touch controls press-visible, tap-fast, and clear of hardware insets', () => {
+    // `tap-delay` + `press-feedback` + `state-clarity` from the UX contract:
+    // controls dim on press (opacity only, no layout shift) and never wait on
+    // the double-tap-zoom gesture.
+    const css = readFileSync(join(process.cwd(), 'app/globals.css'), 'utf8');
+    expect(css).toContain('touch-action: manipulation');
+    expect(css).toContain('button:not(:disabled):active');
+    expect(css).toContain('opacity: 0.75');
+    // `safe-area-awareness`: viewport-fit=cover means the sticky header, the
+    // skip link, and the drawer must respect env() insets. The `.reme-page`
+    // routes already inset their tree, so their header bars must not double it.
+    expect(css).toContain('.site-header-bar');
+    expect(css).toContain('env(safe-area-inset-left)');
+    expect(css).toContain('.reme-page .site-header-bar');
+    const headerSource = readFileSync(join(process.cwd(), 'components/layout/SiteHeader.tsx'), 'utf8');
+    expect(headerSource).toContain('site-header-bar');
+    const layoutSource = readFileSync(join(process.cwd(), 'app/layout.tsx'), 'utf8');
+    expect(layoutSource).toContain('left-[max(1rem,env(safe-area-inset-left))]');
+    const menuSource = readFileSync(join(process.cwd(), 'components/layout/MobileMenu.tsx'), 'utf8');
+    expect(menuSource).toContain('pr-[env(safe-area-inset-right)]');
+    expect(menuSource).toContain('pb-[max(0.75rem,env(safe-area-inset-bottom))]');
+  });
+
+  it('marks the current destination in header and drawer nav for eyes and AT alike', () => {
+    // The desktop header marks its pills with aria-current plus brand text on a
+    // subtle pill; the drawer adds a shape dot so the state never rides on hue.
+    const headerSource = readFileSync(join(process.cwd(), 'components/layout/SiteHeader.tsx'), 'utf8');
+    expect(headerSource).toContain('usePathname()');
+    expect(headerSource).toContain("'aria-current': 'page' as const");
+    expect(headerSource).toContain('isCurrentPath(pathname, item.href)');
+    const menuSource = readFileSync(join(process.cwd(), 'components/layout/MobileMenu.tsx'), 'utf8');
+    expect(menuSource).toContain('active={!item.external && isCurrentPath(pathname, item.href)}');
+    expect(menuSource).toContain("'aria-current': 'page' as const");
+    expect(menuSource).toContain('rounded-full bg-brand');
   });
 });

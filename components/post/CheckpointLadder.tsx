@@ -94,7 +94,7 @@ export default function CheckpointLadder({ initialCheckpoint = '600m-tl' }: { in
           </div>
           <div className="rounded-xl border border-line bg-canvas p-3.5">
             <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">Metadata embeddings</p>
-            <p className={`mt-1 inline-flex items-center gap-1.5 font-sans text-sm font-semibold ${selected.tl ? 'text-brand' : 'text-ink-secondary'}`}>
+            <p className={`mt-1 inline-flex items-center gap-1.5 font-sans text-sm font-semibold ${selected.tl ? 'text-brand-text' : 'text-ink-secondary'}`}>
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {selected.tl ? 'Temporal-location' : 'None — plain'}
             </p>
@@ -104,7 +104,7 @@ export default function CheckpointLadder({ initialCheckpoint = '600m-tl' }: { in
               Pretraining cost
             </p>
             <p className="mt-1 inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-ink">
-              <Gauge className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+              <Gauge className="h-3.5 w-3.5 text-brand-text" aria-hidden="true" />
               {selected.gpuHours
                 ? `${(selected.gpuHours / 1000).toFixed(0)}k GPU-hours · ${selected.gpus}× A100`
                 : 'Not reported'}
@@ -117,7 +117,7 @@ export default function CheckpointLadder({ initialCheckpoint = '600m-tl' }: { in
           href={selected.href}
           target="_blank"
           rel="noreferrer noopener"
-          className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-sans text-sm font-semibold text-brand underline underline-offset-4 hover:text-brand-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-sans text-sm font-semibold text-brand-text underline underline-offset-4 hover:text-brand-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {selected.label} on Hugging Face
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

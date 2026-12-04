@@ -70,3 +70,14 @@ export const FOOTER_NAV = [
   { href: '/contact', label: 'Contact' },
   { href: '/privacy', label: 'Privacy' },
 ] as const;
+
+/**
+ * True when `pathname` sits on `href`'s page, so the header and drawer can mark
+ * the current destination (`aria-current="page"` plus the active styling).
+ * `/` only ever matches itself; every other destination matches its own prefix
+ * so nested routes (`/blog/<slug>`, `/lab/<tool>`) still light up their parent.
+ */
+export function isCurrentPath(pathname: string, href: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}

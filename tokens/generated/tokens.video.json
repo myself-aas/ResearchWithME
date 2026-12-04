@@ -6,9 +6,9 @@
     "text-primary": "#1C1C1E",
     "text-secondary": "#1C1C1E",
     "action": {
-      "primary": "#1C1C1E",
-      "primary-hover": "#1C1C1E",
-      "primary-pressed": "#1C1C1E",
+      "primary": "#C93D0C",
+      "primary-hover": "#C93D0C",
+      "primary-pressed": "#C93D0C",
       "on-primary": "#F2F2F7",
       "destructive": "#1C1C1E",
       "link": "#1C1C1E",

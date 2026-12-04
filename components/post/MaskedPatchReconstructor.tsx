@@ -106,7 +106,7 @@ export default function MaskedPatchReconstructor({ initialRatio = 0.75 }: { init
               type="button"
               onClick={reconstruct}
               disabled={ratio === 0 || reconstructionDone}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 py-2.5 font-sans text-sm font-semibold text-on-primary transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 py-2.5 font-sans text-sm font-semibold text-on-primary transition-colors focus-visible:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Reconstruct

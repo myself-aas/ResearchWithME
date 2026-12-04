@@ -36,7 +36,7 @@ export default function FlowDiagram({
 
   const kindClass = (kind: FlowNode['kind']) =>
     kind === 'start'
-      ? 'border-brand bg-selection text-brand'
+      ? 'border-brand bg-selection text-brand-text'
       : kind === 'end'
         ? 'border-border-strong bg-surface text-ink'
         : kind === 'decision'

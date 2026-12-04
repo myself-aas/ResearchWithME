@@ -95,6 +95,10 @@ const pairs = (s) => [
   ['code deletion on panel', s['code-token-deletion'], s['code-panel-bg'], 4.5],
   ['brand mark on canvas', s.brand.mark, s.canvas, 3.0],
   ['brand mark on surface', s.brand.mark, s.surface, 3.0],
+  // Brand-colored text (links/accents): light rides the deep tomato fill at
+  // AA; dark uses the brighter tomato so links clear 4.5:1 on the ink canvas.
+  ['brand text on canvas', s.brand.text, s.canvas, 4.5],
+  ['brand text on surface', s.brand.text, s.surface, 4.5],
   ['focus ring on canvas', s.focus, s.canvas, 3.0],
   ['focus ring on surface', s.focus, s.surface, 3.0],
   ...['source', 'evidence', 'insight', 'discussion', 'publication', 'archive'].flatMap((role) => [

@@ -73,7 +73,7 @@ export default async function TagPage({ params }: TagPageProps) {
           </h1>
           <p className="mt-3 font-sans text-base leading-relaxed text-ink-secondary">
             Everything filed under <span className="font-medium text-ink">{tag.tag}</span>, newest first. See the{' '}
-            <Link href="/tags" className="text-brand underline underline-offset-4 hover:text-brand-pressed">
+            <Link href="/tags" className="text-brand-text underline underline-offset-4 hover:text-brand-pressed">
               full list of topics
             </Link>{' '}
             for other threads.

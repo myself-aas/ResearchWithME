@@ -53,12 +53,12 @@ export default function ArchiveExplorer({
     <section aria-labelledby="archive-explorer-heading" className="mt-12">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">Browse the notebook</p>
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-brand-text">Browse the notebook</p>
           <h2 id="archive-explorer-heading" className="mt-2 font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             Explore every essay
           </h2>
         </div>
-        <Link href="/tags" className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-full border border-border bg-card px-4 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:self-auto">
+        <Link href="/tags" className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-full border border-border bg-card px-4 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-brand-text sm:self-auto">
           All topics
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
@@ -103,7 +103,7 @@ export default function ArchiveExplorer({
               className={`inline-flex min-h-9 items-center rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                 activeTopic === null
                   ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-background text-muted-foreground hover:border-primary hover:text-primary'
+                  : 'border-border bg-background text-muted-foreground hover:border-primary hover:text-brand-text'
               }`}
             >
               All <span className="ml-1.5 font-mono opacity-75">{posts.length}</span>
@@ -117,7 +117,7 @@ export default function ArchiveExplorer({
                 className={`inline-flex min-h-9 items-center rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                   activeTopic === topic.slug
                     ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-background text-muted-foreground hover:border-primary hover:text-primary'
+                    : 'border-border bg-background text-muted-foreground hover:border-primary hover:text-brand-text'
                 }`}
               >
                 {topic.tag} <span className="ml-1.5 font-mono opacity-75">{topic.count}</span>
@@ -134,7 +134,7 @@ export default function ArchiveExplorer({
           {activeTopic ? <> in <span className="font-semibold text-foreground">#{topics.find((topic) => topic.slug === activeTopic)?.tag}</span></> : null}
         </p>
         {hasFilters && (
-          <button type="button" onClick={clearFilters} className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <button type="button" onClick={clearFilters} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3 text-xs font-semibold text-ink-secondary transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Clear filters
           </button>

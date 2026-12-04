@@ -24,7 +24,7 @@ export default function NotFound() {
           everything lives. Programs can read this response as{' '}
           <Link
             href="/errors/404"
-            className="text-brand underline underline-offset-4 hover:text-brand-pressed"
+            className="text-brand-text underline underline-offset-4 hover:text-brand-pressed"
           >
             problem+json
           </Link>

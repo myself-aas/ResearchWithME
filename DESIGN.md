@@ -53,11 +53,13 @@ npm run design:check   # verify + lint; included in quality, prebuild, and CI
 
 ## Visual language
 
-Warm paper canvas, near-black ink and primary controls, quiet solid surfaces,
-hairline dividers, and deliberate editorial space. No tomato brand accent in
-live chrome. Blue is permitted for **semantic info/chart series** as explicitly
-specified by v4; it is not a new decorative brand palette. Status is always an
-icon plus a visible label, never color alone.
+Warm paper canvas, near-black ink, and primary controls filled with the
+favicon's deep tomato (`#C93D0C`) in both themes — paper labels at 4.5:1
+(WCAG AA), hover/active state fills gated at the 3:1 UI threshold. Quiet solid
+surfaces, hairline dividers, and deliberate editorial space. Yellow is retired
+from the palette: the warm accent families are brand tomato `#C93D0C`, tomato
+`#FF3B30`, and orange `#FF9F0A`. Status is always an icon plus a visible
+label, never color alone.
 
 There are no kickers above headings, horizontal topic chip rows, decorative
 halos, gradient text, glass blur, skeletons, or nested cards in the migrated

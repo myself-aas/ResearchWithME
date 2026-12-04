@@ -60,7 +60,7 @@ export default function LabPage() {
             Library figures render on their fixture data and are waiting for an essay to adopt them;
             adopted figures render exactly as their articles do. Every one of them is also maintained
             as generative UI — ask the{' '}
-            <Link href="/assistant" className="font-medium text-brand underline underline-offset-4">
+            <Link href="/assistant" className="font-medium text-brand-text underline underline-offset-4">
               assistant
             </Link>{' '}
             about a topic it recognises and the same component appears in the thread.
@@ -81,7 +81,7 @@ export default function LabPage() {
                 <span
                   className={`rounded-full border px-2.5 py-1 font-semibold uppercase tracking-wider ${
                     figure.status === 'adopted'
-                      ? 'border-brand/40 bg-selection/60 text-brand'
+                      ? 'border-brand/40 bg-selection/60 text-brand-text'
                       : 'border-line bg-canvas'
                   }`}
                 >

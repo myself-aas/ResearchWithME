@@ -123,7 +123,7 @@ export default function PrithviExplorer() {
           ),
           footer: (
             <p className="flex items-center gap-2 font-sans text-xs leading-relaxed text-muted-foreground">
-              <Orbit className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+              <Orbit className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               HLS reflectance · six bands · 30 m
             </p>
           ),
@@ -142,11 +142,11 @@ export default function PrithviExplorer() {
             <div aria-live="polite" className="flex min-h-8 flex-wrap justify-center gap-1.5">
               {metadataEnabled ? (
                 <>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[0.6875rem] text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-1 font-mono text-[0.6875rem] text-ink-secondary">
                     <MapPin className="h-3 w-3" aria-hidden="true" />
                     latitude + longitude
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[0.6875rem] text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-1 font-mono text-[0.6875rem] text-ink-secondary">
                     <CalendarDays className="h-3 w-3" aria-hidden="true" />
                     year + day of year
                   </span>

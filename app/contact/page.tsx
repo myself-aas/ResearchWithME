@@ -74,14 +74,14 @@ export default function ContactPage() {
               const Icon = channel.icon;
               return (
                 <li key={channel.title} className="r-card-information flex flex-col">
-                  <Icon className="h-5 w-5 text-brand" aria-hidden="true" />
+                  <Icon className="h-5 w-5 text-brand-text" aria-hidden="true" />
                   <h3 className="mt-3 font-sans text-base font-semibold text-ink">{channel.title}</h3>
                   <p className="mt-2 flex-1 font-sans text-sm leading-relaxed text-ink-secondary">{channel.body}</p>
                   <a
                     href={channel.href}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="mt-4 inline-flex items-center gap-1 font-sans text-sm font-semibold text-brand underline underline-offset-4 hover:text-brand-pressed"
+                    className="mt-4 inline-flex items-center gap-1 font-sans text-sm font-semibold text-brand-text underline underline-offset-4 hover:text-brand-pressed"
                   >
                     {channel.label}
                     <span className="sr-only"> (opens in a new tab)</span>
@@ -121,11 +121,11 @@ export default function ContactPage() {
           <p className="mt-4 font-sans text-base leading-relaxed text-ink-secondary">
             Nothing is stored here. The site has no database, no contact form, and no analytics, so a message
             lives wherever you sent it: a GitHub thread, an advisory, or your own mail client. The{' '}
-            <Link href="/privacy" className="text-brand underline underline-offset-4 hover:text-brand-pressed">
+            <Link href="/privacy" className="text-brand-text underline underline-offset-4 hover:text-brand-pressed">
               privacy page
             </Link>{' '}
             lists the small amount this site does keep, and the{' '}
-            <Link href="/about" className="text-brand underline underline-offset-4 hover:text-brand-pressed">
+            <Link href="/about" className="text-brand-text underline underline-offset-4 hover:text-brand-pressed">
               about page
             </Link>{' '}
             explains what gets published and under which licence.

@@ -39,7 +39,13 @@ export default async function PostOpengraphImage({
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em' }}>reme.</span>
+          {/* Brand lockup, same split as the site wordmark: brand orange
+              "re" + period, ink "me" (Satori needs the flex container). */}
+          <span style={{ display: 'flex', fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em' }}>
+            <span style={{ color: semanticLight.brand.text }}>re</span>
+            <span>me</span>
+            <span style={{ color: semanticLight.brand.text }}>.</span>
+          </span>
           <span style={{ fontSize: 22, color: semanticLight['text-secondary'] }}>
             {post?.date ?? ''}
           </span>

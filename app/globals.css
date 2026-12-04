@@ -143,6 +143,11 @@
   --color-brand: var(--color-action-primary);
   --color-brand-hover: var(--color-action-primary-hover);
   --color-brand-pressed: var(--color-action-primary-pressed);
+  /* Brand-colored TEXT (links, accents, marks): the favicon's deep tomato in
+     light (4.5:1 on paper) and the brighter tomato in dark (4.8:1 on the ink
+     canvas) — the deep tomato fill is AA-only as a fill with a paper label,
+     so text roles must not ride --color-brand in dark. */
+  --color-brand-text: var(--reme-brand-text);
   /* The logo mark's own ink, remapped per theme from tokens/src/semantic-*. */
   --color-brand-mark: var(--reme-brand-mark);
   --color-verified: var(--color-trust-verified);
@@ -327,6 +332,26 @@
 
   button:disabled {
     cursor: not-allowed;
+  }
+
+  /* tap-delay: controls must not wait on the double-tap-zoom gesture.
+     Pinch-zoom and panning stay available, so WCAG 1.4.4 zoom is untouched. */
+  button,
+  [role='button'],
+  input,
+  select,
+  textarea,
+  summary {
+    touch-action: manipulation;
+  }
+
+  /* press-feedback / state-clarity: touch devices have no hover, so every
+     enabled button dims while pressed. Opacity only — the layout bounds never
+     shift, and the dim reads against both theme surfaces. Link-shaped
+     controls either navigate on tap (nav pills, menu rows) or carry their own
+     :active state layer (the .r-control family in the design system). */
+  button:not(:disabled):active {
+    opacity: 0.75;
   }
 
   img,
@@ -975,4 +1000,41 @@ html .shadow-2xs {
 
 /* Keep icon targets operable when a reader enlarges root text. */
 .site-header-icon { inline-size: var(--target-min); block-size: var(--target-min); min-block-size: var(--target-min); flex-shrink: 0; }
+
+/* Safe-area awareness (viewport-fit=cover): keep the sticky header's controls
+   clear of notches, the Dynamic Island, and rounded corners in landscape.
+   Each env() resolves to 0 on devices without insets, so max() preserves the
+   ordinary Tailwind gutters (px-4 / md:px-6 / lg:px-8) exactly — nothing moves
+   for screens without hardware cutouts. Unlayered on purpose: these rules must
+   win over the layered utility classes they mirror. The `.reme-page` routes
+   (/, /assistant, /lab/genui) already inset their whole tree through the
+   design system, so their header bars fall back to the plain gutters and the
+   inset is never applied twice. */
+.site-header-bar {
+  padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}
+
+.reme-page .site-header-bar {
+  padding-inline: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .site-header-bar {
+    padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
+  }
+
+  .reme-page .site-header-bar {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .site-header-bar {
+    padding-inline: max(2rem, env(safe-area-inset-left)) max(2rem, env(safe-area-inset-right));
+  }
+
+  .reme-page .site-header-bar {
+    padding-inline: 2rem;
+  }
+}
 .article-content :is(h1, h2, h3, h4), .article-content .article-nav-title { overflow-wrap: anywhere; }

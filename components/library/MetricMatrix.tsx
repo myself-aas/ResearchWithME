@@ -46,7 +46,7 @@ export default function MetricMatrix({
                       type="button"
                       onClick={() => setSort(cycleSort(sort, column.key))}
                       className={`inline-flex min-h-11 items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-                        active ? 'text-brand' : 'text-ink-secondary'
+                        active ? 'text-brand-text' : 'text-ink-secondary'
                       }`}
                     >
                       {column.label}

@@ -71,7 +71,7 @@ export default function PathwayMap({
                           aria-pressed={active}
                           className={`inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 font-sans text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                             active
-                              ? 'border-brand bg-selection text-brand'
+                              ? 'border-brand bg-selection text-brand-text'
                               : 'border-line bg-surface text-ink-secondary hover:border-brand hover:text-ink'
                           }`}
                         >

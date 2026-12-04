@@ -178,7 +178,7 @@ export default function SearchClient({
               <span className="font-semibold text-ink">{dest.label}</span>
               <span aria-hidden="true">·</span>
               <span>{dest.description}</span>
-              {dest.external && <ArrowUpRight className="h-3.5 w-3.5 text-brand" aria-hidden="true" />}
+              {dest.external && <ArrowUpRight className="h-3.5 w-3.5 text-brand-text" aria-hidden="true" />}
             </Link>
           ))}
         </nav>
@@ -196,7 +196,7 @@ export default function SearchClient({
           <p className="font-serif text-xl font-semibold text-ink">Nothing matched that search.</p>
           <p className="mt-2 font-sans text-sm text-ink-secondary">
             Try a shorter phrase, a topic like “replication”, or browse the{' '}
-            <Link href="/blog" className="text-brand underline underline-offset-4">
+            <Link href="/blog" className="text-brand-text underline underline-offset-4">
               archive
             </Link>
             .
@@ -218,7 +218,7 @@ export default function SearchClient({
                     </span>
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-serif text-xl font-semibold leading-snug text-ink group-hover:text-brand">
+                    <span className="block font-serif text-xl font-semibold leading-snug text-ink group-hover:text-brand-text">
                       {doc.title}
                     </span>
                     <span className="mt-1 block font-sans text-sm leading-relaxed text-ink-secondary">

@@ -23,7 +23,8 @@
   },
   "brand": {
     "mark": "{v4.light.text-ink}",
-    "mark-inverse": "{primitive.color.neutral.0}"
+    "mark-inverse": "{primitive.color.neutral.0}",
+    "text": "{v4.light.bg-brand}"
   },
   "knowledge": {
     "source": "{primitive.color.neutral.900}",
@@ -98,10 +99,10 @@
   "code-panel-text": "{primitive.color.neutral.0}",
   "code-token-comment": "{primitive.color.neutral.0}",
   "code-token-keyword": "{primitive.color.tomato.500}",
-  "code-token-string": "{primitive.color.yellow.500}",
+  "code-token-string": "{primitive.color.orange.500}",
   "code-token-number": "{primitive.color.orange.500}",
   "code-token-function": "{primitive.color.neutral.0}",
-  "code-token-attr": "{primitive.color.yellow.500}",
+  "code-token-attr": "{primitive.color.orange.500}",
   "code-token-builtin": "{primitive.color.orange.500}",
   "code-token-deletion": "{primitive.color.tomato.500}"
 }

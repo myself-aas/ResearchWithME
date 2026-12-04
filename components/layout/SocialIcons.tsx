@@ -62,7 +62,7 @@ export default function SocialIcons({ className }: { className?: string }) {
             aria-label={link.label}
             title={link.label}
             {...(link.href.startsWith('http') ? { target: '_blank', rel: 'me noreferrer noopener' } : {})}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-secondary transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-secondary transition-colors hover:border-brand hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {socialIconFor(link.label, link.href)}
           </a>

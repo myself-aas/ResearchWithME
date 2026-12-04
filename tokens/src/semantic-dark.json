@@ -7,7 +7,7 @@
   "text-primary": "{v4.dark.text-ink}",
   "text-secondary": "{v4.dark.text-ink-secondary}",
   "text-tertiary": "{v4.dark.text-ink-secondary}",
-  "text-inverse": "{v4.dark.text-on-primary}",
+  "text-inverse": "{primitive.color.neutral.900}",
   "border-subtle": "{v4.dark.border-line}",
   "border-strong": "{v4.dark.border-strong}",
   "focus": "{v4.dark.focus-ring}",
@@ -23,31 +23,32 @@
   },
   "brand": {
     "mark": "{v4.dark.text-ink}",
-    "mark-inverse": "{primitive.color.neutral.0}"
+    "mark-inverse": "{primitive.color.neutral.0}",
+    "text": "{primitive.color.tomato.500}"
   },
   "knowledge": {
     "source": "{primitive.color.tomato.500}",
-    "evidence": "{primitive.color.yellow.500}",
+    "evidence": "{primitive.color.tomato.500}",
     "insight": "{primitive.color.orange.500}",
-    "discussion": "{primitive.color.yellow.500}",
+    "discussion": "{primitive.color.tomato.500}",
     "contradiction": "{primitive.color.tomato.500}",
     "publication": "{primitive.color.orange.500}",
     "archive": "{primitive.color.neutral.0}"
   },
   "trust": {
-    "verified": "{primitive.color.yellow.500}",
+    "verified": "{primitive.color.tomato.700}",
     "replicated": "{primitive.color.orange.500}",
-    "peer-reviewed": "{primitive.color.yellow.500}",
+    "peer-reviewed": "{primitive.color.tomato.700}",
     "emerging": "{primitive.color.orange.500}",
-    "uncertain": "{primitive.color.yellow.500}",
+    "uncertain": "{primitive.color.tomato.700}",
     "contested": "{primitive.color.tomato.500}",
     "unknown": "{primitive.color.neutral.0}"
   },
   "provenance": {
     "direct-source": "{primitive.color.orange.500}",
-    "cited-source": "{primitive.color.yellow.500}",
+    "cited-source": "{primitive.color.tomato.700}",
     "derived": "{primitive.color.orange.500}",
-    "inferred": "{primitive.color.yellow.500}",
+    "inferred": "{primitive.color.tomato.700}",
     "ai-assisted": "{primitive.color.orange.500}",
     "unresolved": "{primitive.color.neutral.0}"
   },
@@ -55,29 +56,29 @@
     "discovered": "{primitive.color.orange.500}",
     "extracted": "{primitive.color.orange.500}",
     "validated": "{primitive.color.orange.500}",
-    "synthesized": "{primitive.color.yellow.500}",
+    "synthesized": "{primitive.color.tomato.700}",
     "reviewed": "{primitive.color.orange.500}",
-    "published": "{primitive.color.yellow.500}",
+    "published": "{primitive.color.tomato.700}",
     "archived": "{primitive.color.neutral.0}"
   },
   "collaboration": {
     "comment": "{primitive.color.orange.500}",
     "suggestion": "{primitive.color.orange.500}",
     "review": "{primitive.color.orange.500}",
-    "consensus": "{primitive.color.yellow.500}",
+    "consensus": "{primitive.color.tomato.700}",
     "disagreement": "{primitive.color.tomato.500}"
   },
   "citation": {
-    "article": "{primitive.color.yellow.500}",
+    "article": "{primitive.color.tomato.700}",
     "dataset": "{primitive.color.orange.500}",
     "book": "{primitive.color.orange.500}",
-    "preprint": "{primitive.color.yellow.500}",
-    "software": "{primitive.color.yellow.500}",
+    "preprint": "{primitive.color.tomato.700}",
+    "software": "{primitive.color.tomato.700}",
     "protocol": "{primitive.color.orange.500}",
     "webpage": "{primitive.color.neutral.0}"
   },
   "domainText": {
-    "emerging": "{primitive.color.yellow.500}",
+    "emerging": "{primitive.color.orange.500}",
     "uncertain": "{primitive.color.orange.500}"
   },
   "chart": {
@@ -87,21 +88,21 @@
     "series": {
       "1": "{primitive.color.tomato.500}",
       "2": "{primitive.color.orange.500}",
-      "3": "{primitive.color.yellow.500}",
+      "3": "{primitive.color.tomato.700}",
       "4": "{primitive.color.neutral.0}",
       "5": "{primitive.color.tomato.500}",
       "6": "{primitive.color.orange.500}",
-      "7": "{primitive.color.yellow.500}"
+      "7": "{primitive.color.tomato.700}"
     }
   },
   "code-panel-bg": "{primitive.color.neutral.900}",
   "code-panel-text": "{primitive.color.neutral.0}",
   "code-token-comment": "{primitive.color.neutral.0}",
   "code-token-keyword": "{primitive.color.tomato.500}",
-  "code-token-string": "{primitive.color.yellow.500}",
+  "code-token-string": "{primitive.color.orange.500}",
   "code-token-number": "{primitive.color.orange.500}",
   "code-token-function": "{primitive.color.neutral.0}",
-  "code-token-attr": "{primitive.color.yellow.500}",
+  "code-token-attr": "{primitive.color.orange.500}",
   "code-token-builtin": "{primitive.color.orange.500}",
   "code-token-deletion": "{primitive.color.tomato.500}"
 }

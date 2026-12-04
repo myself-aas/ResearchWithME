@@ -58,7 +58,7 @@ export function GET() {
         id: 'discover-api-surface',
         name: 'Discover the machine-readable API surface',
         description:
-          'Fetch the RFC 9727 API catalog (a linkset of every machine-readable interface) and the OpenAPI 3.1 specifications for the feed, search, llms.txt, and markdown interfaces. Use this first to learn which endpoints exist and how to call them.',
+          'Fetch the RFC 9727 API catalog (a linkset of every machine-readable interface) and the OpenAPI 3.1 specifications for the feed, search, llms.txt, markdown, and dispatch interfaces. Use this first to learn which endpoints exist and how to call them.',
         tags: ['discovery', 'openapi', 'api-catalog', 'rfc9727'],
         examples: [
           'List all machine-readable endpoints the service exposes.',

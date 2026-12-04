@@ -49,7 +49,7 @@ export default function ArchivePage() {
           <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end lg:gap-12">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                <BookOpenText className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <BookOpenText className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                 A research notebook
               </p>
               <h1 className="mt-5 font-serif text-5xl font-bold tracking-[-0.04em] text-foreground sm:text-6xl">
@@ -68,7 +68,7 @@ export default function ArchivePage() {
                 </Link>
                 <Link
                   href="/rss.xml"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background px-5 font-sans text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background px-5 font-sans text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Rss className="h-4 w-4" aria-hidden="true" />
                   Follow by RSS

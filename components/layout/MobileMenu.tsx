@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { FlaskConical, PenLine, Rss, Tags, User, X, type LucideIcon } from 'lucide-react';
 import { ThemeSwitchControl } from '@/components/library/ThemeSwitch';
 import BrandLogo from '@/components/BrandLogo';
-import { SITE } from '@/lib/site';
+import { isCurrentPath, SITE } from '@/lib/site';
 
 /**
  * Mobile menu: a bare `40×40px` trigger that opens a right-side drawer.
@@ -88,7 +88,7 @@ const itemClass =
 
 function ItemChip({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-selection text-brand">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-selection text-brand-text">
       <Icon className="h-4 w-4" aria-hidden="true" />
     </span>
   );
@@ -96,10 +96,13 @@ function ItemChip({ icon: Icon }: { icon: LucideIcon }) {
 
 function MenuItemLink({
   item,
+  active,
   onNavigate,
   linkRef,
 }: {
   item: MenuItem;
+  /** True when the drawer's destination is the page the reader is on. */
+  active: boolean;
   onNavigate: () => void;
   linkRef?: React.Ref<HTMLAnchorElement>;
 }) {
@@ -109,7 +112,8 @@ function MenuItemLink({
       href={item.href}
       onClick={onNavigate}
       {...(item.external ? { target: '_blank', rel: 'noreferrer noopener' } : {})}
-      className={itemClass}
+      {...(active ? { 'aria-current': 'page' as const } : {})}
+      className={`${itemClass}${active ? ' border-line bg-surface-subtle' : ''}`}
     >
       <ItemChip icon={item.icon} />
       <span className="min-w-0">
@@ -118,6 +122,8 @@ function MenuItemLink({
           {item.description}
         </span>
       </span>
+      {/* Shape cue beside the color, so "you are here" never rides on hue alone. */}
+      {active && <span aria-hidden="true" className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />}
     </Link>
   );
 }
@@ -227,7 +233,7 @@ export default function MobileMenu() {
               aria-modal="true"
               aria-label="Site menu"
               onKeyDown={trapTab}
-              className={`fixed inset-y-0 right-0 z-50 flex w-[min(19rem,84vw)] flex-col border-l border-line bg-surface shadow-dialog transition-[transform,visibility] duration-200 ease-standard motion-reduce:transition-none ${
+              className={`fixed inset-y-0 right-0 z-50 flex w-[min(19rem,84vw)] flex-col border-l border-line bg-surface pr-[env(safe-area-inset-right)] shadow-dialog transition-[transform,visibility] duration-200 ease-standard motion-reduce:transition-none ${
                 open ? 'visible translate-x-0' : 'invisible translate-x-full'
               }`}
             >
@@ -254,6 +260,7 @@ export default function MobileMenu() {
                         <li key={item.href}>
                           <MenuItemLink
                             item={item}
+                            active={!item.external && isCurrentPath(pathname, item.href)}
                             onNavigate={close}
                             linkRef={groupIndex === 0 && itemIndex === 0 ? firstLinkRef : undefined}
                           />
@@ -271,7 +278,7 @@ export default function MobileMenu() {
                 </div>
               </nav>
 
-              <div className="border-t border-line px-4 py-3">
+              <div className="border-t border-line px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <p className="font-serif text-sm italic text-ink-secondary">{SITE.tagline}</p>
               </div>
             </div>

@@ -52,6 +52,18 @@ jobs:
       - name: Production build
         run: npm run build
 
+      # Webpack module ids are path-dependent, so the committed CSP manifest
+      # only matches builds made from this checkout's path. Regenerate it from
+      # this build and rebuild once so the middleware bundles the fresh
+      # manifest; the production smoke below then certifies the served pages
+      # against the served policies on this exact build (verified locally:
+      # fresh directory → build → csp:gen → build → test:production EXIT=0).
+      - name: CSP hash manifest (generate from this build)
+        run: npm run csp:gen
+
+      - name: Production build (middleware bundles the fresh manifest)
+        run: npm run build
+
       # §14 of AGENTS.md, executed against the artifacts that ship: one h1 per
       # page, unique titles and descriptions, canonical == final URL, JSON-LD
       # resolved by @id, no orphans, sitemap ↔ page parity, feeds and
@@ -109,6 +121,13 @@ jobs:
       - run: mkdir -p artifacts/worker-checks
       - name: Build with the Workers CI entry point
         run: npm run build 2>&1 | tee artifacts/worker-checks/build.log
+      # Same path-dependency rule as the quality job: regenerate the CSP
+      # manifest from this build and rebuild once so the worker's middleware
+      # bundles the fresh manifest before the runtime checks below.
+      - name: CSP hash manifest (generate from this build)
+        run: npm run csp:gen 2>&1 | tee artifacts/worker-checks/csp-gen.log
+      - name: Rebuild so the middleware bundles the fresh manifest
+        run: npm run build 2>&1 | tee artifacts/worker-checks/build-2.log
       - name: Package without deploying and enforce artifact limits
         run: npm run check:worker 2>&1 | tee artifacts/worker-checks/package.log
       - name: Validate every font face and scientific glyph coverage

@@ -36,6 +36,7 @@ export function buildLlmsTxt(): string {
     `- [JSON Feed](${absoluteUrl('/feed.json')}): the same items as JSON Feed 1.1.`,
     `- [robots.txt](${absoluteUrl('/robots.txt')}): crawl policy, including named AI crawlers.`,
     `- [API Catalog](${absoluteUrl('/.well-known/api-catalog')}): RFC 9727 linkset of the machine-readable APIs, with OpenAPI specs.`,
+    `- [Dispatch API](${absoluteUrl('/api/dispatch')}): POST \`email\` + \`message\` to reach the maintainer. The only write interface: validated, rate-limited (5 POSTs / 10 min per hashed client), never stored. Contract at GET /api/dispatch; OpenAPI spec in the API Catalog.`,
     `- [auth.md](${absoluteUrl('/auth.md')}): the agent auth and registration contract — this site is public and read-only, so no credentials are involved.`,
     `- [Agent Card](${absoluteUrl('/.well-known/agent-card.json')}): the A2A Agent Card describing this service's interfaces and skills for agent-to-agent discovery.`,
     `- [Agent Skills index](${absoluteUrl('/.well-known/agent-skills/index.json')}): RFC discovery index of the SKILL.md artifacts published here, each with a SHA-256 digest.`,

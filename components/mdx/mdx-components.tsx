@@ -1,3 +1,5 @@
+import videoTokens from '@/tokens/generated/tokens.video.json';
+
 import Link from 'next/link';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Info, Lightbulb, TriangleAlert, CircleAlert, BookOpenCheck } from 'lucide-react';
@@ -128,7 +130,7 @@ const TONES = {
     icon: Info,
     label: 'Note',
     className: 'border-brand/40 bg-selection/60',
-    iconClassName: 'text-brand',
+    iconClassName: 'text-brand-text',
   },
   tip: {
     icon: Lightbulb,
@@ -172,7 +174,7 @@ export function Callout({
         <Icon className={`h-4 w-4 shrink-0 ${config.iconClassName}`} aria-hidden="true" />
         {title ?? config.label}
       </p>
-      <div className="mt-2 font-sans text-[0.9375rem] leading-relaxed text-ink-secondary [&>p]:my-2 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0 [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-4 [&_code]:text-ink">
+      <div className="mt-2 font-sans text-[0.9375rem] leading-relaxed text-ink-secondary [&>p]:my-2 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0 [&_a]:text-brand-text [&_a]:underline [&_a]:underline-offset-4 [&_code]:text-ink">
         {children}
       </div>
     </aside>
@@ -228,16 +230,32 @@ export function Figure({
   );
 }
 
+/** The contract's landscape-HD frame (tokens.video.json), parsed once. */
+const [DEFAULT_VIDEO_WIDTH, DEFAULT_VIDEO_HEIGHT] = String(
+  videoTokens.motion.video.resolution['landscape-hd'],
+)
+  .split('x')
+  .map(Number);
+
 export function Video({
   src,
   poster,
   caption,
   title = 'Embedded video',
+  width = DEFAULT_VIDEO_WIDTH,
+  height = DEFAULT_VIDEO_HEIGHT,
 }: {
   src: string;
   poster?: string;
   caption?: ReactNode;
   title?: string;
+  /**
+   * Intrinsic pixel dimensions. They reserve the player's box before metadata
+   * loads, the same contract Figure enforces for images; the defaults are the
+   * generated video token contract's landscape-HD frame (build.mjs §44).
+   */
+  width?: number;
+  height?: number;
 }) {
   return (
     <figure className="my-8">
@@ -247,6 +265,8 @@ export function Video({
         preload="metadata"
         playsInline
         poster={poster}
+        width={width}
+        height={height}
         aria-label={title}
       >
         <source src={src} />
@@ -269,10 +289,10 @@ export function KeyTakeaways({ children }: { children: ReactNode }) {
       className="my-8 rounded-2xl border border-line bg-surface p-5 sm:p-6"
     >
       <div className="flex items-center gap-2 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink">
-        <BookOpenCheck className="h-4 w-4 text-brand" aria-hidden="true" />
+        <BookOpenCheck className="h-4 w-4 text-brand-text" aria-hidden="true" />
         Key takeaways
       </div>
-      <div className="mt-3 font-sans text-[0.9375rem] leading-relaxed text-ink-secondary [&_li]:my-2 [&_li]:marker:text-brand [&_ul]:list-disc [&_ul]:pl-5">
+      <div className="mt-3 font-sans text-[0.9375rem] leading-relaxed text-ink-secondary [&_li]:my-2 [&_li]:marker:text-brand-text [&_ul]:list-disc [&_ul]:pl-5">
         {children}
       </div>
     </section>
@@ -293,7 +313,7 @@ function MdxLink({ href = '', children, ...props }: ComponentPropsWithoutRef<'a'
   const isAnchor = href.startsWith('#');
   const common = {
     className:
-      'font-medium text-brand underline decoration-brand/40 underline-offset-4 transition-colors hover:text-brand-pressed hover:decoration-brand-pressed',
+      'font-medium text-brand-text underline decoration-brand/40 underline-offset-4 transition-colors hover:text-brand-pressed hover:decoration-brand-pressed',
   };
 
   if (internal) {

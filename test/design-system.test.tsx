@@ -48,8 +48,10 @@ describe('reme v4 manifest and generator', () => {
     expect(design.type.roles.h3.measureCh).toBe(34);
     const a = clone(); a.type.roles.body.measureCh = 40;
     expect(() => validateDesign(a)).toThrow(/I4/);
-    const b = clone(); b.color.pairs[0].min = 4.5;
-    expect(() => validateDesign(b)).toThrow(/threshold was relaxed/);
+    // The text floor is WCAG AA (4.5:1) — the deep tomato brand pair rides
+    // exactly on it; anything below is a relaxation and must throw.
+    const b = clone(); b.color.pairs[0].min = 4.4;
+    expect(() => validateDesign(b)).toThrow(/threshold was relaxed below WCAG AA/);
     const c = clone(); c.color.roles['text-ink'].light = c.color.roles['bg-canvas'].light;
     expect(() => validateDesign(c)).toThrow(/I3/);
   });

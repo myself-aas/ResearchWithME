@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
  */
 
 export const PRIMARY_BUTTON =
-  'inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 py-2.5 font-sans text-sm font-semibold text-on-primary transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 py-2.5 font-sans text-sm font-semibold text-on-primary transition-colors focus-visible:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50';
 
 export const SECONDARY_BUTTON =
   'inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-canvas px-3.5 py-2.5 font-sans text-sm font-medium text-ink-secondary transition-colors hover:border-brand hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50';

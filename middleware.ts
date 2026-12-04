@@ -1,4 +1,75 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { contentSecurityPolicy } from '@/lib/security/headers';
+import {
+  CSP_FALLBACK_HASHES,
+  CSP_ROUTE_HASHES,
+} from '@/lib/security/csp-manifest.generated';
+
+/**
+ * Strict CSP for every HTML route (v4.1 brief §8.4 / audit item 3).
+ *
+ * The middleware owns the `Content-Security-Policy` header for the routes the
+ * matcher covers — all HTML pages — because a per-request nonce must be
+ * generated at serve time, including for prerendered pages. The policy is
+ * forwarded on the *request* headers, which is where Next's render layer
+ * (`get-script-nonce-from-header`) reads the nonce from, so Next nonces the
+ * scripts it renders (flight data, hydration bootstraps); the static pre-paint
+ * theme script is covered by its own SHA-256 hash, computed from the same
+ * `lib/theme` module the layout renders, so the digest cannot drift.
+ * Production `script-src` is `'self' 'nonce-…' 'wasm-unsafe-eval'` plus
+ * SHA-256 hashes — the theme boot script's and the prerendered-page manifest's
+ * (cached HTML can never see a request nonce) — with no `'unsafe-inline'`, no
+ * `'unsafe-eval'`, and no `'strict-dynamic'` (which would make browsers ignore
+ * `'self'` and block the cached chunk tags prerendered pages serve; the source
+ * mix is empirical — see `lib/security/headers.ts`).
+ *
+ * Hash coverage is per-route and deliberately bounded: only the matched
+ * prerendered route's own inline scripts (plus the not-found fallback) enter
+ * the policy. A site-wide union would push the single header past the 16 KB
+ * limit some runtimes enforce (undici rejects it as `HeadersOverflowError`),
+ * and the nonce already covers every script on dynamically rendered routes.
+ * Non-HTML machine routes are excluded by the matcher and get the static
+ * `MACHINE_ROUTES_CSP` from `next.config.ts` instead.
+ *
+ * Base64 of 128 random bits; never reused across requests.
+ */
+function requestNonce(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+/**
+ * Build-time SHA-256 sources for the page at `pathname`.
+ *
+ * Prerendered pages are served from the build cache byte-exact: a
+ * request-time nonce can never reach their inline scripts, so `csp:gen`
+ * hashes them from the built HTML and the policy carries both (the nonce
+ * covers the same page if it is ever re-rendered at request time, the hashes
+ * cover the cached original). Unknown paths get the prerendered not-found
+ * page's hashes; dynamically rendered routes match none and rely on the
+ * nonce.
+ *
+ * The theme boot script is NOT hashed at request time: bundlers transpile
+ * the emitted script differently per target (the standalone bundle kept the
+ * `lib/theme` template literal intact, the workerd bundle re-serialized it
+ * through `Function.prototype.toString`), and on the Worker runtime the
+ * request-time `crypto.subtle` digest disagreed with the bytes that were
+ * actually emitted, so that one script blocked on every dynamic route. The
+ * committed `CSP_RUNTIME_HASHES` table (generated from the *emitted* HTML by
+ * `npm run csp:gen`) is the ground truth, and the production smoke's
+ * `csp:check` stage re-validates every served page against the served policy
+ * on every runtime before release.
+ *
+ * The manifest is a committed generated artifact — `csp:verify` (CI, after
+ * the build) and the production smoke CSP check keep it honest.
+ */
+function prerenderedHashes(pathname: string): string[] {
+  const normalized = pathname.replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/';
+  const route = CSP_ROUTE_HASHES[normalized] ?? CSP_FALLBACK_HASHES;
+  return [...route.inline];
+}
 
 /**
  * Content negotiation for agents.
@@ -43,19 +114,42 @@ const INTERNAL_ROUTE = '/api/agent-markdown';
 const TARGET_HEADER = 'x-agent-markdown-target';
 
 export async function middleware(request: NextRequest) {
-  if (!wantsMarkdown(request.headers.get('accept'))) {
-    const response = NextResponse.next();
+  const development = process.env.NODE_ENV === 'development';
+  const nonce = requestNonce();
+  const wantMarkdown = wantsMarkdown(request.headers.get('accept'));
+  // The markdown rewrite renders its own response inside `/api/agent-markdown`;
+  // that response's scripts (if any) are nonce-covered by Next, so its policy
+  // carries no hashes and stays far below every runtime's header limit. The
+  // HTML path keeps the route's prerendered hashes — its cached pages are
+  // served byte-exact and can never see a request nonce.
+  const policy = development
+    ? contentSecurityPolicy({ development })
+    : contentSecurityPolicy({
+        nonce,
+        omitScriptHashes: wantMarkdown,
+        scriptHashes: wantMarkdown ? [] : prerenderedHashes(request.nextUrl.pathname),
+      });
+  const headers = new Headers(request.headers);
+  // Next's render layer parses the nonce out of the `content-security-policy`
+  // *request* header (`get-script-nonce-from-header`) and applies it to the
+  // scripts and styles it renders; the same policy goes on the response so
+  // the browser enforces it. Client-supplied values are overwritten.
+  headers.set('Content-Security-Policy', policy);
+
+  if (!wantMarkdown) {
+    const response = NextResponse.next({ request: { headers } });
     response.headers.append('Vary', 'Accept');
+    response.headers.set('Content-Security-Policy', policy);
     return response;
   }
 
   // Pass the target as a *request* header, overwriting any client-supplied value.
-  const headers = new Headers(request.headers);
   headers.set(TARGET_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   const response = NextResponse.rewrite(new URL(INTERNAL_ROUTE, request.nextUrl.origin), {
     request: { headers },
   });
   response.headers.append('Vary', 'Accept');
+  response.headers.set('Content-Security-Policy', policy);
   return response;
 }
 

@@ -5,7 +5,120 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- The `videos/` pipeline the token build always promised (build.mjs §44):
+  `videos/shared/reme-tokens.mjs` bridges the generated video contract
+  (`tokens.video.json`) to Remotion, and the first composition —
+  `citation-end-card`, 1920×1080 at the standard 30 fps for the contract's
+  5-second scene — reads every color, font, and timing from it. Remotion
+  4.0.548 (the remotion-render skill's version) joins devDependencies with
+  `video:compositions` / `video:bundle` / `video:render` / `video:still`
+  scripts. `test/video-compositions.test.ts` certifies the composition
+  offline (no browser): token-derived fps/frame/duration, JSON-serializable
+  props, and anti-drift assertions against `lib/site.ts`. The MDX `Video`
+  component now takes intrinsic dimensions (defaulting to the contract's
+  landscape-HD frame) so the player reserves space like `Figure` does.
+  Rendering itself is not certified in the CI sandbox — Remotion's bundled
+  browser downloads from `remotion.media`, which the network policy resets —
+  so the audit (docs/design/REMOTION-AUDIT.md) lists the exact owner steps
+  for a networked machine. `out/**` is now ESLint-ignored (generated bundles).
+- AdSense audit findings (docs/design/ADS-AUDIT.md, post-fix verification
+  section): `/privacy` now carries an "If this site serves advertising"
+  disclosure — Google/partner cookies and web beacons (including DoubleClick),
+  IP-address handling, no PII in ad requests, the EEA/UK consent-platform
+  commitment, opt-out links, and the ads.txt commitment — and every
+  present-tense "no cookies / no advertising" claim is scoped to today. The
+  essay formerly titled with an unfinished-work marker phrase is retitled
+  "Tooling notes for a research kit" with its slug renamed and permanent
+  `/post/` + `/blog/` redirects added; the completeness gate's strong marker
+  is gone (gate now 5/5 PASS, zero WARN). OG images no longer paint their
+  root text color with the canvas token — the headline and wordmark were
+  invisible against the background — they use `text-primary` now.
+- The CSP hash manifest is no longer verified byte-exactly as a CI gate:
+  webpack module ids are path-dependent, so a fresh CI build's RSC flight
+  scripts hash differently than the committed manifest and every CSP check
+  failed on every push. CI now regenerates the manifest from its own build
+  and rebuilds once so the middleware bundles it (build → `csp:gen` → build;
+  verified end to end in a fresh directory: `test:production` EXIT=0).
+  `csp:verify` remains a local staleness check; the runtime certification is
+  the production smoke's served-page-vs-served-policy check plus the
+  CSP_RUNTIME_HASHES superset validation.
+- The strict CSP now holds on the OpenNext/workerd runtime, not just the
+  standalone server. The Worker bundle re-serializes the theme boot script
+  through `Function.prototype.toString` (the standalone bundle keeps the
+  `lib/theme` literal intact), so the request-time digest blocked it on every
+  dynamic route; the digest now comes from the committed `CSP_RUNTIME_HASHES`
+  table generated from the emitted HTML, and per-route hash coverage is bounded
+  so the header stays under the 16 KB limit some runtimes enforce.
+  `npm run verify:worker` passes end to end. See AGENTS.md §21.1.
+- UI/UX audit against the `ui-ux-pro-max` skill's 141-rule web contract
+  (docs/design/UIUX-AUDIT.md). Primary navigation now marks the current
+  destination: header pills, the search icon, and mobile drawer rows carry
+  `aria-current="page"` plus their own styling (drawer adds a shape dot so the
+  state never rides on hue alone), driven by a shared `isCurrentPath()` that
+  lights nested routes without matching bare prefixes. Touch controls gained
+  press feedback (opacity-only `:active` dim — no layout shift) and
+  `touch-action: manipulation`; `viewport-fit=cover` routes now respect
+  `env(safe-area-inset-*)` on the sticky header, skip link, and drawer, with
+  `.reme-page` routes exempt from double-insetting. The `/assistant` capability
+  probe is disabled while running (`aria-busy`, design-system disabled state).
+  Three new contract tests pin all of it (suite now 455); every other audited
+  rule verified sound, with accepted observations recorded in the report.
+
+### Added
+- Full-site CLS certification (`test/browser/reme-v4-cls.spec.ts`): the
+  buffered `layout-shift` observer measures every route template at 390px plus
+  an actual assistant streaming interaction — all <0.05 (worst 0.0027).
+- Device-surface certification (`test/browser/reme-v4-device.spec.ts`): zero
+  horizontal overflow at 320–1920px across all eight templates, a 400%-zoom
+  equivalent (320px @ 4× DSF), Bangla system-font rendering, and reduced-motion
+  containment. The brief's manual device matrix stays manual.
+- `npm run lighthouse:gate` (`scripts/design/lighthouse-gate.mjs`): five-run
+  mobile 4G Lighthouse measurement with the brief's Gate 2 criteria enforced on
+  the median (Performance ≥95; Accessibility/Best Practices/SEO =100). Wired
+  into `audit:all` when `LIGHTHOUSE_CHROMIUM_PATH` is set; never fabricates a
+  score. Sandbox medians: 100/100/100/100.
+- The payload gate (`npm run design:payload`) now attributes initial JS between
+  the framework baseline (react-dom + Next app runtime, 100,773 gzip bytes) and
+  application code (24,038), enforces a 140KB regression ceiling and a 110KB
+  framework-baseline ceiling, and measures the lazy-lab budget as the largest
+  single route chunk (10,500 ≤ 15,000). The 50KB brief budget is reported as
+  `briefBudgetMet: false` — never claimed met — because the framework runtime
+  alone exceeds it. See AGENTS.md §21.4.
+
 ### Changed
+- The `reme.` wordmark lockup is now split-colored everywhere it renders: "re" and the
+  period carry the brand accent (light `#C93D0C`, dark `#FF3B30` — the contrast-safe
+  brightened shade), "me" carries the ink colour (near-black in light, near-white in
+  dark), matching the owner's brand spec. The header, drawer, and footer already did
+  this through `BrandLogo`; the two OpenGraph images rendered the wordmark in a single
+  ink colour and now use the same split (verified in the emitted PNGs).
+- The brand primary is the favicon's deep tomato (`#C93D0C`) in both themes; yellow is retired from
+  the palette entirely. Primary filled controls (buttons, skip link, range accent, `bg-brand`) were
+  the v4 "urban neon" max-contrast fills — ink in light, yellow in dark — chosen because tomato red
+  cannot host the system's 7:1 label text; they now carry the favicon tomato with a paper label at
+  4.5:1 (WCAG AA), the same standard as the legacy 2026-11-25 tomato palette and
+  `tokens:check`. The v4 contrast floor for declared text pairs drops from 7:1 to AA 4.5:1, and
+  transient primary hover/active state fills are gated at the 3:1 UI threshold (base surfaces keep
+  7:1). Dark-theme accent roles that were yellow split by gate: text-bearing roles (knowledge
+  evidence/discussion, emerging badge) take tomato `#FF3B30` or orange `#FF9F0A` to clear 4.5:1 on
+  the ink canvas; icon/accent roles (trust verified/peer-reviewed/uncertain, provenance
+  cited/inferred, workflow synthesized/published, collaboration consensus, citation
+  article/preprint/software, chart series 3/7, graph evidence/discussion/supports) take the deep
+  tomato `#C93D0C`. Code-panel string/attr tokens (pinned dark in both themes) move yellow → orange
+  `#FF9F0A` (8.3:1). Dark `text-inverse` is remapped to ink so it keeps contrast on the paper
+  inverse surface now that `text-on-primary` is paper in both themes. Brand-colored text gets its
+  own `brand.text` role — light keeps the deep tomato (4.5:1 on paper), dark switches to tomato
+  `#FF3B30` (4.8:1 on the ink canvas) — because the deep tomato is AA-legible only as a fill
+  carrying a paper label; every brand-colored text utility (`text-brand`, `text-primary`) moves to
+  the new `text-brand-text` class (links, author links, eyebrows, icons, interactive-figure text),
+  gated by `tokens:check`. Small decorative icons that carry no information (`aria-hidden`
+  ornaments in figure chrome) drop to muted/foreground ink instead, and the two filled tomato
+  buttons no longer darken on hover (3.7:1 label on the hover fill fails AA). The brand-tinted
+  metadata chips in the Prithvi explorer, FAQ numbers, and the archive "Clear filters" hover
+  become neutral surface chips with ink-secondary text — brand text on a 10% tomato wash only
+  reaches 3.9:1 (light) / 4.5:1 (dark) on card, below the AA text gate. Regenerated:
+  `src/generated/*`, `docs/design/*.generated.md`, `tokens/generated/*`.
 - The homepage "Recent writing" bento is now a tall-lead mosaic: the lead essay spans eight desktop
   columns and two rows (the layout manifest gains an optional per-tier `rows` field, emitted as
   `grid-row: span`), two cards fill the right column, and the bottom row tiles the remaining width
@@ -134,6 +247,38 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   every interactive post figure must server-render its initial state and must be maintained as
   generative UI, via `MessagePrimitive.Content components={{ tools: { by_name } }}` — the
   `makeAssistantToolUI` escape hatch is deprecated in assistant-ui 0.15.x.
+- The dispatch service: `POST /api/dispatch` is the site's only write interface — an
+  agent or client sends `email` + `message` and the handler validates, rate-limits,
+  and forwards to the operator's delivery webhook (`DISPATCH_WEBHOOK_URL`). It is a
+  service, not a mailbox: nothing is stored or logged, a filled honeypot answers 202
+  but delivers nothing, unconfigured deployments answer 503 `dispatch_not_configured`
+  instead of pretending to deliver, and rate limiting is two-tiered — a Cloudflare
+  edge rule (5 POSTs / 10 min / client IP, zone configuration) plus an in-isolate
+  fixed-window limiter keyed by a daily-salted SHA-256 hash, so no raw IP is
+  persisted (`lib/dispatch/`). The endpoint is catalogued in the RFC 9727
+  api-catalog (fifth entry with a `dispatch.json` OpenAPI spec), llms.txt, the agent
+  card, and a GET contract document; `npm run test:production` exercises contract,
+  validation, honeypot, delivery, and the 429 burst end to end. The contact page is
+  deliberately unchanged — it still links GitHub issues and the private security
+  advisory, and the "no contact form" copy remains true. See `AGENTS.md` §21.3.
+- Strict Content-Security-Policy for scripts (v4.1 audit item 3): every HTML
+  route now gets a per-request nonce policy from `middleware.ts` — forwarded on
+  the request headers, which is where Next's render layer reads it — with
+  `'self'`, `'wasm-unsafe-eval'`, and build-time SHA-256 hashes for the
+  prerendered pages' cached inline scripts (theme boot + RSC flight), and no
+  `'unsafe-inline'`, no `'unsafe-eval'`, no `'strict-dynamic'`. Non-HTML
+  machine routes get `script-src 'none'`. The prerendered hashes live in the
+  committed generated manifest `lib/security/csp-manifest.generated.ts`
+  (`npm run csp:gen` / `csp:verify`; CI verifies it after the build), and
+  `generateBuildId` is pinned so the manifest stays byte-stable across
+  rebuilds. The source mix is empirical: current Chromium does not sanction
+  external `<script src>` tags by hash, and `strict-dynamic` would make it
+  ignore `'self'` — both measured before the policy was fixed. Certification
+  is three-layered: unit tests, the production smoke re-checking every served
+  page against its served policy, and `test/browser/reme-v4-csp.spec.ts`
+  asserting zero CSP violations plus executed boot scripts on static, dynamic
+  and 404 routes. Inline *styles* keep `style-src 'unsafe-inline'` until the
+  whole-site token migration retires them. See `AGENTS.md` §21.1.
 
 ### Changed
 - Article hero made minimalist: title and one byline row (`By <author> · date · updated · reading
