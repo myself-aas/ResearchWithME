@@ -22,6 +22,16 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   boot-script specs fail loudly on the old shape), `/` renders header + hero +
   hydration with zero CSP violations, and the standalone/CI flows are
   unchanged.
+- **CI: the `PR title` check runs again.** Since 2026-12-02 GitHub blocks
+  `pull_request_target` by default on public repositories unless a repository
+  Actions policy explicitly allows the event, so every run since then ended in
+  `startup_failure` with zero jobs and no logs (the `pull_request`-triggered
+  `quality.yml` was unaffected). The check now triggers on `pull_request`: all
+  it does is read the PR title (`permissions: pull-requests: read`, no
+  checkout), so nothing is lost, and workflow changes are testable on the PR
+  that makes them. The action is additionally pinned to its full commit SHA
+  `66e7292` (what `v6` resolves to), matching the repo-wide convention
+  (PRs #54, #55).
 
 ### Added
 - **New essay: "HEART-Net: Architecture, Benchmarks, and What a 0.35 MB
