@@ -51,6 +51,19 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   table generated from the emitted HTML, and per-route hash coverage is bounded
   so the header stays under the 16 KB limit some runtimes enforce.
   `npm run verify:worker` passes end to end. See AGENTS.md §21.1.
+- UI/UX audit against the `ui-ux-pro-max` skill's 141-rule web contract
+  (docs/design/UIUX-AUDIT.md). Primary navigation now marks the current
+  destination: header pills, the search icon, and mobile drawer rows carry
+  `aria-current="page"` plus their own styling (drawer adds a shape dot so the
+  state never rides on hue alone), driven by a shared `isCurrentPath()` that
+  lights nested routes without matching bare prefixes. Touch controls gained
+  press feedback (opacity-only `:active` dim — no layout shift) and
+  `touch-action: manipulation`; `viewport-fit=cover` routes now respect
+  `env(safe-area-inset-*)` on the sticky header, skip link, and drawer, with
+  `.reme-page` routes exempt from double-insetting. The `/assistant` capability
+  probe is disabled while running (`aria-busy`, design-system disabled state).
+  Three new contract tests pin all of it (suite now 455); every other audited
+  rule verified sound, with accepted observations recorded in the report.
 
 ### Added
 - Full-site CLS certification (`test/browser/reme-v4-cls.spec.ts`): the

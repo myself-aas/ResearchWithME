@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Search } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import { ThemeSwitchCompact } from '@/components/library/ThemeSwitch';
 import MobileMenu from './MobileMenu';
-import { NAV, SITE } from '@/lib/site';
+import { isCurrentPath, NAV, SITE } from '@/lib/site';
 
 /** Shared SSR navigation; all controls have a 44px minimum touch target.
  * The v4 landing shell supplies its manifest-generated header height/layer.
@@ -19,6 +20,7 @@ import { NAV, SITE } from '@/lib/site';
  */
 export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!overlay) return;
@@ -33,7 +35,7 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
     <header
       className={`sticky top-0 z-40 border-b ${transparent ? 'border-transparent bg-transparent' : 'border-line bg-canvas'}`}
     >
-      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:h-16 md:px-6 lg:px-8">
+      <div className="site-header-bar mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:h-16 md:px-6 lg:px-8">
         <Link
           href="/"
           aria-label={`${SITE.name} — home`}
@@ -43,22 +45,33 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="inline-flex min-h-11 items-center rounded-full px-3.5 font-sans text-sm font-medium text-ink-secondary transition-colors duration-200 ease-standard hover:bg-surface-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV.map((item) => {
+            // Current destination is marked for assistive tech and given its own
+            // pill (brand text + semibold) so it never reads as a hover state.
+            const current = isCurrentPath(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                {...(current ? { 'aria-current': 'page' as const } : {})}
+                className={`inline-flex min-h-11 items-center rounded-full px-3.5 font-sans text-sm transition-colors duration-200 ease-standard hover:bg-surface-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${
+                  current ? 'bg-surface-subtle font-semibold text-brand-text' : 'font-medium text-ink-secondary'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
           <Link
             href="/search"
             aria-label="Search"
-            className="site-header-icon inline-flex h-11 min-h-11 w-11 items-center justify-center text-ink-secondary transition-colors duration-200 ease-standard hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none sm:h-11 sm:min-h-11 sm:w-11 sm:min-w-11 sm:rounded-full sm:border sm:border-line sm:bg-surface sm:hover:border-brand"
+            {...(isCurrentPath(pathname, '/search') ? { 'aria-current': 'page' as const } : {})}
+            className={`site-header-icon inline-flex h-11 min-h-11 w-11 items-center justify-center transition-colors duration-200 ease-standard hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none sm:h-11 sm:min-h-11 sm:w-11 sm:min-w-11 sm:rounded-full sm:border sm:bg-surface sm:hover:border-brand ${
+              isCurrentPath(pathname, '/search') ? 'border-brand text-brand-text' : 'border-line text-ink-secondary'
+            }`}
           >
             <Search className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />
           </Link>
