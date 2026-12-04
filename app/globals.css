@@ -998,8 +998,15 @@ html .shadow-2xs {
   }
 }
 
-/* Keep icon targets operable when a reader enlarges root text. */
-.site-header-icon { inline-size: var(--target-min); block-size: var(--target-min); min-block-size: var(--target-min); flex-shrink: 0; }
+/* Keep icon targets operable when a reader enlarges root text: the target
+   token is a floor, never a fixed size. These controls carry rem-based
+   utility sizes (h-11/w-11) that scale with root text; a fixed
+   inline-size/block-size here sits unlayered above them and would pin the
+   box at 44 px while the icon inside grows — clipping instead of
+   remaining operable. Min-size floors keep the 44 px invariant and let the
+   box grow with its content, matching the min-block-size/min-inline-size
+   pattern of the design-system primitives (scripts/design/surfaces.ts). */
+.site-header-icon { min-inline-size: var(--target-min); min-block-size: var(--target-min); flex-shrink: 0; }
 
 /* Safe-area awareness (viewport-fit=cover): keep the sticky header's controls
    clear of notches, the Dynamic Island, and rounded corners in landscape.

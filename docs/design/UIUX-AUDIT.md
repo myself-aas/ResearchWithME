@@ -72,3 +72,16 @@ docs/design/UIUX-AUDIT.md                  this report
 ## Verdict
 
 **Ready.** No CRITICAL or HIGH rule violations remain. The four fixed findings were the complete set of actionable gaps across the ten priority categories; everything else verified sound, with the accepted observations recorded above so the reasoning survives the audit. The three new contract tests pin the fixes against regression.
+
+## Post-audit follow-up (2026-12-04)
+
+Three residual defects carried in the session's working notes (originally numbered 1, 3,
+and 4) were re-verified against the code and a runtime tab-order audit of the production
+build, then fixed. The original findings above are left untouched as the historical record;
+this section is the follow-up.
+
+| # | Defect (re-verified) | Fix | Verification |
+| --- | --- | --- | --- |
+| 1 | `.site-header-icon` (`app/globals.css`) pinned the header icon targets with fixed `inline-size`/`block-size` on the target token. The rule is unlayered, so those fixed sizes overrode the rem-based utility sizes (`h-11`/`w-11`) on the same elements: at enlarged root text the box stayed 44 px while its icon grew — clipping instead of staying operable, the opposite of the rule's stated intent and of the design system's min-size pattern. | Min-size floors only (`min-inline-size`/`min-block-size` on `--target-min`), keeping `flex-shrink: 0`; matches `scripts/design/surfaces.ts`. | Built CSS carries the min-size rule; header icons measure 44×44 at default root size and grow with root text (runtime measurement). |
+| 3 | The code-copy button (`components/mdx/CodeBlock.tsx`) was a 32 px target (`min-h-8`), below the site's own 44 px invariant (I17, `scripts/design/system.ts`). The original positive finding — carousel controls as "the only sub-44 px controls on the site" — missed it; the 24 px carousel controls remain the accepted, author-noted exception. | Real 44 px target: `min-h-11`. | Copy-control bounding box measures 44 px tall in the runtime check; quality gates pass. |
+| 4 | The `/search` input had no visible keyboard focus ring. `focus:outline-none` (utilities layer) overrode the global `:where(a, button, input, …):focus-visible` ring (base layer), and the `focus-visible:outline-*` utilities set width and color but never style — a runtime tab audit measured `outline-style: none` on keyboard focus (WCAG 2.4.7). It was the only failing stop of 72 tab stops across `/`, a post page, and `/search`. | Removed `focus:outline-none`; text inputs always match `:focus-visible`, so the base ring and the `focus-visible` utilities now agree. | Runtime tab audit re-run after the fix: 0 gaps across all three surfaces. |
