@@ -1,4 +1,6 @@
-# ResearchWithMe
+# reme. 
+
+## ResearchWithMe
 
 A single-author blog by **Ashif Ahmed Shuvo**: long-form essays on research papers, open-source code, and
 the craft of reproducible work. Every essay is an MDX file committed to this repository. The build
