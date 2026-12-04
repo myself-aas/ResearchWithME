@@ -47,14 +47,30 @@
 			{ "binding": "NEXT_TAG_CACHE_KV", "id": "8d2dc8f0b1bb4839962ae63df8296b31" }
 		]
 	},
+	// Workers Observability: 100%-sampled, persisted invocation logs and traces,
+	// plus real-time issue detection, so a bad deploy surfaces in the dashboard
+	// instead of in a user's blank-page screenshot. `redact_query_string: false`
+	// keeps query strings (e.g. /search?q=…) in logs, which helps diagnose cache
+	// misses; flip it to true to keep search terms out. Naming note: current
+	// Cloudflare docs show this block as `issue_detection`, but the wrangler
+	// schema (4.154.0) names it `issues`.
 	"observability": {
 		"enabled": true,
 		"head_sampling_rate": 1,
+		"redact_query_string": false,
 		"logs": {
 			"enabled": true,
 			"head_sampling_rate": 1,
 			"invocation_logs": true,
 			"persist": true
+		},
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 1,
+			"persist": true
+		},
+		"issues": {
+			"enabled": true
 		}
 	}
 }
