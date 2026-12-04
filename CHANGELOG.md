@@ -34,6 +34,12 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (PRs #54, #55).
 
 ### Added
+- **Workers observability completed in `wrangler.jsonc`.** Persisted
+  100%-sampled invocation logs were already on; traces and real-time issue
+  detection are now enabled alongside them, with an explicit
+  `redact_query_string: false` (query strings stay in logs for cache-miss
+  diagnosis). The docs name the last block `issue_detection`; this wrangler's
+  schema calls it `issues`.
 - **New essay: "HEART-Net: Architecture, Benchmarks, and What a 0.35 MB
   Cattle-Weighing Model Actually Proves"**
   (`/blog/heart-net-architecture-benchmarks-edge-evidence`), a source-reviewed
