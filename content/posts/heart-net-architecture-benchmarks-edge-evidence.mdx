@@ -11,7 +11,7 @@ tags:
   - "reproducibility"
   - "benchmarks"
   - "open-source"
-draft: true
+draft: false
 toc: true
 cover: "/images/covers/heart-net-architecture-benchmarks-edge-evidence.webp"
 coverAlt: "Editorial illustration of a cattle silhouette drawn as sparse neural-network nodes and contour lines above a small microchip glyph, in amber and tomato tones on deep charcoal."
@@ -30,6 +30,8 @@ faq:
 ---
 
 HEART-Net is a 0.17M-parameter multimodal network that estimates cattle live weight from a lateral photo plus three tape measurements, running in ~51 ms on edge hardware inside an offline PWA. Its headline claim — parity with heavier baselines under strict edge gates — is plausible for a proof-of-concept, but rests on 30 animals of one breed at one facility.
+
+Disclosure: I am the lead author of the paper reviewed here; the evidence boundaries and the critique below are unchanged by that relationship.
 
 <Callout tone="warning" title="Evidence boundary for this article">
 This is a source review, not a reproduction. Every number below is **reported** by the published paper (Smart Agricultural Technology, Vol. 15, December 2026, Art. 102587; open access, CC BY-NC 4.0), cross-checked against the ScienceDirect full text on 2026-12-04. The Smart-Herbo repository was **source-inspected** at commit `d71195c` (pushed 2026-09-25) for artifacts and license only. No training run, no latency benchmark, and no field trial was independently executed for this article; the reproduction playbook is a proposed protocol, not an executed experiment.

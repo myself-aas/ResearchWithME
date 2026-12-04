@@ -291,6 +291,18 @@
         "PValueResultsAtlas",
         "PValueQuiz"
       ]
+    },
+    {
+      "file": "heart-net-architecture-benchmarks-edge-evidence.mdx",
+      "slug": "heart-net-architecture-benchmarks-edge-evidence",
+      "date": "2026-12-04",
+      "draft": false,
+      "changed": false,
+      "beforeSha256": "b473064269407352424edc42d26a3a42aabc0789addb76a3b8250032a4a1406f",
+      "components": [
+        "Callout",
+        "KeyTakeaways"
+      ]
     }
   ]
 }

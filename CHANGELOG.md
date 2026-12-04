@@ -24,6 +24,22 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   unchanged.
 
 ### Added
+- **New essay: "HEART-Net: Architecture, Benchmarks, and What a 0.35 MB
+  Cattle-Weighing Model Actually Proves"**
+  (`/blog/heart-net-architecture-benchmarks-edge-evidence`), a source-reviewed
+  deep dive on Shuvo et al., *Smart Agricultural Technology* Vol. 15, Art.
+  102587 (Dec 2026, open access CC BY-NC 4.0). Follows the technical
+  deep-dive template: answer-first lead with an author disclosure, evidence
+  boundary callout, quick-spec, architecture walkthrough (MLFA, inverted
+  residual blocks, spatial attention, AdaptiveFusion, variance-driven trust
+  gate), data/splits, a claims table labelling every figure **reported** by
+  the paper, the offline-PWA deployment chain, a proposed (unexecuted)
+  reproduction playbook, audit checklist, verdict, references, and BibTeX.
+  Ships with a generated 1200×675 WebP editorial cover; the content snapshot
+  and the editorial manifest inventory are extended accordingly, and the CSP
+  manifest is regenerated (67 routes) so the new prerendered route serves
+  hydration-clean — verified in the production runtime with zero CSP
+  violations. Published with explicit author approval.
 - The `videos/` pipeline the token build always promised (build.mjs §44):
   `videos/shared/reme-tokens.mjs` bridges the generated video contract
   (`tokens.video.json`) to Remotion, and the first composition —
