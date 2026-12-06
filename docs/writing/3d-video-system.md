@@ -23,25 +23,35 @@ between a set that looks related and a set that looks deliberate.
 
 ## Scene contract
 
-Three scenes, one clip, 18 s total. The scene list is frozen; only the plate,
-headline, body and optical treatment vary per post.
+Five scenes, one clip, 32 s total. The scene list is frozen; only the copy and
+which text card is used vary per post.
 
 | # | id | length | shows | text source |
 | --- | --- | --- | --- | --- |
-| 1 | `cover` | 5 s | the post cover, drifting, with the headline typeset beside it | frontmatter `title` |
-| 2 | `claim` | 7 s | full-width card holding the headline and a serif body | frontmatter `description` |
-| 3 | `verdict` | 6 s | type-only close on the ivory ground | `## Verdict` paragraph, sentence-clipped |
+| 1 | `cover` | 6 s | the post cover, drifting, headline typeset beside it | `title` |
+| 2 | `claim` | 7 s | full-width card: headline over the post summary | `title` + `description` |
+| 3 | `question` | 6 s | a chapter break — one question, large type | `faq[0].question` |
+| 4 | `answer` | 7 s | the answer, with the question as a muted kicker | `faq[0].answer` |
+| 5 | `verdict` | 6 s | the close: the author's verdict, headline as kicker | `## Verdict` |
 
-**Every word on screen comes from the post.** The title, the authored
-`description`, and the author's own Verdict paragraph. Nothing is generated,
-summarised or paraphrased. An explainer that invents a claim is worse than no
-explainer, and this pipeline cannot do it by construction.
+**Every word on screen comes from the post.** Title, authored `description`, the
+first authored FAQ pair, and the author's own Verdict paragraph. Nothing is
+generated, summarised or paraphrased — this pipeline cannot invent a claim, and
+that is a property of the construction, not a promise.
+
+### Why an FAQ beat
+
+A review post answers a question; showing the question before the answer is the
+cheapest honest way to make 32 seconds feel structured. It also means the middle
+of the film carries the author's own verification language rather than a narrator
+inventing stakes.
 
 ## Block 1 — FRAME (frozen)
 
 ```
 canvas     1920 × 1080, 16:9, 30 fps
-duration   18.0 s (540 frames) — cover 5 s + claim 7 s + verdict 6 s
+duration   32.0 s (960 frames)
+           cover 6 s + claim 7 s + question 6 s + answer 7 s + verdict 6 s
 safe zone  all critical content inside the central 80%;
            nothing but backdrop within 60 px of any edge
 ground     seamless warm ivory #F2EDE4, no horizon, no vignette
@@ -107,11 +117,30 @@ Fixed measure, fixed line cap, size steps down. Never wrap-then-overflow:
 | scene 1 headline | 22 | 4 | 56 | 40 |
 | scene 2 headline | 40 | 3 | 60 | 42 |
 | scene 2 body | 68 | 8 | 38 | 26 |
-| scene 3 verdict | 52 | 6 | 54 | 30 |
+| scene 3 question | 30 | 4 | 80 | 48 |
+| scene 4 answer | 62 | 6 | 40 | 26 |
+| scene 5 verdict | 52 | 6 | 54 | 30 |
 
-A hard character cut leaves a dangling clause, so long verdicts are clipped at
-a sentence boundary and terminated with an ellipsis. Three posts carry
-1,300–1,460-character verdicts; without this step scene 3 overflows the frame.
+A hard character cut leaves a dangling clause, so long verdicts and answers are
+clipped at a sentence boundary and terminated with an ellipsis. Three posts carry
+1,300–1,460-character verdicts; without this step the close overflows the frame.
+
+### Vertical rhythm law
+
+Every text card uses the same sequential stack, not independent centring:
+
+```
+label baseline          contentTop + 22
+kicker baseline         label baseline + 40      (only when a kicker exists)
+first body baseline     contentTop + KICK_GAP + size * 0.78
+rule                    last baseline + size * 0.42 + 18
+contentTop              cardCentre - totalHeight / 2
+```
+
+Centring a height that omitted the label and the rule was the bug that pushed
+every block high and left a void beneath it. Named gap constants
+(`LABEL_GAP 30`, `KICK_GAP 62`, `RULE_GAP 38`) keep the four text scenes stacking
+identically while their type scales differ.
 
 ## Step-by-step execution
 
@@ -164,6 +193,67 @@ clip of near-static art sits comfortably under 500 KB.
 
 **Prefer a silent clip.** The skill's models can emit audio, but an explainer short inside a
 reading column that makes noise unprompted is hostile. Silent, muted-capable, `playsInline`.
+
+## Extending with Veo 3-1 (the `video-extend` route)
+
+The `video-extend` skill routes to RunComfy's Google Veo 3-1 `extend-video`,
+which continues an existing clip with consistent motion, lighting and identity.
+Its endpoint and prompting rules are recorded here so the route is ready the
+moment credentials exist.
+
+```
+endpoint   google-deepmind/veo-3-1/extend-video        (hero quality)
+           google-deepmind/veo-3-1/fast/extend-video   (iteration)
+invoke     runcomfy run google-deepmind/veo-3-1/extend-video \
+             --input '{"video_url": "...", "prompt": "..."}' --output-dir ./out
+exit codes 64 args · 65 schema · 69 upstream 5xx · 75 retryable · 77 not signed in
+```
+
+### The skill's four rules, restated as they apply to this series
+
+1. **The source clip carries identity, lighting, framing and physics.** The
+   prompt describes only what happens *next*. Re-describing the scene is the most
+   common way an extend drifts.
+2. **Anchor the camera explicitly.** "camera stays static" or "camera continues
+   pushing in". Unanchored extends wander.
+3. **One beat per call.** A beat is one change of attention, not one change of
+   scene. Our five scenes are already five beats — an extend should lengthen a
+   scene, never combine two.
+4. **Chain 3–5 s at a time.** Identity drift accumulates per generation, so long
+   chains degrade. A 32 s film built from chained extends needs re-anchoring.
+
+### Continuation prompts for this series
+
+Written against the frozen FRAME/MOTION/TYPE contract, so if Veo becomes
+reachable they extend the existing films rather than starting a new style.
+
+```
+# beat 1 -> 2  (cover into claim)
+camera stays static. the cover plate continues its slow drift and settles;
+the text block fades to the next card without moving the frame.
+
+# any scene -> next scene
+camera stays static. one soft highlight finishes its pass left to right,
+then the current card cross-dissolves to the next at the same position.
+no new objects enter the frame; palette and lighting unchanged.
+
+# lengthening a held card
+camera stays static. nothing new happens; the existing type holds perfectly
+still while the backdrop's soft shadow settles a little further.
+```
+
+The third prompt is the useful one: a held card is the only thing Veo can extend
+without inventing content, and inventing content is exactly what this series
+forbids. Extending to add *motion* would mean hand-waving over author text.
+
+### Why it cannot run here
+
+`runcomfy` binary absent, `RUNCOMFY_TOKEN` absent, no `~/.config/runcomfy/token.json`,
+and `model-api.runcomfy.net` returns HTTP 000 from this sandbox. The skill ships
+no supporting-files directory. So the extension was executed locally instead:
+durations and frame counts were raised (18 s / 540 f -> 32 s / 960 f) and two
+new scenes were added from authored content. See
+`videos/3d-shorts/build-explainer.mjs`.
 
 ## Environment — what actually runs here
 

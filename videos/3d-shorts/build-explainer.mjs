@@ -1,24 +1,26 @@
 /**
  * videos/3d-shorts/build-explainer.mjs
  *
- * Long-form (18 s) three-scene explainer per post, superseding the 5 s short.
+ * Five-scene, 32-second explainer per post. Supersedes the 18 s three-scene cut.
  *
- * Design contract: docs/writing/3d-video-system.md. The same four frozen blocks
- * apply across the whole series, and across all three scenes:
+ * Design contract: docs/writing/3d-video-system.md. Four frozen blocks apply to
+ * every clip and every scene:
  *
- *   FRAME  1920x1080, 30 fps, ivory ground, plate grid + text grid
- *   MOTION plate drift, shadow settle, one highlight sweep per scene,
- *          cross-dissolve on the contract's scene transition
- *   TYPE   eyebrow / headline / body sizes and colours
- *   SCENE  only the plate, headline, body and optical treatment vary
+ *   FRAME  1920x1080, 30 fps, ivory ground, plate grid + fixed text measures
+ *   MOTION plate drift, shadow settle, exactly one highlight sweep per scene,
+ *          cross-dissolve on the contract's own scene-transition value
+ *   TYPE   eyebrow / kicker / headline / body roles, fixed sizes and colours
+ *   SCENE  only the copy and which text card is used vary per post
  *
- * Every word that appears on screen comes from the post itself: the title, the
- * authored `description`, and the author's Verdict paragraph. Nothing is
- * generated, summarised or paraphrased here -- an explainer that invents a
- * claim is worse than no explainer.
+ * Every word on screen is lifted from the post: title, authored `description`,
+ * the first authored FAQ pair, and the author's Verdict paragraph. Nothing is
+ * generated, summarised or paraphrased -- an explainer that invents a claim is
+ * worse than no explainer.
  *
- * Rendered as SVG in Node, rasterised with sharp, piped into the ffmpeg binary
- * shipped in @remotion/compositor-linux-x64-gnu. No browser, no network.
+ * Rendering: SVG composed in Node, rasterised by sharp, piped as PNG into the
+ * ffmpeg binary shipped in @remotion/compositor-linux-x64-gnu. No browser and
+ * no network, which is why this runs where the Remotion CLI and RunComfy
+ * Veo extend cannot.
  */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -40,23 +42,28 @@ const FRAME = {
   height: 1080,
   fps: 30,
   ground: '#F2EDE4',
+  cardGround: '#F7F3EC',
   ink: '#1C1C1E',
+  inkSoft: '#3A3A3C',
+  inkMuted: '#6B6B70',
   accent: '#C93D0C',
   plate: { x: 232, y: 540 - 423 / 2, w: 752, h: 423, radius: 24 },
   text: { x: 1064, w: 624 },
-  /* Scene 2 uses a full-width card so long descriptions keep a readable size. */
   card: { x: 232, y: 150, w: 1456, h: 780, radius: 28 },
-  pageMiddle: 540,
-  /** Scene 3's text measure: full card width, minus a comfortable gutter. */
-  verdictMeasure: 1200,
+  /** Body measure inside the card: 1456 - 2*84 gutter. */
+  cardInner: { x: 316, w: 1288 },
 };
 
-/* ── MOTION (frozen) ───────────────────────────────────────────────────── */
+/* ── SCENE LIST (frozen) ───────────────────────────────────────────────── */
 const SCENES = [
-  { id: 'cover', seconds: 5 },
+  { id: 'cover', seconds: 6 },
   { id: 'claim', seconds: 7 },
+  { id: 'question', seconds: 6 },
+  { id: 'answer', seconds: 7 },
   { id: 'verdict', seconds: 6 },
 ];
+
+/* ── MOTION (frozen) ───────────────────────────────────────────────────── */
 const TRANSITION_SECONDS = 0.48; // tokens.video.json motion.video.transitions.scene
 const MOTION = {
   scaleFrom: 1.0,
@@ -70,7 +77,7 @@ const MOTION = {
 const FACE = { serif: 'Liberation Serif', sans: 'sans-serif' };
 
 const TOTAL_FRAMES = Math.round(SCENES.reduce((a, s) => a + s.seconds, 0) * FRAME.fps);
-const sceneBounds = () => {
+const BOUNDS = (() => {
   let cursor = 0;
   return SCENES.map((s) => {
     const start = cursor;
@@ -78,8 +85,7 @@ const sceneBounds = () => {
     cursor = end;
     return { ...s, start, end };
   });
-};
-const BOUNDS = sceneBounds();
+})();
 const TRANSITION_FRAMES = Math.round(TRANSITION_SECONDS * FRAME.fps);
 
 /** cubic-bezier(0.2, 0, 0, 1) — the site's standard easing token. */
@@ -113,7 +119,7 @@ function wrap(text, maxChars) {
   return lines;
 }
 
-/** Fixed measure + fixed line cap; only the size steps down. */
+/** Auto-fit law: fixed measure, fixed line cap, size steps down. */
 function fit(text, maxChars, maxLines, startSize, floor) {
   let size = startSize;
   let lines = wrap(text, maxChars);
@@ -124,8 +130,8 @@ function fit(text, maxChars, maxLines, startSize, floor) {
   return { lines: lines.slice(0, maxLines), size };
 }
 
-const sweepFor = (localFrame, sceneFrames, x, w, y, h) => {
-  // One traversal per scene, in the middle third, then off-frame.
+/** Exactly one highlight traversal per scene, in its middle window. */
+function sweepFor(localFrame, sceneFrames, x, w, y, h) {
   const from = Math.round(sceneFrames * 0.2);
   const to = Math.round(sceneFrames * 0.7);
   if (localFrame < from || localFrame > to) return '';
@@ -133,7 +139,7 @@ const sweepFor = (localFrame, sceneFrames, x, w, y, h) => {
   const sx = x - MOTION.sweepWidth + (w + MOTION.sweepWidth * 2) * ease(st);
   return `<rect x="${(sx - MOTION.sweepWidth / 2).toFixed(1)}" y="${y}" width="${MOTION.sweepWidth}"
     height="${h}" fill="url(#sweep)"/>`;
-};
+}
 
 /* ── SCENE 1: cover + headline ─────────────────────────────────────────── */
 function sceneCover({ plate, eyebrow, headline, localFrame, sceneFrames }) {
@@ -175,102 +181,186 @@ function sceneCover({ plate, eyebrow, headline, localFrame, sceneFrames }) {
   <rect x="${tx}" y="${(cy + blockH / 2 + 14).toFixed(1)}" width="72" height="3" fill="${FRAME.accent}"/>`;
 }
 
-/* ── SCENE 2: the claim, on the full-width card ────────────────────────── */
-function sceneClaim({ eyebrow, headline, description, localFrame, sceneFrames }) {
-  const t = localFrame / Math.max(1, sceneFrames - 1);
-  const e = ease(t);
-  const { x, y, w, h, radius } = FRAME.card;
+/* ── Scenes 2-5: one text card, four different payloads ────────────────── */
+/**
+ * The card is identical for every text scene; only the copy, the label, and the
+ * type scale change. Keeping one layout for all four is what makes the middle
+ * of the film read as a sequence rather than four unrelated slides.
+ */
+function sceneCard({
+  label,
+  kicker,
+  body,
+  bodyScale, // { chars, maxLines, size, floor }
+  bodyFont, // 'serif' | 'sans'
+  localFrame,
+  sceneFrames,
+}) {
+  const y = FRAME.card.y;
+  const h = FRAME.card.h;
   const cy = y + h / 2;
+  const r = FRAME.card.radius;
+  const ix = FRAME.cardInner.x;
 
-  const head = fit(headline, 40, 3, 60, 42);
-  const para = fit(description, 68, 8, 38, 26);
+  const fitBody = fit(body, ...bodyScale);
+  const lineHeight = fitBody.size * (bodyFont === 'serif' ? 1.32 : 1.42);
+  const blockH = fitBody.lines.length * lineHeight;
 
-  const headLineHeight = head.size * 1.14;
-  const paraLineHeight = para.size * 1.4;
-  const gap = 46;
-  const totalH = head.lines.length * headLineHeight + gap + para.lines.length * paraLineHeight;
-  const top = cy - totalH / 2;
+  const kickText = kicker
+    ? kicker.length > 96
+      ? `${kicker.slice(0, 96).replace(/\s+\S*$/, '')}\u2026`
+      : kicker
+    : null;
 
-  const pad = 84;
-  const innerX = x + pad;
-  const innerW = w - pad * 2;
+  /*
+   * Sequential vertical rhythm. Every gap is a named constant so the four text
+   * scenes stack identically; only the type scale differs. The old version
+   * centred a height that excluded the label and the rule, which pushed every
+   * block high and left a void under it.
+   */
+  const LABEL_SIZE = 22;
+  const LABEL_GAP = 30; // label baseline -> next element's top
+  const KICK_SIZE = 24;
+  const KICK_GAP = 62; // kicker baseline -> body top (clear of the label)
+  const RULE_GAP = 38; // body bottom -> rule
 
-  const lift = (1 - e) * 0 - 0; // card holds still; the sweep carries the motion
-  void lift;
+  const labelH = LABEL_GAP;
+  const kickH = kickText ? KICK_GAP : 0;
+  const totalH = LABEL_GAP + kickH + blockH + RULE_GAP;
+
+  const contentTop = cy - totalH / 2;
+  const labelBaseline = contentTop + LABEL_SIZE;
+  const kickerBaseline = labelBaseline + (kickText ? 40 : 0);
+  const bodyTop = contentTop + LABEL_GAP + kickH;
+  const firstBaseline = bodyTop + fitBody.size * 0.78;
+  const ruleY = firstBaseline + (fitBody.lines.length - 1) * lineHeight + fitBody.size * 0.42 + 18;
+
+  void labelH;
 
   return `
   <rect width="${FRAME.width}" height="${FRAME.height}" fill="${FRAME.ground}"/>
-  <ellipse cx="${x + w / 2}" cy="${y + h + 26}" rx="${(w / 2) * 0.9}" ry="26" fill="#1C1C1E"
+  <ellipse cx="${FRAME.card.x + FRAME.card.w / 2}" cy="${y + h + 26}"
+    rx="${(FRAME.card.w / 2) * 0.9}" ry="26" fill="#1C1C1E"
     opacity="${MOTION.shadowTo}" filter="url(#soft)"/>
   <g clip-path="url(#card)">
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#F7F3EC"/>
-    ${sweepFor(localFrame, sceneFrames, x, w, y, h)}
+    <rect x="${FRAME.card.x}" y="${y}" width="${FRAME.card.w}" height="${h}" fill="${FRAME.cardGround}"/>
+    ${sweepFor(localFrame, sceneFrames, FRAME.card.x, FRAME.card.w, y, h)}
   </g>
-  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="none"
+  <rect x="${FRAME.card.x}" y="${y}" width="${FRAME.card.w}" height="${h}" rx="${r}" fill="none"
     stroke="#1C1C1E" stroke-opacity="0.10"/>
-  <text x="${innerX}" y="${(top - 40).toFixed(1)}" font-family="${FACE.sans}" font-size="22"
-    letter-spacing="3.1" fill="${FRAME.accent}" font-weight="600">${esc(eyebrow.toUpperCase())}</text>
+  <text x="${ix}" y="${labelBaseline.toFixed(1)}" font-family="${FACE.sans}"
+    font-size="${LABEL_SIZE}" letter-spacing="3.1" fill="${FRAME.accent}"
+    font-weight="600">${esc(label.toUpperCase())}</text>
+  ${
+    kickText
+      ? `<text x="${ix}" y="${kickerBaseline.toFixed(1)}" font-family="${FACE.sans}"
+      font-size="${KICK_SIZE}" fill="${FRAME.inkMuted}">${esc(kickText)}</text>`
+      : ''
+  }
+  ${fitBody.lines
+    .map(
+      (ln, i) =>
+        `<text x="${ix}" y="${(firstBaseline + i * lineHeight).toFixed(1)}"
+      font-family="${bodyFont === 'serif' ? FACE.serif : FACE.sans}" font-size="${fitBody.size}"
+      fill="${bodyFont === 'serif' ? FRAME.ink : FRAME.inkSoft}">${esc(ln)}</text>`,
+    )
+    .join('')}
+  <rect x="${ix}" y="${ruleY.toFixed(1)}" width="72" height="3" fill="${FRAME.accent}"/>`;
+}
+
+function sceneClaim({ eyebrow, headline, description, localFrame, sceneFrames }) {
+  // Headline as the card's own headline, description as the serif body.
+  const head = fit(headline, 40, 3, 60, 42);
+  const body = fit(description, 68, 8, 38, 26);
+  const headLH = head.size * 1.14;
+  const bodyLH = body.size * 1.42;
+  const gap = 34;
+  const headH = head.lines.length * headLH;
+  const totalH = headH + gap + body.lines.length * bodyLH;
+  const top = FRAME.card.y + FRAME.card.h / 2 - totalH / 2;
+  const ix = FRAME.cardInner.x;
+
+  return `
+  <rect width="${FRAME.width}" height="${FRAME.height}" fill="${FRAME.ground}"/>
+  <ellipse cx="${FRAME.card.x + FRAME.card.w / 2}" cy="${FRAME.card.y + FRAME.card.h + 26}"
+    rx="${(FRAME.card.w / 2) * 0.9}" ry="26" fill="#1C1C1E"
+    opacity="${MOTION.shadowTo}" filter="url(#soft)"/>
+  <g clip-path="url(#card)">
+    <rect x="${FRAME.card.x}" y="${FRAME.card.y}" width="${FRAME.card.w}" height="${FRAME.card.h}"
+      fill="${FRAME.cardGround}"/>
+    ${sweepFor(localFrame, sceneFrames, FRAME.card.x, FRAME.card.w, FRAME.card.y, FRAME.card.h)}
+  </g>
+  <rect x="${FRAME.card.x}" y="${FRAME.card.y}" width="${FRAME.card.w}" height="${FRAME.card.h}"
+    rx="${FRAME.card.radius}" fill="none" stroke="#1C1C1E" stroke-opacity="0.10"/>
+  <text x="${ix}" y="${(top - 30).toFixed(1)}" font-family="${FACE.sans}" font-size="22"
+    letter-spacing="3.1" fill="${FRAME.accent}"
+    font-weight="600">${esc(eyebrow.toUpperCase())}</text>
   ${head.lines
     .map(
       (ln, i) =>
-        `<text x="${innerX}" y="${(top + head.size * 0.36 + i * headLineHeight).toFixed(1)}"
-      font-family="${FACE.serif}" font-size="${head.size}" fill="${FRAME.ink}">${esc(ln)}</text>`,
+        `<text x="${ix}" y="${(top + head.size * 0.36 + i * headLH).toFixed(1)}"
+      font-family="${FACE.serif}" font-size="${head.size}"
+      fill="${FRAME.ink}">${esc(ln)}</text>`,
     )
     .join('')}
-  ${para.lines
-    .map(
-      (ln, i) =>
-        `<text x="${innerX}" y="${(
-          top + head.lines.length * headLineHeight + gap + para.size * 0.34 + i * paraLineHeight
-        ).toFixed(1)}" font-family="${FACE.sans}" font-size="${para.size}"
-      fill="#3A3A3C">${esc(ln)}</text>`,
-    )
-    .join('')}
-  <rect x="${innerX}" y="${(top - 18).toFixed(1)}" width="${innerW}" height="1" fill="none"/>`;
-}
-
-/* ── SCENE 3: the author's verdict over the cover, dimmed ──────────────── */
-/* ── SCENE 3: the author's verdict, type-only close ────────────────────── */
-function sceneVerdict({ eyebrow, verdict, headline, localFrame, sceneFrames }) {
-  const x = FRAME.card.x;
-  const w = FRAME.verdictMeasure;
-
-  const body = fit(verdict, 52, 6, 54, 30);
-  const lineHeight = body.size * 1.32;
-  const blockH = body.lines.length * lineHeight;
-
-  // Kicker = the post headline, clipped to one line on a word boundary.
-  const kicker =
-    headline.length > 64 ? `${headline.slice(0, 64).replace(/\s+\S*$/, '')}\u2026` : headline;
-  const top = 430; // fixed baseline: the block grows downward, never upward
-
-  return `
-  <rect width="${FRAME.width}" height="${FRAME.height}" fill="${FRAME.ground}"/>
-  <text x="${x}" y="${(top - body.size * 1.85).toFixed(1)}" font-family="${FACE.sans}" font-size="22"
-    letter-spacing="3.1" fill="${FRAME.accent}" font-weight="600">${esc(eyebrow.toUpperCase())}</text>
-  <text x="${x}" y="${(top - body.size * 0.78).toFixed(1)}" font-family="${FACE.sans}" font-size="24"
-    fill="#6B6B70">${esc(kicker)}</text>
-  <g clip-path="url(#verdictBox)">
-    ${sweepFor(localFrame, sceneFrames, x, w, top - body.size, blockH + body.size * 1.4)}
-  </g>
   ${body.lines
     .map(
       (ln, i) =>
-        `<text x="${x}" y="${(top + i * lineHeight).toFixed(1)}" font-family="${FACE.serif}"
-      font-size="${body.size}" fill="${FRAME.ink}">${esc(ln)}</text>`,
+        `<text x="${ix}" y="${(
+          top + headH + gap + body.size * 0.34 + i * bodyLH
+        ).toFixed(1)}" font-family="${FACE.sans}" font-size="${body.size}"
+      fill="${FRAME.inkSoft}">${esc(ln)}</text>`,
     )
-    .join('')}
-  <rect x="${x}" y="${(top + blockH + body.size * 0.55).toFixed(1)}" width="72" height="3"
-    fill="${FRAME.accent}"/>`;
+    .join('')}`;
 }
 
-function svgFor(sceneIndex, localFrame, sceneFrames, ctx) {
+function sceneQuestion({ question, localFrame, sceneFrames }) {
+  return sceneCard({
+    label: 'the check',
+    kicker: null,
+    body: question,
+    bodyScale: [30, 4, 80, 48],
+    bodyFont: 'serif',
+    localFrame,
+    sceneFrames,
+  });
+}
+
+function sceneAnswer({ question, answer, localFrame, sceneFrames }) {
+  return sceneCard({
+    label: 'the answer',
+    kicker: question,
+    body: answer,
+    bodyScale: [62, 6, 40, 26],
+    bodyFont: 'sans',
+    localFrame,
+    sceneFrames,
+  });
+}
+
+function sceneVerdict({ eyebrow, headline, verdict, localFrame, sceneFrames }) {
+  return sceneCard({
+    label: eyebrow === 'verdict' ? 'verdict' : `${eyebrow} · verdict`,
+    kicker: headline,
+    body: verdict,
+    bodyScale: [52, 6, 54, 30],
+    bodyFont: 'serif',
+    localFrame,
+    sceneFrames,
+  });
+}
+
+function svgFor(idx, localFrame, sceneFrames, ctx) {
   const body =
-    sceneIndex === 0
+    idx === 0
       ? sceneCover({ ...ctx, localFrame, sceneFrames })
-      : sceneIndex === 1
+      : idx === 1
         ? sceneClaim({ ...ctx, localFrame, sceneFrames })
-        : sceneVerdict({ ...ctx, localFrame, sceneFrames });
+        : idx === 2
+          ? sceneQuestion({ ...ctx, localFrame, sceneFrames })
+          : idx === 3
+            ? sceneAnswer({ ...ctx, localFrame, sceneFrames })
+            : sceneVerdict({ ...ctx, localFrame, sceneFrames });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${FRAME.width}" height="${FRAME.height}"
   viewBox="0 0 ${FRAME.width} ${FRAME.height}">
@@ -279,8 +369,6 @@ function svgFor(sceneIndex, localFrame, sceneFrames, ctx) {
       height="${FRAME.plate.h}" rx="${FRAME.plate.radius}"/></clipPath>
     <clipPath id="card"><rect x="${FRAME.card.x}" y="${FRAME.card.y}" width="${FRAME.card.w}"
       height="${FRAME.card.h}" rx="${FRAME.card.radius}"/></clipPath>
-    <clipPath id="verdictBox"><rect x="${FRAME.card.x}" y="0" width="${FRAME.verdictMeasure}"
-      height="${FRAME.height}"/></clipPath>
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="26"/>
     </filter>
@@ -301,13 +389,10 @@ const SLUG_ALIAS = {
     'selective-walnut-vibration-harvesting-coupling-model',
 };
 
-/**
- * Sentence-boundary clip. A hard character cut leaves a dangling clause; a
- * clipped sentence with an ellipsis reads as deliberate editing. The full
- * verdict stays in the post -- the clip is a pointer, not a replacement.
- */
+/** Sentence-boundary clip; a hard cut leaves a dangling clause. */
 function clipSentences(text, maxChars) {
   if (text.length <= maxChars) return text;
+  const punctuation = '\u2026';
   const sentences = text.split(/(?<=[.!?])\s+/);
   let out = '';
   for (const sentence of sentences) {
@@ -315,27 +400,29 @@ function clipSentences(text, maxChars) {
     if (next.length > maxChars) break;
     out = next;
   }
-  const ellipsis = '\u2026';
-  return out ? `${out.replace(/[.!?]$/, '')}${ellipsis}` : `${text.slice(0, maxChars - 1)}${ellipsis}`;
+  return out
+    ? `${out.replace(/[.!?]$/, '')}${punctuation}`
+    : `${text.slice(0, maxChars - 1)}${punctuation}`;
 }
 
-/** Verdict paragraph, stripped of markdown emphasis, links and page furniture. */
-function verdictText(content) {
-  const m = content.match(/## Verdict\s*\n+([\s\S]*?)(?=\n## |\n*$)/);
-  if (!m) return null;
-  const raw = m[1].replace(/^[-*]\s+/gm, '').replace(/\s+/g, ' ').trim();
-
+/** Strip markdown emphasis, inline links and trailing page furniture. */
+function plain(text) {
+  const raw = String(text).replace(/^[-*]\s+/gm, '').replace(/\s+/g, ' ').trim();
   const keep = [];
   for (const sentence of raw.split(/(?<=[.!?])\s+/)) {
     if (/\]\(\//.test(sentence) || /this post remains a draft|do not imply/i.test(sentence)) break;
     keep.push(sentence);
   }
-
   return keep
     .join(' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/\*\*|__|\*|_/g, '')
     .trim();
+}
+
+function verdictText(content) {
+  const m = content.match(/## Verdict\s*\n+([\s\S]*?)(?=\n## |\n*$)/);
+  return m ? plain(m[1]) : null;
 }
 
 function collectScenes() {
@@ -357,6 +444,8 @@ function collectScenes() {
       const verdict = verdictText(content);
       if (!verdict) throw new Error(`${entry.file} has no Verdict section`);
       if (!data.description) throw new Error(`${entry.file} has no description`);
+      const faq = data.faq?.[0];
+      if (!faq?.question || !faq?.answer) throw new Error(`${entry.file} has no FAQ pair`);
 
       return {
         slug,
@@ -365,6 +454,8 @@ function collectScenes() {
         headline: data.title,
         eyebrow: (data.tags?.[0] ?? 'notes').replace(/-/g, ' '),
         description: data.description,
+        question: plain(faq.question),
+        answer: clipSentences(plain(faq.answer), 330),
         verdict: clipSentences(verdict, 300),
       };
     });
@@ -408,23 +499,20 @@ async function renderOne(scene) {
     const bound = BOUNDS[idx];
     const local = f - bound.start;
     const sceneFrames = bound.end - bound.start;
+    const ctx = { ...scene, plate };
 
-    const svg = svgFor(idx, local, sceneFrames, { ...scene, plate });
+    let png = await sharp(Buffer.from(svgFor(idx, local, sceneFrames, ctx)))
+      .png({ compressionLevel: 3 })
+      .toBuffer();
 
-    // Cross-dissolve into each scene over TRANSITION_FRAMES on the contract's
-    // easing. Compositing happens in the rasteriser, so the encoder still sees
-    // one opaque frame per tick.
-    let png = await sharp(Buffer.from(svg)).png({ compressionLevel: 3 }).toBuffer();
     if (idx > 0 && local < TRANSITION_FRAMES) {
-      const prevBound = BOUNDS[idx - 1];
-      const prevSvg = svgFor(
-        idx - 1,
-        prevBound.end - prevBound.start - 1,
-        prevBound.end - prevBound.start,
-        { ...scene, plate },
-      );
-      const prevPng = await sharp(Buffer.from(prevSvg)).png({ compressionLevel: 3 }).toBuffer();
-      const alpha = ease(local / TRANSITION_FRAMES); // 0 -> 1
+      const prev = BOUNDS[idx - 1];
+      const prevPng = await sharp(
+        Buffer.from(svgFor(idx - 1, prev.end - prev.start - 1, prev.end - prev.start, ctx)),
+      )
+        .png({ compressionLevel: 3 })
+        .toBuffer();
+      const alpha = ease(local / TRANSITION_FRAMES);
       png = await sharp(png)
         .composite([{ input: prevPng, blend: 'over', opacity: 1 - alpha }])
         .png({ compressionLevel: 3 })
@@ -443,7 +531,8 @@ const scenes = collectScenes().filter((s) => (only.length ? only.includes(s.slug
 mkdirSync(OUT, { recursive: true });
 
 console.log(
-  `contract: ${SCENES.map((s) => `${s.id} ${s.seconds}s`).join(' + ')} = ${TOTAL_FRAMES} frames @ ${FRAME.fps}fps`,
+  `contract: ${SCENES.map((s) => `${s.id} ${s.seconds}s`).join(' + ')} = ` +
+    `${TOTAL_FRAMES} frames @ ${FRAME.fps}fps (${TOTAL_FRAMES / FRAME.fps}s)`,
 );
 let total = 0;
 for (const scene of scenes) {

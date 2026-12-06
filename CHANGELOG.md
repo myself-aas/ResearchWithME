@@ -21,6 +21,18 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ordering, weight and per-post embed placement offline.
 
 ### Changed
+- **Explainer shorts extended to five scenes (32 s).** The three-scene cut is
+  replaced by 960 frames per post: cover 6 s, claim 7 s, a chapter-break
+  question 6 s, its answer 7 s, and the verdict 6 s. The two new scenes carry the
+  post's own first FAQ pair, so the middle of the film speaks in the author's
+  verification language instead of a narrator inventing stakes. Vertical rhythm
+  is now a documented law rather than four independently centred blocks: named
+  gap constants (`LABEL_GAP`, `KICK_GAP`, `RULE_GAP`) stack the label, kicker,
+  body and rule identically across every text scene. Clips run 391–501 KB,
+  9.15 MB total. The `video-extend` / RunComfy Veo 3-1 route cannot execute here
+  (`model-api.runcomfy.net` returns HTTP 000, no CLI, no token), so the extension
+  was executed locally and the skill's continuation-prompt rules are recorded in
+  `docs/writing/3d-video-system.md` for when credentials exist.
 - **Explainer shorts extended to three scenes (18 s).** The 5 s single-scene
   clips are replaced by an 18-second explainer per post: cover plus headline
   (5 s), a full-width claim card carrying the headline and the post's authored
