@@ -303,6 +303,30 @@
         "Callout",
         "KeyTakeaways"
       ]
+    },
+    {
+      "file": "grape-berry-temperature-forecasting-fam-lstm.mdx",
+      "slug": "grape-berry-temperature-forecasting-fam-lstm",
+      "date": "2026-12-06",
+      "draft": false,
+      "changed": false,
+      "beforeSha256": "5ee41603cf3db6e435ab2b6865c8c35088ced92f901394a92cd1c585d95562a8",
+      "components": [
+        "Callout",
+        "KeyTakeaways"
+      ]
+    },
+    {
+      "file": "selective-walnut-vibration-harvesting-coupling-model.mdx",
+      "slug": "selective-walnut-vibration-harvesting-coupling-model",
+      "date": "2026-12-06",
+      "draft": false,
+      "changed": false,
+      "beforeSha256": "a3840dd4402a5ee604d68e4725046d6cbdb51938f96f32db5df3c7093f187fe8",
+      "components": [
+        "Callout",
+        "KeyTakeaways"
+      ]
     }
   ]
 }

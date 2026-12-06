@@ -34,6 +34,24 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (PRs #54, #55).
 
 ### Added
+- **Two precision-agriculture source reviews.** Both follow the technical
+  deep-dive template with an evidence-boundary callout, quick-spec, claim
+  ledger, proposed (unexecuted) reproduction playbook, audit checklist and
+  verdict, and each ships a generated 1200×675 WebP editorial cover.
+  - **"Grape Berry Temperature Forecasting: What an Attention-LSTM Actually
+    Delivers"** (`/blog/grape-berry-temperature-forecasting-fam-lstm`) — Gorthi
+    et al., *Computers and Electronics in Agriculture* 258(B), Art. 112603
+    (2026, open access CC BY 4.0). Full text inspected; the MIT-licensed code
+    repository was source-inspected at `1b712f2`, including the two evaluation
+    gaps (no Diebold–Mariano implementation, an unguarded MAPE divisor).
+  - **"Selective Walnut Vibration Harvesting: Reading a Stress-Based Screening
+    Model"** (`/blog/selective-walnut-vibration-harvesting-coupling-model`) —
+    Jia et al., same journal, Art. 112612 (2026), paywalled: only the
+    abstract, highlights, introduction, snippets and references were available,
+    and the article says so up front rather than implying a full-text review.
+  The `revision-manifest.json` editorial inventory, the content snapshot and
+  the CSP manifest are extended accordingly; `npm run verify` and the full
+  suite are green.
 - **Workers observability completed in `wrangler.jsonc`.** Persisted
   100%-sampled invocation logs were already on; traces and real-time issue
   detection are now enabled alongside them, with an explicit
