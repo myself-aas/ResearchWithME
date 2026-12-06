@@ -17,7 +17,7 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const sharp = require('sharp');
@@ -183,9 +183,6 @@ function frameSvg({ frame, plateHref, headline, eyebrow, locked }) {
 
 /** Resolve the one cover/post pair set, mirroring the site's cover↔post contract. */
 function collectScenes() {
-  const covers = readFileSync
-    ? null
-    : null;
   const { readdirSync } = require('node:fs');
   const files = readdirSync(COVERS).filter((f) => f.endsWith('.webp')).sort();
   const alias = {
