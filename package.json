@@ -66,7 +66,9 @@
     "content:verify": "tsx scripts/content/snapshot.ts --verify",
     "check:worker": "node scripts/workers/check-build.mjs",
     "test:worker": "node scripts/workers/smoke.mjs",
-    "verify:worker": "npm run build:worker && npm run check:worker && npm run test:worker"
+    "verify:worker": "npm run build:worker && npm run check:worker && npm run test:worker",
+    "video:shorts": "node videos/3d-shorts/build-shorts.mjs",
+    "video:shorts:embed": "node videos/3d-shorts/embed-shorts.mjs"
   },
   "dependencies": {
     "@assistant-ui/generative-ui": "^0.0.13",

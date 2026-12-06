@@ -29,6 +29,14 @@ faq:
 
 Grape berry temperature can sit 12–15 °C above air temperature under full sun, so a heat-stress alert built on weather-station air temperature watches the wrong number. A feed-forward attention LSTM forecasts berry temperature itself — 288 fifteen-minute steps, 72 hours ahead — reporting mean absolute error of 1.54 °C from in-vineyard data and 1.70 °C from an open-field station.
 
+
+<Video
+  src="/videos/grape-berry-temperature-forecasting-fam-lstm.mp4"
+  poster="/images/covers/grape-berry-temperature-forecasting-cover.webp"
+  title="3D explainer: grape berry temperature forecasting fam lstm"
+  caption="A five-second 3D explainer for this post. Silent and loopable; the artwork is the post cover, rendered under the site's locked motion tokens."
+/>
+
 <Callout tone="warning" title="Evidence boundary for this article">
 This is a source review, not a reproduction. Every metric below is **reported** by Gorthi, Divyanth, Bhalekar, Keller and Khot in *Computers and Electronics in Agriculture* 258(B), article 112603 (2026), read in full on 2026-12-06. The companion code repository was **source-inspected** at commit `1b712f2` for pipeline logic, defaults and licence. No model was trained, no CSV was loaded, and no error number in this article was independently measured.
 </Callout>

@@ -5,6 +5,21 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **3D explainer shorts embedded in all 20 covered posts.** Each post now
+  carries a five-second, 1920x1080, 30 fps silent clip spliced in directly after
+  its lead paragraph. Uniformity is structural, as with the covers: a frozen
+  FRAME block (canvas, safe zone, plate and text grid), a frozen MOTION block
+  (plate scale 1.000 to 1.022, contact shadow 0.14 to 0.10, one 30-to-105-frame
+  highlight sweep, all on the site's standard easing curve), and a frozen TYPE
+  block, with only the plate, headline and eyebrow varying per post. Headlines
+  auto-fit rather than overflow: the column and the four-line cap are fixed and
+  the size steps down, so a 99-character title still lands inside the measure.
+  Total added weight 2.63 MB across all twenty clips (89-231 KB each).
+  `docs/writing/3d-video-system.md` documents the template, and
+  `test/explainer-shorts.test.ts` certifies clip count, MP4 brand, faststart
+  ordering, weight and per-post embed placement offline.
+
 ### Changed
 - **All 20 editorial covers rebuilt as a single 3D studio set.** The mixed
   treatments (clay diorama, flat line, dark engraving, still life) are replaced

@@ -18,6 +18,14 @@ coverAlt: "A branching query plan filters data tiles into an ordered columnar st
 
 Polars is worth evaluating through the plans and result sets your workload actually produces, not a generic speed ranking. This pinned source review separates lazy planning, streaming execution, and final materialization. Verify correctness and operator support first, then measure time and peak memory under matched inputs before deciding whether to switch.
 
+
+<Video
+  src="/videos/polars-review-before-you-switch.mp4"
+  poster="/images/covers/polars-review-before-you-switch.webp"
+  title="3D explainer: polars review before you switch"
+  caption="A five-second 3D explainer for this post. Silent and loopable; the artwork is the post cover, rendered under the site's locked motion tokens."
+/>
+
 ## Engineering quick-spec
 
 | Decision surface | Contract to verify |

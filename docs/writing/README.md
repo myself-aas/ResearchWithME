@@ -93,3 +93,4 @@ The benchmark is public specifically as a hypothetical worked example; the tooli
 article is a published working note with its unfinished scope visible. Publication
 approval does not change the evidence boundaries above. Existing dependency/security
 and full-v4.1 compliance limitations are not resolved by this content release.
+- `3d-video-system.md`: the locked explainer-short pipeline. Every deployed cover now has a 5 s, 1920×1080, 30 fps silent clip built from frozen FRAME/MOTION/TYPE blocks plus one SCENE slot, rendered by `videos/3d-shorts/build-shorts.mjs` and embedded after each post's lead paragraph. Certified offline by `test/explainer-shorts.test.ts`.
