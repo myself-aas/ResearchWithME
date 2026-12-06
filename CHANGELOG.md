@@ -5,6 +5,58 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **3D explainer shorts embedded in all 20 covered posts.** Each post now
+  carries a five-second, 1920x1080, 30 fps silent clip spliced in directly after
+  its lead paragraph. Uniformity is structural, as with the covers: a frozen
+  FRAME block (canvas, safe zone, plate and text grid), a frozen MOTION block
+  (plate scale 1.000 to 1.022, contact shadow 0.14 to 0.10, one 30-to-105-frame
+  highlight sweep, all on the site's standard easing curve), and a frozen TYPE
+  block, with only the plate, headline and eyebrow varying per post. Headlines
+  auto-fit rather than overflow: the column and the four-line cap are fixed and
+  the size steps down, so a 99-character title still lands inside the measure.
+  Total added weight 2.63 MB across all twenty clips (89-231 KB each).
+  `docs/writing/3d-video-system.md` documents the template, and
+  `test/explainer-shorts.test.ts` certifies clip count, MP4 brand, faststart
+  ordering, weight and per-post embed placement offline.
+
+### Changed
+- **Explainer shorts extended to five scenes (32 s).** The three-scene cut is
+  replaced by 960 frames per post: cover 6 s, claim 7 s, a chapter-break
+  question 6 s, its answer 7 s, and the verdict 6 s. The two new scenes carry the
+  post's own first FAQ pair, so the middle of the film speaks in the author's
+  verification language instead of a narrator inventing stakes. Vertical rhythm
+  is now a documented law rather than four independently centred blocks: named
+  gap constants (`LABEL_GAP`, `KICK_GAP`, `RULE_GAP`) stack the label, kicker,
+  body and rule identically across every text scene. Clips run 391–501 KB,
+  9.15 MB total. The `video-extend` / RunComfy Veo 3-1 route cannot execute here
+  (`model-api.runcomfy.net` returns HTTP 000, no CLI, no token), so the extension
+  was executed locally and the skill's continuation-prompt rules are recorded in
+  `docs/writing/3d-video-system.md` for when credentials exist.
+- **Explainer shorts extended to three scenes (18 s).** The 5 s single-scene
+  clips are replaced by an 18-second explainer per post: cover plus headline
+  (5 s), a full-width claim card carrying the headline and the post's authored
+  description (7 s), and a type-only close carrying the post's own Verdict
+  paragraph, clipped at a sentence boundary (6 s). Scenes cross-dissolve on the
+  contract's own 0.48 s scene-transition token. Every word on screen is lifted
+  from the post — title, description, Verdict — so the pipeline cannot invent a
+  claim; the three posts with 1,300–1,460-character verdicts are clipped with an
+  ellipsis rather than overflowing the frame. Auto-fit is now a documented law
+  (fixed measure, fixed line cap, size steps down). 244–419 KB per clip,
+  6.04 MB total. Render with `npm run video:explainer`.
+- **All 20 editorial covers rebuilt as a single 3D studio set.** The mixed
+  treatments (clay diorama, flat line, dark engraving, still life) are replaced
+  by one locked render language: a single hero object on a seamless ivory
+  backdrop, three-point softbox key at 45 degrees upper-left, matte clay and
+  soft-touch resin, a six-colour palette, and a 22-degree isometric camera.
+  Uniformity is structural rather than hoped for — every prompt is a verbatim
+  LOCK block plus a per-post SUBJECT slot plus a verbatim NEGATIVE block, all
+  twenty generated from one source file, so the blocks cannot drift. The three
+  previously near-black covers (heart-net, grape-berry, walnut) move onto the
+  same ivory ground as the rest. Largest cover 80.0 KB, all 1200×675 WebP, 20
+  distinct hashes. `docs/writing/3d-cover-system.md` documents the reusable
+  template, the advanced techniques and all 20 subject slots.
+
 ### Fixed
 - **Production outage (2026-12-04): the live site served a full-screen error
   boundary instead of the app.** The Cloudflare dashboard build bundles the
@@ -33,7 +85,38 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `66e7292` (what `v6` resolves to), matching the repo-wide convention
   (PRs #54, #55).
 
+### Changed
+- **All 20 editorial covers regenerated to match each post's existing
+  subject.** Each prompt was written by reading the deployed WebP first, so
+  the artwork keeps its original subject rather than converging on one house
+  style; the set still reads as four treatments (clay diorama, flat line,
+  dark engraving, photoreal still life). Every cover remains 1200×675 WebP
+  under 150 KB (largest 142.3 KB). The seven covers that were hand-drawn
+  vectors now ship as rendered illustrations; their SVG sources are retained
+  in `docs/writing/covers/` as design reference. `publication-manifest.json`
+  records the refreshed byte counts, and `docs/writing/cover-prompts.md` now
+  holds the per-post prompt so the set can be reproduced without the original
+  conversation.
+
 ### Added
+- **Two precision-agriculture source reviews.** Both follow the technical
+  deep-dive template with an evidence-boundary callout, quick-spec, claim
+  ledger, proposed (unexecuted) reproduction playbook, audit checklist and
+  verdict, and each ships a generated 1200×675 WebP editorial cover.
+  - **"Grape Berry Temperature Forecasting: What an Attention-LSTM Actually
+    Delivers"** (`/blog/grape-berry-temperature-forecasting-fam-lstm`) — Gorthi
+    et al., *Computers and Electronics in Agriculture* 258(B), Art. 112603
+    (2026, open access CC BY 4.0). Full text inspected; the MIT-licensed code
+    repository was source-inspected at `1b712f2`, including the two evaluation
+    gaps (no Diebold–Mariano implementation, an unguarded MAPE divisor).
+  - **"Selective Walnut Vibration Harvesting: Reading a Stress-Based Screening
+    Model"** (`/blog/selective-walnut-vibration-harvesting-coupling-model`) —
+    Jia et al., same journal, Art. 112612 (2026), paywalled: only the
+    abstract, highlights, introduction, snippets and references were available,
+    and the article says so up front rather than implying a full-text review.
+  The `revision-manifest.json` editorial inventory, the content snapshot and
+  the CSP manifest are extended accordingly; `npm run verify` and the full
+  suite are green.
 - **Workers observability completed in `wrangler.jsonc`.** Persisted
   100%-sampled invocation logs were already on; traces and real-time issue
   detection are now enabled alongside them, with an explicit

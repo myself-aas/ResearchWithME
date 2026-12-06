@@ -9,7 +9,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 58152
+      "bytes": 64176
     },
     {
       "slug": "apache-superset-review-before-you-self-host",
@@ -18,7 +18,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 66806
+      "bytes": 48142
     },
     {
       "slug": "gta6-emulator-review-verify-the-claim",
@@ -27,7 +27,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 64310
+      "bytes": 47986
     },
     {
       "slug": "n8n-review-before-you-automate",
@@ -36,7 +36,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 30592
+      "bytes": 30452
     },
     {
       "slug": "nats-jetstream-review-before-you-ship",
@@ -45,7 +45,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 40356
+      "bytes": 45590
     },
     {
       "slug": "notes-from-a-year-of-public-reading",
@@ -54,7 +54,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 85944
+      "bytes": 76092
     },
     {
       "slug": "owasp-wstg-review-how-to-test",
@@ -63,7 +63,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 83726
+      "bytes": 58366
     },
     {
       "slug": "perspective-api-review-before-you-moderate",
@@ -72,7 +72,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 57524
+      "bytes": 61550
     },
     {
       "slug": "plane-review-before-you-migrate",
@@ -81,7 +81,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 44592
+      "bytes": 39604
     },
     {
       "slug": "polars-review-before-you-switch",
@@ -90,77 +90,77 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 70568
+      "bytes": 38980
     },
     {
       "slug": "posthog-review-before-you-self-host",
       "cover": "/images/covers/posthog-review-before-you-self-host.webp",
       "alt": "A stylized hedgehog beside server layers and a gated data connection.",
-      "method": "custom-vector",
+      "method": "ai-generated",
       "source": "covers/posthog.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 8428
+      "bytes": 28556
     },
     {
       "slug": "read-a-repository-before-you-run-it",
       "cover": "/images/covers/read-a-repository-before-you-run-it.webp",
       "alt": "A magnifying lens examines a branching source tree beside an open code folio.",
-      "method": "custom-vector",
+      "method": "ai-generated",
       "source": "covers/readrepo.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 8710
+      "bytes": 38726
     },
     {
       "slug": "reproducing-a-benchmark-that-did-not-survive",
       "cover": "/images/covers/reproducing-a-benchmark-that-did-not-survive.webp",
       "alt": "Two contrasting stopwatches connected by an arrow represent different timing regimes.",
-      "method": "custom-vector",
+      "method": "ai-generated",
       "source": "covers/benchmark.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 8286
+      "bytes": 28560
     },
     {
       "slug": "rustdesk-review-before-you-deploy",
       "cover": "/images/covers/rustdesk-review-before-you-deploy.webp",
       "alt": "Two desktop displays connect through a central shield-shaped trust boundary.",
-      "method": "custom-vector",
+      "method": "ai-generated",
       "source": "covers/rustdesk.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 6200
+      "bytes": 33610
     },
     {
       "slug": "svelte-review-before-you-migrate",
       "cover": "/images/covers/svelte-review-before-you-migrate.webp",
       "alt": "Abstract source lines pass through a compiler arrow into a structured browser layout.",
-      "method": "custom-vector",
+      "method": "ai-generated",
       "source": "covers/svelte.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 6642
+      "bytes": 33314
     },
     {
       "slug": "tooling-notes-for-a-research-kit",
       "cover": "/images/covers/tooling-notes-for-a-research-kit.webp",
       "alt": "A notebook, terminal and evidence record form a connected research toolkit.",
-      "method": "custom-vector",
+      "method": "ai-generated",
       "source": "covers/tooling.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 6070
+      "bytes": 24376
     },
     {
       "slug": "what-a-p-value-does-not-tell-you",
       "cover": "/images/covers/what-a-p-value-does-not-tell-you.webp",
       "alt": "A conceptual bell curve highlights its right-hand tail beyond a vertical threshold.",
-      "method": "custom-vector",
+      "method": "ai-generated",
       "source": "covers/pvalue.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 7090
+      "bytes": 24640
     }
   ]
 }

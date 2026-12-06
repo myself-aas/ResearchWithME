@@ -1,0 +1,101 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import matter from 'gray-matter';
+import { describe, expect, it } from 'vitest';
+import publication from '@/docs/writing/publication-manifest.json';
+import revision from '@/docs/writing/revision-manifest.json';
+
+/**
+ * Offline certification for the 3D explainer shorts.
+ *
+ * The clips are rendered by videos/3d-shorts/build-shorts.mjs from a locked
+ * frame/motion/type contract (docs/writing/3d-video-system.md). Rendering needs
+ * no browser, so unlike the Remotion compositions these ARE verifiable here.
+ * What this asserts is the part that silently rots: that every cover still has
+ * a clip, the clips keep their geometry, and every post still embeds its own.
+ */
+
+const VIDEOS = 'public/videos';
+const COVERS = 'public/images/covers';
+
+/** cover filename -> post slug, mirroring the site's cover↔post contract. */
+const SLUG_ALIAS: Record<string, string> = {
+  'grape-berry-temperature-forecasting-cover': 'grape-berry-temperature-forecasting-fam-lstm',
+  'selective-walnut-vibration-harvesting-cover':
+    'selective-walnut-vibration-harvesting-coupling-model',
+};
+
+const covers = readdirSync(COVERS)
+  .filter((file) => file.endsWith('.webp'))
+  .map((file) => file.replace(/\.webp$/, ''))
+  .sort();
+
+const slugFor = (cover: string) => SLUG_ALIAS[cover] ?? cover;
+
+/** Minimal ISO BMFF header walk — enough to read ftyp major brand. */
+function mp4Brand(box: Buffer): string {
+  expect(box.subarray(4, 8).toString('latin1')).toBe('ftyp');
+  return box.subarray(8, 12).toString('latin1');
+}
+
+describe('3D explainer shorts', () => {
+  it('ships exactly one five-scene clip per deployed cover', () => {
+    const clips = readdirSync(VIDEOS)
+      .filter((f) => f.endsWith('.mp4'))
+      .map((f) => f.replace(/\.mp4$/, ''))
+      .sort();
+    expect(clips).toEqual(covers.map(slugFor));
+  });
+
+  it('keeps every clip a real, self-contained 32 s H.264 MP4 of sane weight', () => {
+    const hashes = new Set<string>();
+    for (const cover of covers) {
+      const path = `${VIDEOS}/${slugFor(cover)}.mp4`;
+      const bytes = readFileSync(path);
+      expect(bytes.byteLength, path).toBeGreaterThan(10_000);
+      expect(bytes.byteLength, `${path} is unexpectedly heavy`).toBeLessThan(800_000);
+      expect(mp4Brand(bytes)).toBe('isom');
+      // moov before mdat => the clip starts without a full download.
+      expect(bytes.indexOf('moov'), `${path} missing moov`).toBeGreaterThan(-1);
+      expect(bytes.indexOf('moov'), `${path} is not faststart`).toBeLessThan(
+        bytes.indexOf('mdat'),
+      );
+      // mvhd carries timescale + duration; assert the 32 s five-scene contract.
+      const mvhd = bytes.indexOf('mvhd');
+      expect(mvhd, `${path} missing mvhd`).toBeGreaterThan(-1);
+      const timescale = bytes.readUInt32BE(mvhd + 16);
+      const duration = bytes.readUInt32BE(mvhd + 20);
+      expect(Math.round(duration / timescale), `${path} duration drifted`).toBe(32);
+      hashes.add(createHash('sha256').update(bytes).digest('hex'));
+    }
+    expect(hashes.size).toBe(covers.length);
+  });
+
+  it('embeds each clip in its own post, after the lead paragraph', () => {
+    const bySlug = new Map(revision.posts.map((p) => [p.slug, p]));
+    for (const cover of covers) {
+      const slug = slugFor(cover);
+      const entry = bySlug.get(slug);
+      expect(entry, `no revision entry for ${slug}`).toBeDefined();
+      const raw = readFileSync(`content/posts/${entry!.file}`, 'utf8');
+      const { content } = matter(raw);
+
+      expect(content, `${slug} missing its clip`).toContain(`/videos/${slug}.mp4`);
+      // The poster must be the post's own cover, so art and clip cannot diverge.
+      expect(content).toContain(`poster="/images/covers/${cover}.webp"`);
+      expect(content.match(/<Video\b/g)?.length, `${slug} has duplicate embeds`).toBe(1);
+      // Embed sits above the first section heading, i.e. in the lead.
+      const embedAt = content.indexOf('<Video');
+      const firstHeading = content.indexOf('\n## ');
+      expect(embedAt).toBeLessThan(firstHeading);
+    }
+  });
+
+  it('keeps the cover contract the clips are built from intact', () => {
+    expect(covers).toHaveLength(20);
+    expect(publication.covers).toHaveLength(17);
+    for (const cover of publication.covers) {
+      expect(statSync(`public${cover.cover}`).size).toBeLessThan(150_000);
+    }
+  });
+});

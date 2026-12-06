@@ -1,0 +1,211 @@
+---
+title: "Grape Berry Temperature Forecasting: What an Attention-LSTM Actually Delivers"
+description: "A source-reviewed reading of Gorthi et al. (Computers and Electronics in Agriculture, 2026): a feed-forward attention LSTM forecasting berry temperature 72 h ahead at 15-minute resolution, the sensing trade-off, and what the public code can reproduce."
+date: "2026-12-06"
+slug: "grape-berry-temperature-forecasting-fam-lstm"
+tags:
+  - "precision-agriculture"
+  - "time-series"
+  - "source-review"
+  - "viticulture"
+  - "reproducibility"
+  - "attention"
+toc: true
+cover: "/images/covers/grape-berry-temperature-forecasting-cover.webp"
+coverAlt: "Engraved illustration of a backlit grape cluster with a thermistor probe in one berry, concentric forecast rings and a rising temperature trace across a vineyard horizon."
+coverStyle: "hero"
+faq:
+  - question: "How accurate is the 72-hour berry temperature forecast?"
+    answer: "With in-vineyard microclimate inputs, the reported 72 h MAE is 1.54 C and MAPE is 7.75%. With open-field weather-station inputs the same architecture reports 1.70 C and 7.88%. Errors on the daily peak are higher than the all-timestep average: 2.06 C for open-field inputs at 48-72 h, versus 1.58 C for in-vineyard inputs."
+  - question: "Can I run this without installing sensors in the vineyard?"
+    answer: "Yes, with a caveat. The open-field model, driven by a station roughly 500 m away, kept MAPE under 9% at 72 h and stayed within about 2 C on the daily maximum. That is reasonable for advance alerts. It is not equivalent to in-vineyard sensing, which cut peak-temperature error by 21-28%."
+  - question: "What is the difference between LSTM and FAM-LSTM in the paper?"
+    answer: "The recurrent backbone is identical: two stacked LSTM layers with 128 and 64 units. FAM-LSTM adds a small feed-forward attention layer that learns a weight for each of the 288 input timesteps and sums the hidden states accordingly. It adds 2,113 parameters, about 1.4%, so the comparison is a clean ablation of the attention module rather than a capacity contest."
+  - question: "Is the code and data available?"
+    answer: "The code is MIT-licensed at github.com/Khot-PrecisionAg/Grape-Heatstress-Forecasting and was source-inspected for this article at commit 1b712f2. The dataset itself is not public; the paper says it is available on request. Without those CSV files you can read the pipeline but cannot rerun the reported numbers."
+  - question: "Why does the model underpredict the hottest part of the day?"
+    answer: "The paper attributes it to the gap between a reference weather station and the canopy. Berry temperature can exceed air temperature by 12-15 C under strong sun, and the daytime window from 11:00 to 17:45 carried the largest errors in every forecast period. The model smooths toward the station's view of the day instead of the fruit's."
+---
+
+Grape berry temperature can sit 12–15 °C above air temperature under full sun, so a heat-stress alert built on weather-station air temperature watches the wrong number. A feed-forward attention LSTM forecasts berry temperature itself — 288 fifteen-minute steps, 72 hours ahead — reporting mean absolute error of 1.54 °C from in-vineyard data and 1.70 °C from an open-field station.
+
+
+<Video
+  src="/videos/grape-berry-temperature-forecasting-fam-lstm.mp4"
+  poster="/images/covers/grape-berry-temperature-forecasting-cover.webp"
+  title="3D explainer: grape berry temperature forecasting fam lstm"
+  caption="A thirty-two-second 3D explainer for this post: the cover, the post's own summary, the question it answers, and its verdict. Silent; built from the site's locked motion tokens."
+/>
+
+<Callout tone="warning" title="Evidence boundary for this article">
+This is a source review, not a reproduction. Every metric below is **reported** by Gorthi, Divyanth, Bhalekar, Keller and Khot in *Computers and Electronics in Agriculture* 258(B), article 112603 (2026), read in full on 2026-12-06. The companion code repository was **source-inspected** at commit `1b712f2` for pipeline logic, defaults and licence. No model was trained, no CSV was loaded, and no error number in this article was independently measured.
+</Callout>
+
+<KeyTakeaways>
+
+- **The unit of the forecast is the fruit, not the field.** The target is berry temperature measured by a thermistor and three thermocouples inserted into sun-exposed Chardonnay berries, sampled every 15 minutes at a Washington State University block in Prosser, WA.
+- **The attention gain is real but second-order.** Against an identical LSTM backbone, FAM-LSTM lowers reported MAE by 10.1% at 72 hours on open-field inputs and 14.4% on in-vineyard inputs. At the 15-minute horizon the Diebold–Mariano test finds no significant difference.
+- **Where the sensors sit matters more than the architecture.** Moving from an open-field station to in-vineyard air temperature, humidity and soil temperature cut reported MAE by 6.6–16.4% across horizons and peak-temperature error by 21–28%.
+- **Daytime is the hard part.** Errors concentrate in the 11:00–17:45 window and at the daily maximum, growing with horizon: peak MAE rises from 1.62 °C at 0–24 h to 2.06 °C at 48–72 h with open-field inputs.
+- **Training, validation and test years are separated.** 2023–2024 supply 4,802 sliding windows, with the most recent 15% held out chronologically; the 2025 season supplies 2,401 test windows. That is the right shape for a seasonal forecasting claim.
+- **The public repository is a pipeline, not a run archive.** MIT-licensed source and configuration are inspectable; the six season CSVs, saved weights, and an executable Diebold–Mariano or MAPE-guard path are not in it.
+
+</KeyTakeaways>
+
+---
+
+## Engineering quick-spec
+
+| Decision surface | Verified contract | Source and status |
+| --- | --- | --- |
+| Version and scope | Research article, *Computers and Electronics in Agriculture* Vol. 258, Part B, article 112603, dated 15 February 2027; open access under CC BY 4.0 | [DOI 10.1016/j.compag.2026.112603](https://doi.org/10.1016/j.compag.2026.112603); full text inspected 2026-12-06 |
+| Inputs and outputs | 288 historical 15-minute steps of selected weather features → 288 future berry-temperature values in °C (one 72-hour trajectory per inference) | Paper §2.4, §2.5.3 (**reported**); `config.yaml` `n_in`/`n_out` (**source-inspected**) |
+| Candidate features | Open-field: air temperature, relative humidity, solar radiation, wind speed. In-vineyard: air temperature, relative humidity, soil temperature, soil moisture. Both add first/second air-temperature differences and sine/cosine hour | Paper §3.1 (**reported**); `config.yaml` `candidate_features` (**source-inspected**) |
+| Model size | LSTM 153,728 parameters (open-field) / 153,216 (in-vineyard); FAM-LSTM 155,841 / 155,329; attention hidden width 32 | Paper §2.5.4 (**reported**) |
+| Runtime | ~1.9 MB on disk, ~7 ms per 72-hour inference, ~27 ms per training iteration on an i7-11800H plus an RTX 3070 Laptop GPU | Paper §3.5 (**reported**; not independently measured) |
+| Rights | Article CC BY 4.0; code MIT (Copyright 2026 divyanthlg); dataset by request | Repository `LICENSE` and `README.md` (**source-inspected**) |
+
+Two defaults in the configuration file are worth flagging because they differ from the prose. The published horizons table labels `t+24` as "6 h" while the paper's text calls `t+96` the 24-hour horizon; both are internally consistent (`t+N` is N fifteen-minute steps), but anyone matching code output to a table row should count steps, not read labels. The repository also defaults to `tensorflow>=2.14`, while the paper reports Python 3.7 and TensorFlow 2.10.
+
+## What is the model actually predicting?
+
+Not air temperature, and not a canopy average. A thermistor (Apogee ST-200, ±0.2 °C) and three E-type thermocouples were inserted into berries on the west, afternoon-sun side of the canopy, and the reference weather station sat about 500 m away at the same elevation. The gap between those two measurements is the entire reason the paper exists: sun-exposed berries can run 12–15 °C above ambient, which is the difference between a comfortable afternoon and sunburn territory near 40 °C.
+
+The model is deliberately small. Two stacked LSTM layers (128 then 64 units) encode the 288-step history into a sequence of hidden states. A feed-forward attention layer scores each of those 288 states, softmaxes the scores into weights, and returns their weighted sum as a single context vector. A dense layer of 96 units with dropout 0.2 maps that vector to 288 output values:
+
+```text
+h_1 ... h_288   = stacked LSTM( x_1 ... x_288 )
+e_t             = v^T · tanh( W · h_t + b )          per timestep score
+alpha_t         = softmax( e_t )                      weights over 288 steps
+z               = Σ alpha_t · h_t                     one context vector
+y_1 ... y_288   = Dense_96 → Dense_288 ( z )
+```
+
+That is the whole architecture. It is not a transformer, has no query–key attention, and does not decode autoregressively — a single forward pass emits the entire 72-hour trajectory. The attention mechanism follows the feed-forward formulation introduced for long-term memory problems by [Raffel and Ellis (2015)](https://arxiv.org/abs/1512.08756), and the practical consequence is the one the paper cares about: the model can weight, say, the onset of a warming trend in the input window more heavily than a quiet overnight stretch.
+
+### Why the small parameter gap makes the comparison a clean ablation
+
+Most architecture comparisons in applied papers are confounded: the proposed model has more layers, more width, and more data than the baseline, and the headline gain cannot be attributed to any one design choice. Here it can. The LSTM and FAM-LSTM rows in the results tables share an identical recurrent backbone; the only difference is the attention module, 2,113 parameters, roughly a 1.4% increase. When FAM-LSTM reports a lower MAE, the attention layer is the only available explanation. Whether that survives a different seed set is a separate question — the paper answers it with five seeds and a Diebold–Mariano test rather than a single run.
+
+The baseline family is also sensible for the task. Random forest gets flattened windows, so it can regress on the same features but carries no explicit temporal state; that is exactly the weakness the reported RF errors exhibit, roughly 2.4 °C MAE at long horizons versus 1.7 °C for FAM-LSTM.
+
+## Which inputs buy which accuracy?
+
+The paper's most useful contribution is not the attention module. It is the controlled comparison between two weather sources for the same target, the same architecture family and the same seasons: what does an existing regional weather station cost you relative to sensors inside the block?
+
+| Forecast horizon | Open-field FAM-LSTM MAE | In-vineyard FAM-LSTM MAE | Reported MAE reduction |
+| --- | --- | --- | --- |
+| t+1 (15 min) | 0.61 ± 0.06 °C | 0.51 ± 0.05 °C | 16.4% |
+| t+4 (1 h) | 0.92 ± 0.06 °C | 1.01 ± 0.09 °C | not reported as a gain |
+| t+24 (6 h) | 1.36 ± 0.12 °C | 1.27 ± 0.10 °C | — |
+| t+48 (12 h) | 1.46 ± 0.12 °C | 1.32 ± 0.08 °C | — |
+| t+96 (24 h) | 1.49 ± 0.08 °C | 1.34 ± 0.12 °C | — |
+| t+192 (48 h) | 1.62 ± 0.15 °C | 1.49 ± 0.10 °C | — |
+| t+288 (72 h) | 1.70 ± 0.10 °C | 1.54 ± 0.11 °C | 9.4% |
+
+*Values are mean ± SD across five seeds, transcribed from Tables 1 and 2 (**reported**). The paper's summary reduction range across horizons is 6.6–16.4%. Note that at the one-hour horizon the in-vineyard model reports a slightly higher MAE than the open-field model while keeping a lower MAPE — a reminder that a single metric at a single horizon is not a trend.*
+
+Read that table carefully and the practical story changes shape. In-vineyard sensing wins, but it does not win by the margin the "12–15 °C above ambient" framing might suggest, because the forecast is anchored to a 72-hour history that already encodes the block's thermal behaviour. An open-field station that has watched the same vineyard for three years is a surprisingly good proxy. The paper's own conclusion says so: a MAPE under 9% at 72 hours "suggests that widely available regional meteorological data can serve as a reasonable surrogate for in-vineyard microclimate inputs when dedicated canopy-level sensors are not installed."
+
+The cost difference is not trivial, though. In-vineyard inputs require air temperature, humidity and soil temperature sensing inside the block — hardware, power, connectivity and maintenance across the season. The open-field inputs come from a public agricultural weather network. For a small or medium vineyard operation, that is the difference between a forecasting deployment and a sensor procurement project.
+
+## Where does the error actually live?
+
+An average MAE hides the only number a grower will act on. Heat-stress intervention is triggered by the daily maximum crossing a threshold, not by the 24-hour mean. The paper splits each forecast day into a peak zone (the timestamp of the observed daily maximum), a daytime window (11:00–17:45) and a night/morning window (18:00–10:45), and reports errors per zone.
+
+| Forecast period | Zone | Open-field MAE | In-vineyard MAE | Peak improvement |
+| --- | --- | --- | --- | --- |
+| 0–24 h | Peak (daily max) | 1.62 ± 0.10 °C | 1.16 ± 0.08 °C | 28.4% |
+| 0–24 h | Daytime 11:00–17:45 | 1.64 ± 0.12 °C | 1.22 ± 0.07 °C | — |
+| 0–24 h | Night/morning | 0.86 ± 0.06 °C | 0.55 ± 0.04 °C | — |
+| 24–48 h | Peak (daily max) | 1.70 ± 0.15 °C | 1.35 ± 0.12 °C | — |
+| 48–72 h | Peak (daily max) | 2.06 ± 0.23 °C | 1.58 ± 0.19 °C | — |
+
+*Transcribed from Tables 3 and 4 (**reported**). The paper's stated in-vineyard improvement across horizons is 21–28%.*
+
+Three things fall out of that table. First, overnight forecasting is essentially solved for this purpose: 0.86 °C open-field error in the first day, and berry temperature at night is governed by longwave cooling, a comparatively smooth signal. Second, the daytime window carries roughly double the night error, because that is when solar radiation, wind and turbulent exchange move together and when a reference station's view of the world diverges most from a fruit in the canopy. Third, the peak error grows with horizon: 1.62 → 1.70 → 2.06 °C open-field, 1.16 → 1.35 → 1.58 °C in-vineyard.
+
+The paper is honest about the consequence. Peak error "remained within approximately 2 °C at the 72-h forecast horizon, which is comparable to the air temperature forecast errors reported for the National Blend of Models and NWP models." That supports advance alerting. It also explicitly says further improvement is needed for "real-time precision heat-stress mitigation, where accurate identification of critical temperature thresholds is essential for timely activation of cooling systems." A 2 °C band around a 35 °C threshold is the difference between cooling at noon and cooling at 14:00.
+
+The systematic failure mode visible in the paper's example traces is an underprediction of daytime peaks with open-field inputs — the model regresses toward the station's smoother diurnal curve. In-vineyard inputs reduce that bias substantially but, per the authors, do not eliminate it. Anyone building an alert on top of this should therefore treat the forecast peak as a lower envelope, not an unbiased estimate, and set the trigger threshold below the physiological limit accordingly.
+
+> The air temperature is what the weather station reports; the berry temperature is what the fruit experiences. A forecast that closes that gap, even with 1.5 °C of error, is more actionable than a perfect air-temperature forecast.
+
+## Is the validation honest?
+
+Mostly yes, and the parts that are not are stated in the paper rather than discovered by a reviewer. Four design choices carry the claim:
+
+1. **Season-separated testing.** 2023 and 2024 windows train and validate; the 2025 season is reserved exclusively for testing (2,401 windows). That is a forecast-the-future structure, not a random split, and it is the only split that supports a claim about next season.
+2. **Chronological validation.** The most recent 15% of the 4,802 training windows are held out in time order, so early stopping never sees a future window that leaked backward.
+3. **Five seeds and a formal test.** Every deep model is trained across seeds 0–4 and reported as mean ± SD. Diebold–Mariano compares LSTM and FAM-LSTM forecast-by-forecast in place of eyeballing means — the standard test of equal predictive accuracy from [Diebold and Mariano (1995)](https://doi.org/10.1080/07350015.1995.10524599).
+4. **A stated single-site limitation.** One cultivar (Chardonnay), one block, three seasons, and no in-vineyard wind measurement because the authors judged the additional hardware cost unjustified. The paper says all of this in §3.6 rather than burying it.
+
+Two weaknesses deserve equal space. The first is that "in-vineyard versus open-field" is a comparison of two *feature sets*, not two sensing locations with all else equal: the in-vineyard model gains soil temperature and loses solar radiation and wind speed, because those were not measured in the block. When the in-vineyard model wins, some of the gain is better local temperature and humidity, and some is the substitution of one information channel for another. The correlation analysis (§3.1) suggests the local air temperature dominates, but a clean location experiment would hold the variables fixed.
+
+The second is the reported timing figures: ~7 ms inference, ~27 ms per training iteration, ~1.9 MB on disk. These are plausible for a 156k-parameter model on the stated hardware, but they are one machine and not a deployment envelope. A Raspberry Pi or an edge gateway on the vineyard will be slower by an order of magnitude, which still leaves inference far below the 15-minute sampling interval — the authors make exactly that argument, and it is the right frame.
+
+## What the public code adds — and what it leaves out
+
+The data-availability statement points to [github.com/Khot-PrecisionAg/Grape-Heatstress-Forecasting](https://github.com/Khot-PrecisionAg/Grape-Heatstress-Forecasting), an MIT-licensed repository with the full pipeline in roughly 700 lines of Python. Reading it clarifies several details the paper's prose compresses.
+
+**The attention layer is exactly the paper's equation.** `FeedForwardAttention` applies a tanh dense layer of width 32, projects to a single score per timestep, softmaxes over the time axis, and returns the weighted sum. It is the same object described in §2.5.2, not a wrapper around Keras's built-in attention.
+
+**Leakage controls are real.** The min–max scalers are fit on the training split only, the IQR outlier bounds are computed from training seasons only, and the correlation-based feature screen is evaluated on training seasons only. `config.yaml` sets `val_fraction: 0.15` and takes the most recent windows, matching the paper.
+
+**Two evaluation details are not in the repository.** There is no Diebold–Mariano implementation — `requirements.txt` lists `statsmodels`, but nothing in `src/` computes the test statistic. And `mape()` divides by the observed value with no zero guard, which matters for temperatures near 0 °C and would raise or return an enormous value on any window crossing freezing. The reported MAPE values are consistent with a season that stays well above zero, so this is a robustness gap rather than a defect in the published numbers.
+
+**The run artefacts are absent.** The tree contains `.gitkeep` placeholders for `outputs/models`, `outputs/predictions` and `outputs/results`, and the six source CSVs are not shipped. The README is precise about this — the dataset is available on request — but it means the shipped code is a recipe, not a result. You can audit how the numbers were produced; you cannot recompute them without writing to the authors.
+
+## Reproduction playbook (proposed, not executed)
+
+None of this was run for this article. It is the sequence I would follow, in increasing order of required access.
+
+1. **Freeze the artefacts.** Pin the paper DOI, the repository at `1b712f2`, and the config file. Check the licence split before deploying anything: MIT code, CC BY 4.0 article, dataset by request.
+2. **Smoke-test the pipeline on synthetic data.** Generate a two-season CSV with the expected column names and a plausible diurnal cycle, run `preprocessing.py`, then `train.py --model fam_lstm --scenario IW --seed 0` for a few epochs. This verifies the windowing, scaling and model-build path without the real data. Record shapes at every stage — `sequence_utils.py` prints them.
+3. **Re-implement the two missing evaluation steps.** Add the Diebold–Mariano statistic over per-window squared-error differentials, and a MAPE guard (mask or floor near-zero observed values). Confirm that on the filtered test arrays the reported horizon metrics are reproducible in form before trusting any number you compute yourself.
+4. **Request the data and re-run one cell.** The cheapest decisive check is a single cell: FAM-LSTM, in-vineyard, seed 0, t+288. If the reported 1.54 °C sits inside your five-seed distribution, the table is credible; if it does not, inspect feature selection order and the smoothing filter first, because those are the two places the pipeline is most sensitive to implementation detail.
+5. **Test transfer before believing the deployment story.** The paper's limitation section is explicit that cross-cultivar and cross-region performance is unknown. Any operational decision should be preceded by a held-out-block or held-out-year test in the region you actually farm.
+
+## Pre-publication audit
+
+- [x] The lead answers the actual question in 40–60 words.
+- [x] Sources support the mechanism, the quoted wording and the strongest conclusions (full text inspected 2026-12-06; repository inspected at `1b712f2`).
+- [x] Every number is labelled **reported**; nothing here was independently measured.
+- [x] The playbook is labelled proposed and was not executed.
+- [x] Rights and access boundaries are stated (CC BY 4.0, MIT, data by request).
+- [x] No custom figure components; tables are transcribed with locators.
+- [x] Five real FAQ entries, answered in the body above.
+- [x] Verdict names a use case, a rejection condition and the remaining uncertainty.
+
+## Verdict
+
+**Use this design when** you need advance warning rather than instantaneous control. A 72-hour, 15-minute-resolution berry-temperature forecast with roughly 1.5 °C error at long horizons and under a degree overnight is enough to schedule water, labour and shade, and to move evaporative cooling from reactive to planned. The attention module is cheap, auditable, and worth the 2,113 parameters. If you already subscribe to a regional agricultural weather network, start there: the open-field configuration reports 1.70 °C at 72 hours without new hardware.
+
+**Do not use it as a closed-loop controller** on current evidence. The paper does not test integration with cooling hardware, the peak error of 1.58–2.06 °C is wide relative to the threshold decisions an automated system would make, and the model has never seen a second cultivar, block or region. It is a forecasting component, not a mitigation system, and the authors say so.
+
+**The next evidence that would move this forward:** a location-controlled comparison that fixes the input variable set across open-field and in-vineyard sensing, a multi-cultivar transfer test using the transfer-learning path the paper proposes, and an integration trial where the forecast drives the existing fogging or evaporative-cooling hardware the same group has already published on.
+
+For how this site reviews papers, see the [about page](/about), read the [HEART-Net review](/blog/heart-net-architecture-benchmarks-edge-evidence) for a similar evidence-boundary format, browse the [writing archive](/blog), or search by topic under [#precision-agriculture](/tags/precision-agriculture).
+
+## References
+
+1. **Gorthi, S., Divyanth, L. G., Bhalekar, D. G., Keller, M., & Khot, L. R. (2026).** *Multi-step forecasting of grape berry temperature based on LSTM model with feed-forward attention.* Computers and Electronics in Agriculture, Vol. 258, Part B, article 112603. DOI: [10.1016/j.compag.2026.112603](https://doi.org/10.1016/j.compag.2026.112603) (open access, CC BY 4.0). All tables, equations and quotations in this article are from this text.
+2. **Companion code (MIT).** [github.com/Khot-PrecisionAg/Grape-Heatstress-Forecasting](https://github.com/Khot-PrecisionAg/Grape-Heatstress-Forecasting), inspected at [`1b712f2`](https://github.com/Khot-PrecisionAg/Grape-Heatstress-Forecasting/tree/1b712f2c6f379e22cdf952350d8f5faf18c8c435) (initial commit, 2026-09-28): `config.yaml`, preprocessing, windowing, metrics and the five model builders.
+3. **Diebold, F. X., & Mariano, R. S. (1995).** *Comparing Predictive Accuracy.* Journal of Business & Economic Statistics, 13(3), 253–263. DOI: [10.1080/07350015.1995.10524599](https://doi.org/10.1080/07350015.1995.10524599).
+4. **Raffel, C., & Ellis, D. P. W. (2016).** *Feed-Forward Networks with Attention Can Solve Some Long-Term Memory Problems.* [arXiv:1512.08756](https://arxiv.org/abs/1512.08756) — the feed-forward attention formulation the paper cites.
+5. **Spayd, S. E., Tarara, J. M., Mee, D. L., & Ferguson, J. C. (2002).** *Separation of Sunlight and Temperature Effects on the Composition of Vitis vinifera cv. Merlot Berries.* American Journal of Enology and Viticulture, 53(3), 171–182. DOI: [10.5344/ajev.2002.53.3.171](https://doi.org/10.5344/ajev.2002.53.3.171) — the source for sun-exposed berries running well above ambient.
+
+### Citation (BibTeX)
+
+```bibtex
+@article{gorthi2026berrytemp,
+  title   = {Multi-step forecasting of grape berry temperature based on LSTM model with feed-forward attention},
+  author  = {Gorthi, Srikanth and Divyanth, L. G. and Bhalekar, Dattatray G. and Keller, Markus and Khot, Lav R.},
+  journal = {Computers and Electronics in Agriculture},
+  volume  = {258},
+  pages   = {112603},
+  year    = {2026},
+  doi     = {10.1016/j.compag.2026.112603},
+  note    = {Open access under CC BY 4.0}
+}
+```

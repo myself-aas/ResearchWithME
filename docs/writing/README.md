@@ -13,7 +13,9 @@ remain unchanged. No merge or separate production-deploy command is part of this
 - `sources/technical-deep-dive-template.supplied.md`: verbatim supplied template manuscript.
 - `revision-manifest.json`: unchanged baseline `939903c` publication/figure inventory and source SHA-256 hashes.
 - `publication-manifest.json`: explicit publication authorization and the 17 cover paths, descriptions, dimensions and creation methods.
-- `covers/*.svg`: editable source for seven custom vector covers. The other ten covers are AI-generated conceptual illustrations, not product screenshots or evidence. All 17 deployed covers are 1200×675 WebP files under 150 KB each. The image-generation tool reached its ten-image turn limit; the remaining seven were drawn as custom vector illustrations rather than omitted.
+- `covers/*.svg`: retained editable sources for seven covers that were originally drawn as custom vector illustrations. All 17 deployed cover images are now AI-generated conceptual illustrations rendered to 1200×675 WebP files under 150 KB each; none are product screenshots or evidence. The SVGs are kept as design reference and are no longer the shipped artwork.
+- `cover-prompts.md`: the per-post generation prompt for each cover, written by reading the deployed image so the subject is preserved. Re-run from this file rather than from the post title.
+- `3d-cover-system.md`: the current locked 3D pipeline. All 20 covers are now single-hero 3D studio renders on one ivory backdrop, built from a verbatim LOCK block, a per-post SUBJECT slot and a verbatim NEGATIVE block, so the set reads as one shoot. Supersedes the mixed-family art described above. `cover-prompts.md` records the earlier mixed-treatment pass and is no longer the shipped direction.
 - `../../templates/TECHNICAL_DEEP_DIVE_POST.mdx.tmpl`: runtime-compatible authoring scaffold.
 - `../../content/README.md`: scaffold invocation and publication workflow.
 
@@ -91,3 +93,4 @@ The benchmark is public specifically as a hypothetical worked example; the tooli
 article is a published working note with its unfinished scope visible. Publication
 approval does not change the evidence boundaries above. Existing dependency/security
 and full-v4.1 compliance limitations are not resolved by this content release.
+- `3d-video-system.md`: the locked explainer-short pipeline. Every deployed cover now has a 5 s, 1920×1080, 30 fps silent clip built from frozen FRAME/MOTION/TYPE blocks plus one SCENE slot, rendered by `videos/3d-shorts/build-shorts.mjs` and embedded after each post's lead paragraph. Certified offline by `test/explainer-shorts.test.ts`.
