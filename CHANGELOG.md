@@ -5,6 +5,20 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **All 20 editorial covers rebuilt as a single 3D studio set.** The mixed
+  treatments (clay diorama, flat line, dark engraving, still life) are replaced
+  by one locked render language: a single hero object on a seamless ivory
+  backdrop, three-point softbox key at 45 degrees upper-left, matte clay and
+  soft-touch resin, a six-colour palette, and a 22-degree isometric camera.
+  Uniformity is structural rather than hoped for — every prompt is a verbatim
+  LOCK block plus a per-post SUBJECT slot plus a verbatim NEGATIVE block, all
+  twenty generated from one source file, so the blocks cannot drift. The three
+  previously near-black covers (heart-net, grape-berry, walnut) move onto the
+  same ivory ground as the rest. Largest cover 80.0 KB, all 1200×675 WebP, 20
+  distinct hashes. `docs/writing/3d-cover-system.md` documents the reusable
+  template, the advanced techniques and all 20 subject slots.
+
 ### Fixed
 - **Production outage (2026-12-04): the live site served a full-screen error
   boundary instead of the app.** The Cloudflare dashboard build bundles the

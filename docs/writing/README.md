@@ -15,6 +15,7 @@ remain unchanged. No merge or separate production-deploy command is part of this
 - `publication-manifest.json`: explicit publication authorization and the 17 cover paths, descriptions, dimensions and creation methods.
 - `covers/*.svg`: retained editable sources for seven covers that were originally drawn as custom vector illustrations. All 17 deployed cover images are now AI-generated conceptual illustrations rendered to 1200×675 WebP files under 150 KB each; none are product screenshots or evidence. The SVGs are kept as design reference and are no longer the shipped artwork.
 - `cover-prompts.md`: the per-post generation prompt for each cover, written by reading the deployed image so the subject is preserved. Re-run from this file rather than from the post title.
+- `3d-cover-system.md`: the current locked 3D pipeline. All 20 covers are now single-hero 3D studio renders on one ivory backdrop, built from a verbatim LOCK block, a per-post SUBJECT slot and a verbatim NEGATIVE block, so the set reads as one shoot. Supersedes the mixed-family art described above. `cover-prompts.md` records the earlier mixed-treatment pass and is no longer the shipped direction.
 - `../../templates/TECHNICAL_DEEP_DIVE_POST.mdx.tmpl`: runtime-compatible authoring scaffold.
 - `../../content/README.md`: scaffold invocation and publication workflow.
 

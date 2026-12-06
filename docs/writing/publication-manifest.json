@@ -9,7 +9,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 64556
+      "bytes": 64176
     },
     {
       "slug": "apache-superset-review-before-you-self-host",
@@ -18,7 +18,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 87488
+      "bytes": 48142
     },
     {
       "slug": "gta6-emulator-review-verify-the-claim",
@@ -27,7 +27,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 142246
+      "bytes": 47986
     },
     {
       "slug": "n8n-review-before-you-automate",
@@ -36,7 +36,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 44254
+      "bytes": 30452
     },
     {
       "slug": "nats-jetstream-review-before-you-ship",
@@ -45,7 +45,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 57922
+      "bytes": 45590
     },
     {
       "slug": "notes-from-a-year-of-public-reading",
@@ -54,7 +54,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 101546
+      "bytes": 76092
     },
     {
       "slug": "owasp-wstg-review-how-to-test",
@@ -63,7 +63,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 53304
+      "bytes": 58366
     },
     {
       "slug": "perspective-api-review-before-you-moderate",
@@ -72,7 +72,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 79086
+      "bytes": 61550
     },
     {
       "slug": "plane-review-before-you-migrate",
@@ -81,7 +81,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 51838
+      "bytes": 39604
     },
     {
       "slug": "polars-review-before-you-switch",
@@ -90,7 +90,7 @@
       "method": "ai-generated",
       "width": 1200,
       "height": 675,
-      "bytes": 54160
+      "bytes": 38980
     },
     {
       "slug": "posthog-review-before-you-self-host",
@@ -100,7 +100,7 @@
       "source": "covers/posthog.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 19702
+      "bytes": 28556
     },
     {
       "slug": "read-a-repository-before-you-run-it",
@@ -110,7 +110,7 @@
       "source": "covers/readrepo.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 23118
+      "bytes": 38726
     },
     {
       "slug": "reproducing-a-benchmark-that-did-not-survive",
@@ -120,7 +120,7 @@
       "source": "covers/benchmark.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 20610
+      "bytes": 28560
     },
     {
       "slug": "rustdesk-review-before-you-deploy",
@@ -130,7 +130,7 @@
       "source": "covers/rustdesk.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 11290
+      "bytes": 33610
     },
     {
       "slug": "svelte-review-before-you-migrate",
@@ -140,7 +140,7 @@
       "source": "covers/svelte.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 12876
+      "bytes": 33314
     },
     {
       "slug": "tooling-notes-for-a-research-kit",
@@ -150,7 +150,7 @@
       "source": "covers/tooling.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 10110
+      "bytes": 24376
     },
     {
       "slug": "what-a-p-value-does-not-tell-you",
@@ -160,7 +160,7 @@
       "source": "covers/pvalue.svg",
       "width": 1200,
       "height": 675,
-      "bytes": 15174
+      "bytes": 24640
     }
   ]
 }
