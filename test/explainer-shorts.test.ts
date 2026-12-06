@@ -39,7 +39,7 @@ function mp4Brand(box: Buffer): string {
 }
 
 describe('3D explainer shorts', () => {
-  it('ships exactly one clip per deployed cover', () => {
+  it('ships exactly one three-scene clip per deployed cover', () => {
     const clips = readdirSync(VIDEOS)
       .filter((f) => f.endsWith('.mp4'))
       .map((f) => f.replace(/\.mp4$/, ''))
@@ -47,19 +47,25 @@ describe('3D explainer shorts', () => {
     expect(clips).toEqual(covers.map(slugFor));
   });
 
-  it('keeps every clip a real, self-contained H.264 MP4 of sane weight', () => {
+  it('keeps every clip a real, self-contained 18 s H.264 MP4 of sane weight', () => {
     const hashes = new Set<string>();
     for (const cover of covers) {
       const path = `${VIDEOS}/${slugFor(cover)}.mp4`;
       const bytes = readFileSync(path);
       expect(bytes.byteLength, path).toBeGreaterThan(10_000);
-      expect(bytes.byteLength, `${path} is unexpectedly heavy`).toBeLessThan(600_000);
+      expect(bytes.byteLength, `${path} is unexpectedly heavy`).toBeLessThan(700_000);
       expect(mp4Brand(bytes)).toBe('isom');
       // moov before mdat => the clip starts without a full download.
       expect(bytes.indexOf('moov'), `${path} missing moov`).toBeGreaterThan(-1);
       expect(bytes.indexOf('moov'), `${path} is not faststart`).toBeLessThan(
         bytes.indexOf('mdat'),
       );
+      // mvhd carries timescale + duration; assert the 18 s three-scene contract.
+      const mvhd = bytes.indexOf('mvhd');
+      expect(mvhd, `${path} missing mvhd`).toBeGreaterThan(-1);
+      const timescale = bytes.readUInt32BE(mvhd + 16);
+      const duration = bytes.readUInt32BE(mvhd + 20);
+      expect(Math.round(duration / timescale), `${path} duration drifted`).toBe(18);
       hashes.add(createHash('sha256').update(bytes).digest('hex'));
     }
     expect(hashes.size).toBe(covers.length);

@@ -21,11 +21,27 @@ a **frozen FRAME block**, a **frozen MOTION block**, a **frozen TYPE block**, an
 The frame and motion blocks are *code*, not prose, so they cannot drift. That is the difference
 between a set that looks related and a set that looks deliberate.
 
+## Scene contract
+
+Three scenes, one clip, 18 s total. The scene list is frozen; only the plate,
+headline, body and optical treatment vary per post.
+
+| # | id | length | shows | text source |
+| --- | --- | --- | --- | --- |
+| 1 | `cover` | 5 s | the post cover, drifting, with the headline typeset beside it | frontmatter `title` |
+| 2 | `claim` | 7 s | full-width card holding the headline and a serif body | frontmatter `description` |
+| 3 | `verdict` | 6 s | type-only close on the ivory ground | `## Verdict` paragraph, sentence-clipped |
+
+**Every word on screen comes from the post.** The title, the authored
+`description`, and the author's own Verdict paragraph. Nothing is generated,
+summarised or paraphrased. An explainer that invents a claim is worse than no
+explainer, and this pipeline cannot do it by construction.
+
 ## Block 1 — FRAME (frozen)
 
 ```
 canvas     1920 × 1080, 16:9, 30 fps
-duration   5.0 s  (150 frames) — scene token `citation-end-card`
+duration   18.0 s (540 frames) — cover 5 s + claim 7 s + verdict 6 s
 safe zone  all critical content inside the central 80%;
            nothing but backdrop within 60 px of any edge
 ground     seamless warm ivory #F2EDE4, no horizon, no vignette
@@ -38,14 +54,20 @@ grid       cover plate occupies x∈[232,984]; text column x∈[1064,1688]
 Exactly three moves, in this order. No cuts, no transitions, no camera shake.
 
 ```
-1  plate     scale 1.000 → 1.022 over 0–150 f, easing cubic-bezier(0.2, 0, 0, 1)
+1  plate     scale 1.000 → 1.022 across scene 1, easing cubic-bezier(0.2, 0, 0, 1)
 2  shadow    opacity 0.14 → 0.10, same curve, same span
-3  sweep     a 220 px soft highlight, 8 % ivory at peak, crosses the plate
-             left→right over 30–105 f, then holds off-frame
+3  sweep     one 220 px soft highlight per scene, 8 % ivory at peak, crossing
+             over the scene's 20 %–70 % window, then holding off-frame
+4  dissolve  cross-dissolve into each new scene, 0.48 s (14 f), ease-in
 ```
 
-Everything else is static. The restraint is the identity: a viewer should be able to play any two
-clips side by side and see the same breath.
+Everything else is static. The restraint is the identity: a viewer should be
+able to play any two clips side by side and see the same breath. One sweep per
+scene — never a loop — is what separates an editorial beat from a loading state.
+
+The dissolve reuses the contract's own scene-transition value,
+`motion.video.transitions.scene = 0.48s` in `tokens.video.json`, so it is
+derived rather than invented.
 
 ## Block 3 — TYPE (frozen)
 
@@ -64,11 +86,32 @@ keeps the art reusable and the typography editable.
 ## Block 4 — SCENE slot (the only per-post variation)
 
 ```
-plate      the post's deployed 1200 × 675 cover WebP, scaled to 752 × 423 and
-           clipped to a 24 px radius, sitting on a soft elliptical contact shadow
-headline   ≤ 90 characters, sentence case, verbatim from the post title
-eyebrow    the post's primary tag, uppercased
+plate        the post's deployed 1200 × 675 cover, re-encoded to PNG at 2×
+             (1504 × 846) because librsvg cannot decode WebP, clipped to a 24 px
+             radius on a soft elliptical contact shadow
+headline     verbatim frontmatter `title`; scene 1 fits it in the 624 px text
+             column at 4 lines max, scene 2 at 3 lines in the card
+description  verbatim frontmatter `description`, 137–274 chars across the set
+verdict      the `## Verdict` paragraph, stripped of markdown, links, and
+             trailing page furniture, then clipped at a sentence boundary to
+             ≤ 300 chars with an ellipsis
+eyebrow      the post's primary tag, uppercased
 ```
+
+### Auto-fit law
+
+Fixed measure, fixed line cap, size steps down. Never wrap-then-overflow:
+
+| element | chars/line | max lines | size | floor |
+| --- | --- | --- | --- | --- |
+| scene 1 headline | 22 | 4 | 56 | 40 |
+| scene 2 headline | 40 | 3 | 60 | 42 |
+| scene 2 body | 68 | 8 | 38 | 26 |
+| scene 3 verdict | 52 | 6 | 54 | 30 |
+
+A hard character cut leaves a dangling clause, so long verdicts are clipped at
+a sentence boundary and terminated with an ellipsis. Three posts carry
+1,300–1,460-character verdicts; without this step scene 3 overflows the frame.
 
 ## Step-by-step execution
 
@@ -83,15 +126,16 @@ eyebrow    the post's primary tag, uppercased
    `-r 30 -f image2pipe -s 1920x1080 -vcodec png -i - -c:v libx264 -pix_fmt yuv420p -crf 23
    -movflags +faststart`. No browser, no network. See **Environment**.
 5. **Emit a poster.** The cover WebP is the poster — never generate a second still.
-6. **Wire the embed.** `<Video src="/videos/<slug>.mp4" poster="/images/covers/<slug>.webp"
+6. **Render the set.** `npm run video:explainer`. Roughly 20 s per clip, 540 frames each.
+7. **Wire the embed.** `<Video src="/videos/<slug>.mp4" poster="/images/covers/<slug>.webp"
    caption="…" title="…" />` immediately after the post's lead paragraph. The `Video` component
    already exists in `components/mdx/mdx-components.tsx` and reads the landscape-HD default from
    the generated token contract.
-7. **Respect the publication lock.** Posts with `changed: false` in
+8. **Respect the publication lock.** Posts with `changed: false` in
    `docs/writing/revision-manifest.json` are SHA-256 pinned. Embedding into them requires
    flipping `changed` to `true` and recording a new `beforeSha256`. Decide this deliberately;
    it weakens the "source preserved byte-for-byte" guarantee for those posts.
-8. **Gate.** `vitest run` → `npm run build` → `npm run check:site`. Confirm the videos land in
+9. **Gate.** `vitest run` → `npm run build` → `npm run check:site`. Confirm the videos land in
    `public/videos/` and are served, and that total added weight stays sane.
 
 ## Advanced techniques that actually move the result

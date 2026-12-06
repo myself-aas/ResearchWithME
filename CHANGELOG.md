@@ -21,6 +21,17 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ordering, weight and per-post embed placement offline.
 
 ### Changed
+- **Explainer shorts extended to three scenes (18 s).** The 5 s single-scene
+  clips are replaced by an 18-second explainer per post: cover plus headline
+  (5 s), a full-width claim card carrying the headline and the post's authored
+  description (7 s), and a type-only close carrying the post's own Verdict
+  paragraph, clipped at a sentence boundary (6 s). Scenes cross-dissolve on the
+  contract's own 0.48 s scene-transition token. Every word on screen is lifted
+  from the post — title, description, Verdict — so the pipeline cannot invent a
+  claim; the three posts with 1,300–1,460-character verdicts are clipped with an
+  ellipsis rather than overflowing the frame. Auto-fit is now a documented law
+  (fixed measure, fixed line cap, size steps down). 244–419 KB per clip,
+  6.04 MB total. Render with `npm run video:explainer`.
 - **All 20 editorial covers rebuilt as a single 3D studio set.** The mixed
   treatments (clay diorama, flat line, dark engraving, still life) are replaced
   by one locked render language: a single hero object on a seamless ivory
