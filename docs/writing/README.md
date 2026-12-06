@@ -13,7 +13,8 @@ remain unchanged. No merge or separate production-deploy command is part of this
 - `sources/technical-deep-dive-template.supplied.md`: verbatim supplied template manuscript.
 - `revision-manifest.json`: unchanged baseline `939903c` publication/figure inventory and source SHA-256 hashes.
 - `publication-manifest.json`: explicit publication authorization and the 17 cover paths, descriptions, dimensions and creation methods.
-- `covers/*.svg`: editable source for seven custom vector covers. The other ten covers are AI-generated conceptual illustrations, not product screenshots or evidence. All 17 deployed covers are 1200×675 WebP files under 150 KB each. The image-generation tool reached its ten-image turn limit; the remaining seven were drawn as custom vector illustrations rather than omitted.
+- `covers/*.svg`: retained editable sources for seven covers that were originally drawn as custom vector illustrations. All 17 deployed cover images are now AI-generated conceptual illustrations rendered to 1200×675 WebP files under 150 KB each; none are product screenshots or evidence. The SVGs are kept as design reference and are no longer the shipped artwork.
+- `cover-prompts.md`: the per-post generation prompt for each cover, written by reading the deployed image so the subject is preserved. Re-run from this file rather than from the post title.
 - `../../templates/TECHNICAL_DEEP_DIVE_POST.mdx.tmpl`: runtime-compatible authoring scaffold.
 - `../../content/README.md`: scaffold invocation and publication workflow.
 

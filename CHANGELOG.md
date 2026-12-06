@@ -33,6 +33,19 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `66e7292` (what `v6` resolves to), matching the repo-wide convention
   (PRs #54, #55).
 
+### Changed
+- **All 20 editorial covers regenerated to match each post's existing
+  subject.** Each prompt was written by reading the deployed WebP first, so
+  the artwork keeps its original subject rather than converging on one house
+  style; the set still reads as four treatments (clay diorama, flat line,
+  dark engraving, photoreal still life). Every cover remains 1200×675 WebP
+  under 150 KB (largest 142.3 KB). The seven covers that were hand-drawn
+  vectors now ship as rendered illustrations; their SVG sources are retained
+  in `docs/writing/covers/` as design reference. `publication-manifest.json`
+  records the refreshed byte counts, and `docs/writing/cover-prompts.md` now
+  holds the per-post prompt so the set can be reproduced without the original
+  conversation.
+
 ### Added
 - **Two precision-agriculture source reviews.** Both follow the technical
   deep-dive template with an evidence-boundary callout, quick-spec, claim
