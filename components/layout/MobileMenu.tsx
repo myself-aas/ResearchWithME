@@ -128,6 +128,7 @@ function MenuItemLink({
     <Link
       ref={linkRef}
       href={item.href}
+      prefetch={false}
       onClick={onNavigate}
       {...(item.external ? { target: '_blank', rel: 'noreferrer noopener' } : {})}
       {...(active ? { 'aria-current': 'page' as const } : {})}

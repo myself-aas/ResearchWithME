@@ -41,16 +41,24 @@ export default function SiteFooter() {
               {section.title}
             </h2>
             <ul className="mt-3 space-y-1">
-              {section.items.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="inline-flex min-h-11 items-center font-sans text-sm text-ink-secondary underline-offset-4 transition-colors duration-200 ease-standard hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+              {section.items.map((item) => {
+                const isMachineFile = item.href.endsWith('.xml') || item.href.endsWith('.txt');
+                const linkClass =
+                  'inline-flex min-h-11 items-center font-sans text-sm text-ink-secondary underline-offset-4 transition-colors duration-200 ease-standard hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none';
+                return (
+                  <li key={item.href}>
+                    {isMachineFile ? (
+                      <a href={item.href} className={linkClass}>
+                        {item.label}
+                      </a>
+                    ) : (
+                      <Link href={item.href} prefetch={false} className={linkClass}>
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </nav>
         ))}

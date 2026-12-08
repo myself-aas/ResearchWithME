@@ -81,10 +81,10 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       </div>
       <noscript>
         <nav aria-label="Navigation without JavaScript" className="r-noscript-nav">
-          {NAV.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-          <Link href="/assistant">Assistant</Link>
-          <Link href="/about">About</Link>
-          <Link href="/contact">Contact</Link>
+          {NAV.map(item => <Link key={item.href} href={item.href} prefetch={false}>{item.label}</Link>)}
+          <Link href="/assistant" prefetch={false}>Assistant</Link>
+          <Link href="/about" prefetch={false}>About</Link>
+          <Link href="/contact" prefetch={false}>Contact</Link>
         </nav>
       </noscript>
     </header>

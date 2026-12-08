@@ -115,6 +115,7 @@ export default async function TagPage({ params }: TagPageProps) {
                 <li key={related.slug}>
                   <Link
                     href={`/tags/${related.slug}`}
+                    prefetch={false}
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-xs text-ink transition-colors hover:border-brand hover:text-brand-text"
                   >
                     <span>#{related.tag}</span>

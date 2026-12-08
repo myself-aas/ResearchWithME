@@ -53,7 +53,7 @@ export default function AssistantPage() {
         <header className="r-slot r-slot-section-head r-flow">
           <nav aria-label="Breadcrumb">
             <p className="r-meta r-muted">
-              <Link href="/" className="r-row-link">Home</Link> / <span aria-current="page">Assistant</span>
+              <Link href="/" prefetch={false} className="r-row-link">Home</Link> / <span aria-current="page">Assistant</span>
             </p>
           </nav>
           <h1 className="r-h1">
@@ -64,6 +64,7 @@ export default function AssistantPage() {
             against the same build-time index that powers{' '}
             <Link
               href="/search"
+              prefetch={false}
               className="r-row-link"
             >
               Search
@@ -138,6 +139,7 @@ export default function AssistantPage() {
             sources in{' '}
             <Link
               href="/about"
+              prefetch={false}
               className="r-row-link"
             >
               About
@@ -145,6 +147,7 @@ export default function AssistantPage() {
             , or browse the full{' '}
             <Link
               href="/blog"
+              prefetch={false}
               className="r-row-link"
             >
               archive

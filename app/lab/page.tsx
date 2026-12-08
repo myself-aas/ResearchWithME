@@ -121,6 +121,7 @@ export default function LabPage() {
                       <Link
                         key={slug}
                         href={post.href}
+                        prefetch={false}
                         className="inline-flex min-h-7 items-center rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
                       >
                         {post.title}
@@ -130,6 +131,7 @@ export default function LabPage() {
                   {figure.posts.length > 4 && (
                     <Link
                       href="/blog"
+                      prefetch={false}
                       className="inline-flex min-h-7 items-center px-2 py-0.5 font-mono text-[0.6875rem] text-brand-text underline underline-offset-4"
                     >
                       +{figure.posts.length - 4} more essays

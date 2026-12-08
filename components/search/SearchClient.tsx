@@ -188,6 +188,7 @@ export default function SearchClient({
             <Link
               key={dest.href}
               href={dest.href}
+              prefetch={false}
               {...(dest.external ? { target: '_blank', rel: 'noreferrer noopener' } : {})}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 font-sans text-xs font-medium text-ink-secondary transition-colors duration-200 ease-standard hover:border-brand hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
             >

@@ -45,34 +45,38 @@ export default function NotFound() {
             <Search className="h-4 w-4" aria-hidden="true" />
             Search
           </Link>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link
-                href="/tags"
-                className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3.5 py-1.5 font-sans text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
-              >
-                Topics
-              </Link>
-              <Link
-                href="/lab"
-                className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3.5 py-1.5 font-sans text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
-              >
-                Figure lab
-              </Link>
-              <Link
-                href="/assistant"
-                className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3.5 py-1.5 font-sans text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
-              >
-                Ask the archive
-              </Link>
-              <Link
-                href="/about"
-                className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3.5 py-1.5 font-sans text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
-              >
-                About
-              </Link>
-            </div>
-          </div>
-        </main>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            href="/tags"
+            prefetch={false}
+            className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3.5 py-1.5 font-sans text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
+          >
+            Topics
+          </Link>
+          <Link
+            href="/lab"
+            prefetch={false}
+            className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3.5 py-1.5 font-sans text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
+          >
+            Figure lab
+          </Link>
+          <Link
+            href="/assistant"
+            prefetch={false}
+            className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3.5 py-1.5 font-sans text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
+          >
+            Ask the archive
+          </Link>
+          <Link
+            href="/about"
+            prefetch={false}
+            className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3.5 py-1.5 font-sans text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
+          >
+            About
+          </Link>
+        </div>
+      </main>
       <SiteFooter />
     </div>
   );
