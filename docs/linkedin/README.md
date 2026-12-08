@@ -89,12 +89,30 @@ Every generated entry enforces the craft rules from `linkedin-post-writer`, `lin
 
 ---
 
-## 3. Environment Variables for Optional Live API Publishing
+## 3. GitHub Actions Variables, Secrets & OAuth 2.0 Setup
 
-No secrets are stored in the repository (`AGENTS.md` §17 rule 2). To use `--publish` locally or in GitHub Actions:
+No secrets are stored in the repository (`AGENTS.md` §17 rule 2). Configure credentials in **GitHub → Repository Settings → Secrets and variables → Actions**:
 
-| Variable | Scope | Purpose |
+### GitHub Actions Variables (`vars.*` — non-sensitive configuration)
+
+| Variable | Example / Default | Purpose |
 | --- | --- | --- |
-| `LINKEDIN_ACCESS_TOKEN` | GitHub Actions Secret / local shell env | OAuth 2.0 access token with `w_organization_social` (and `r_organization_social` for comment threads) for an administrator of organization `144133153`. |
-| `LINKEDIN_COMPANY_URN` | Optional variable (defaults to `urn:li:organization:144133153`) | Target LinkedIn Organization URN. |
-| `LINKEDIN_API_VERSION` | Optional variable (defaults to `202604`) | LinkedIn versioned REST API header (`YYYYMM`). |
+| `LINKEDIN_CLIENT_ID` | `86z5eexso9z5rw` | Your LinkedIn Developer App (`reme.`) Client ID, used when exchanging `LINKEDIN_REFRESH_TOKEN`. |
+| `LINKEDIN_COMPANY_URN` | `urn:li:organization:144133153` | Target LinkedIn Company Page URN when `target = company`. |
+| `LINKEDIN_AUTHOR_URN` | *(optional)* `urn:li:organization:144133153`, `urn:li:person:<sub>`, or `member` | Optional explicit author override when `--target` is not specified. |
+| `LINKEDIN_API_VERSION` | `202604` | LinkedIn versioned REST API header (`YYYYMM`). |
+
+### GitHub Actions Secrets (`secrets.*` — encrypted credentials)
+
+| Secret | Required? | Purpose |
+| --- | --- | --- |
+| `LINKEDIN_ACCESS_TOKEN` | Yes (unless refresh-token flow is set) | 60-day (`5,184,000s`) OAuth 2.0 Bearer access token. |
+| `LINKEDIN_CLIENT_SECRET` | Optional (for auto-refresh) | Primary Client Secret from the LinkedIn Developer Portal **Auth** tab. |
+| `LINKEDIN_REFRESH_TOKEN` | Optional (for auto-refresh) | 365-day OAuth 2.0 refresh token (issued for approved Marketing / Community Management apps) so CI automatically rotates expired access tokens without manual intervention. |
+
+### Scope Check: Company Page (`w_organization_social`) vs. Personal Profile (`w_member_social`)
+
+In the LinkedIn Developer Portal (**Products** & **Auth** tabs for app `reme.`):
+1. **Personal Profile Posting (`target: member`):** Works immediately with **Sign In with LinkedIn using OpenID Connect** + **Share on LinkedIn** (`openid`, `profile`, `email`, `w_member_social`). At runtime, `publisher.ts` calls `/v2/userinfo` to resolve `urn:li:person:<sub>` automatically.
+2. **Company Page Posting (`target: company`, `urn:li:organization:144133153`):** Requires enabling the **Community Management API** (or **Advertising API**) product on the LinkedIn app so your token includes `w_organization_social` (plus `r_organization_social` for first-comment threads), and authenticating as a **Super Admin / Content Admin** of organization `144133153`.
+3. **Authorized Redirect URL:** Add `https://www.linkedin.com/developers/tools/oauth/redirect` (for LinkedIn's official OAuth 2.0 Token Generator) or `http://localhost:8787/callback` (for a one-time local 3-legged OAuth exchange) under **Auth → OAuth 2.0 settings → Authorized redirect URLs for your app**.

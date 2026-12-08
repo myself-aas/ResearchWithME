@@ -28,6 +28,7 @@ function parseArgs(argv: readonly string[]) {
   let publish = false;
   let noFirstComment = false;
   let slug: string | undefined;
+  let target: string | undefined;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -39,10 +40,15 @@ function parseArgs(argv: readonly string[]) {
       i += 1;
     } else if (arg.startsWith('--slug=')) {
       slug = arg.slice('--slug='.length);
+    } else if (arg === '--target') {
+      target = argv[i + 1];
+      i += 1;
+    } else if (arg.startsWith('--target=')) {
+      target = arg.slice('--target='.length);
     }
   }
 
-  return { verify, publish, noFirstComment, slug };
+  return { verify, publish, noFirstComment, slug, target };
 }
 
 async function main() {
@@ -90,6 +96,12 @@ async function main() {
     const result = await publishCompanyEntry(entry, {
       dryRun: !args.publish,
       postFirstComment: !args.noFirstComment,
+      authorUrn:
+        args.target === 'member'
+          ? 'member'
+          : args.target === 'company'
+            ? process.env.LINKEDIN_COMPANY_URN
+            : args.target,
     });
 
     console.log(JSON.stringify(result, null, 2));

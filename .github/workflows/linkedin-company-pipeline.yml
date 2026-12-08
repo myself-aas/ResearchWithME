@@ -8,13 +8,21 @@ on:
         required: true
         type: string
       mode:
-        description: 'Execution mode (dry-run prints payload; publish sends to urn:li:organization:144133153)'
+        description: 'Execution mode (dry-run prints payload; publish sends via LinkedIn REST API)'
         required: true
         type: choice
         default: 'dry-run'
         options:
           - dry-run
           - publish
+      target:
+        description: 'Author target: company (urn:li:organization:144133153 via w_organization_social) or member (urn:li:person:<sub> via w_member_social)'
+        required: true
+        type: choice
+        default: 'company'
+        options:
+          - company
+          - member
       post_first_comment:
         description: 'Post the UTM-tracked canonical essay link as the first comment'
         required: true
@@ -30,7 +38,7 @@ permissions:
 
 jobs:
   linkedin-company-dispatch:
-    name: LinkedIn Company Page (${{ inputs.mode }})
+    name: LinkedIn (${{ inputs.mode }} · ${{ inputs.target }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -46,16 +54,25 @@ jobs:
       - name: Verify published content snapshot and LinkedIn pack
         run: npm run content:verify && npm run linkedin:verify
 
-      - name: Preview or publish Company Page entry
+      - name: Preview or publish LinkedIn entry
         env:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_REFRESH_TOKEN: ${{ secrets.LINKEDIN_REFRESH_TOKEN }}
+          LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
+          LINKEDIN_CLIENT_ID: ${{ vars.LINKEDIN_CLIENT_ID }}
           LINKEDIN_COMPANY_URN: ${{ vars.LINKEDIN_COMPANY_URN || 'urn:li:organization:144133153' }}
+          LINKEDIN_AUTHOR_URN: ${{ vars.LINKEDIN_AUTHOR_URN }}
+          LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202604' }}
+          INPUT_SLUG: ${{ inputs.slug }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_TARGET: ${{ inputs.target }}
+          INPUT_FIRST_COMMENT: ${{ inputs.post_first_comment }}
         run: |
-          ARGS=(--slug "${{ inputs.slug }}")
-          if [ "${{ inputs.mode }}" = "publish" ]; then
+          ARGS=(--slug "$INPUT_SLUG" --target "$INPUT_TARGET")
+          if [ "$INPUT_MODE" = "publish" ]; then
             ARGS+=(--publish)
           fi
-          if [ "${{ inputs.post_first_comment }}" = "false" ]; then
+          if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
             ARGS+=(--no-first-comment)
           fi
           npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}"

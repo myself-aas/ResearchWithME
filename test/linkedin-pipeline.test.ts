@@ -13,9 +13,12 @@ import {
   validateCompanyPostEntry,
 } from '../lib/linkedin/pipeline';
 import {
+  exchangeRefreshToken,
   LinkedInApiError,
+  normalizeAuthorUrn,
   normalizeCompanyUrn,
   publishCompanyEntry,
+  resolveMemberUrn,
 } from '../lib/linkedin/publisher';
 
 describe('LinkedIn Company Page MDX pipeline', () => {
@@ -173,5 +176,59 @@ describe('LinkedIn Company Page MDX pipeline', () => {
         fetchImpl: failingFetch,
       }),
     ).rejects.toBeInstanceOf(LinkedInApiError);
+  });
+
+  it('supports OAuth refresh-token exchange and OpenID member URN resolution (w_member_social)', async () => {
+    expect(normalizeAuthorUrn('member')).toBe('member');
+    expect(normalizeAuthorUrn('urn:li:person:abc_123')).toBe('urn:li:person:abc_123');
+
+    const mockFetch: typeof fetch = async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/oauth/v2/accessToken')) {
+        return new Response(JSON.stringify({ access_token: 'fresh-access-token' }), { status: 200 });
+      }
+      if (url.includes('/v2/userinfo')) {
+        return new Response(JSON.stringify({ sub: 'member_sub_42' }), { status: 200 });
+      }
+      if (url.endsWith('/rest/posts')) {
+        return new Response('', {
+          status: 201,
+          headers: { 'x-restli-id': 'urn:li:share:5550001' },
+        });
+      }
+      if (url.includes('/rest/socialActions/')) {
+        return new Response('', {
+          status: 201,
+          headers: { 'x-restli-id': 'urn:li:comment:(urn:li:share:5550001,1)' },
+        });
+      }
+      return new Response('Not Found', { status: 404 });
+    };
+
+    const token = await exchangeRefreshToken({
+      clientId: '86z5eexso9z5rw',
+      clientSecret: 'test-secret',
+      refreshToken: 'test-refresh',
+      fetchImpl: mockFetch,
+    });
+    expect(token).toBe('fresh-access-token');
+
+    const memberUrn = await resolveMemberUrn(token, mockFetch);
+    expect(memberUrn).toBe('urn:li:person:member_sub_42');
+
+    const published = await publishCompanyEntry(pack.entries[0], {
+      dryRun: false,
+      clientId: '86z5eexso9z5rw',
+      clientSecret: 'test-secret',
+      refreshToken: 'test-refresh',
+      authorUrn: 'member',
+      fetchImpl: mockFetch,
+    });
+
+    expect(published.mode).toBe('published');
+    expect(published.tokenRefreshed).toBe(true);
+    expect(published.authorUrn).toBe('urn:li:person:member_sub_42');
+    expect(published.postUrn).toBe('urn:li:share:5550001');
+    expect(published.firstCommentPosted).toBe(true);
   });
 });
