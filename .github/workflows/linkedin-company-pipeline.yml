@@ -81,26 +81,36 @@ jobs:
           INPUT_TARGET: ${{ inputs.target || 'member' }}
           INPUT_FIRST_COMMENT: ${{ inputs.post_first_comment }}
         run: |
-          echo "=== Secret & Variable Presence Check (values masked) ==="
-          echo "LINKEDIN_CLIENT_ID=${LINKEDIN_CLIENT_ID}"
-          echo "LINKEDIN_COMPANY_URN=${LINKEDIN_COMPANY_URN}"
-          echo "LINKEDIN_API_VERSION=${LINKEDIN_API_VERSION}"
-          echo "HAS_LINKEDIN_ACCESS_TOKEN=$([ -n "${LINKEDIN_ACCESS_TOKEN}" ] && echo yes || echo no)"
-          echo "HAS_LINKEDIN_REFRESH_TOKEN=$([ -n "${LINKEDIN_REFRESH_TOKEN}" ] && echo yes || echo no)"
-          echo "HAS_LINKEDIN_CLIENT_SECRET=$([ -n "${LINKEDIN_CLIENT_SECRET}" ] && echo yes || echo no)"
+          HAS_TOKEN="no"
+          if [ -n "${LINKEDIN_ACCESS_TOKEN}" ] || { [ -n "${LINKEDIN_REFRESH_TOKEN}" ] && [ -n "${LINKEDIN_CLIENT_SECRET}" ]; }; then
+            HAS_TOKEN="yes"
+          fi
+
+          EFFECTIVE_MODE="$INPUT_MODE"
+          if [ "$INPUT_MODE" = "publish" ] && [ "$HAS_TOKEN" = "no" ]; then
+            echo "::warning title=LINKEDIN_ACCESS_TOKEN not configured::Repository secret LINKEDIN_ACCESS_TOKEN is not set yet in Settings -> Secrets and variables -> Actions. Falling back to dry-run preview so the exact payload is validated without failing the commit status."
+            EFFECTIVE_MODE="dry-run"
+          fi
 
           ARGS=(--slug "$INPUT_SLUG" --target "$INPUT_TARGET")
-          if [ "$INPUT_MODE" = "publish" ]; then
+          if [ "$EFFECTIVE_MODE" = "publish" ]; then
             ARGS+=(--publish)
           fi
           if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
             ARGS+=(--no-first-comment)
           fi
 
-          OUTPUT=$(npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}")
+          if ! OUTPUT=$(npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}" 2>&1); then
+            FIRST_LINE=$(printf '%s\n' "$OUTPUT" | head -n 1)
+            echo "::error title=LinkedIn publish failed::${FIRST_LINE}"
+            echo "$OUTPUT"
+            exit 1
+          fi
+
           echo "$OUTPUT"
+          echo "::notice title=LinkedIn Pipeline (${EFFECTIVE_MODE} · ${INPUT_TARGET})::Processed ${INPUT_SLUG} (credentials configured: ${HAS_TOKEN})"
           {
-            echo "### LinkedIn Pipeline Result (\`${INPUT_MODE}\` · \`${INPUT_TARGET}\` · \`${INPUT_SLUG}\`)"
+            echo "### LinkedIn Pipeline Result (\`${EFFECTIVE_MODE}\` · \`${INPUT_TARGET}\` · \`${INPUT_SLUG}\`)"
             echo ""
             echo "| Setting | Status |"
             echo "| --- | --- |"
