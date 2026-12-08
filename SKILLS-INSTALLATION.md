@@ -169,3 +169,28 @@ mkdir -p ~/.agents/skills ~/.agents/guides
 cp -R .agents/skills/clean-codebase ~/.agents/skills/
 cp .agents/guides/setting-up-your-environment.md ~/.agents/guides/
 ```
+
+## LinkedIn skill suite follow-up (2026-12-08)
+
+Installed 9 requested LinkedIn skills from GitHub using `skills@1.9.0` (`--copy -y -a codex`), copied into both `.agents/skills/` and `~/.agents/skills/` and pinned in `skills-lock.json`:
+
+| Request | Requested source/skill | Installed directory | Result |
+| --- | --- | --- | --- |
+| 1 | `claude-office-skills/skills` · `LinkedIn Automation` | `linkedin-automation` | Installed (verbatim; commit `9c4c7d5cd2813a8936bf2c9fdb174ea883b85a11`) |
+| 2 | `https://code.deepline.com/` | — | Blocked: host is outside the sandbox network allowlist (`github.com` / `npmjs` / `pypi` only); no substitute guessed. |
+| 3 | `paramchoudhary/resumeskills` · `linkedin-profile-optimizer` | `linkedin-profile-optimizer` | Installed (verbatim; commit `74ae19e7c62b0516d1c298328e5544976c12da5d`) |
+| 4 | `samber/cc-skills` · `linkedin-ghostwriting` | `linkedin-ghostwriting` | Installed (verbatim; commit `e5d716ee487337a59875121469094e8fa0e84fbe`) |
+| 5 | `kostja94/marketing-skills` · `linkedin-posts` | `linkedin-posts` | Installed (verbatim; commit `ac823a127782355339f21aef6c87f1ccff751c84`) |
+| 6 | `revnu-app/revnu-plugin` · `linkedin-outreach` | `linkedin-outreach` | Installed (verbatim; commit `8d25c393d2446abff22348182090a7a95bfd99d2`) |
+| 7 | `social-media-skills/skills` · `linkedin-post-writer` | `linkedin-post-writer` | Installed (verbatim; commit `f28cef2b7067ec64e79c9d85421c022c06659e03`) |
+| 8 | `social-media-skills/skills` · `linkedin-growth` | `linkedin-growth` | Installed (verbatim; commit `f28cef2b7067ec64e79c9d85421c022c06659e03`) |
+| 9 | `social-media-skills/skills` · `linkedin-company-pages` | `linkedin-company-pages` | Installed (verbatim; commit `f28cef2b7067ec64e79c9d85421c022c06659e03`) |
+| 10 | `ognjengt/founder-skills` · `linkedin-writer` | `linkedin-writer` | Installed (verbatim; commit `a45931cad934dc6243a68f905485467935a4ad9a`) |
+
+To restore the LinkedIn skill suite into `~/.agents/skills/` from a repository snapshot:
+
+```bash
+mkdir -p ~/.agents/skills
+cp -R .agents/skills/linkedin-* ~/.agents/skills/
+```
+

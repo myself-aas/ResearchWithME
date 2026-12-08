@@ -91,6 +91,15 @@ status, name collisions, blocked entries, and the user-level restore command.
 | [`github-issues`](github-issues/SKILL.md) | github/awesome-copilot (vendored) | Draft or manage explicitly requested GitHub issues. |
 | [`helm-chart-scaffolding`](helm-chart-scaffolding/SKILL.md) | wshobson/agents (vendored) | Reference for explicitly requested Kubernetes work; not a site deployment change. |
 | [`launch-video`](launch-video/SKILL.md) | charlie947/motion-graphics-skills (vendored) | Produce standalone product-launch video media. |
+| [`linkedin-automation`](linkedin-automation/SKILL.md) | claude-office-skills/skills (vendored) | Plan LinkedIn content, company-page, and distribution workflows; never fabricate analytics or run unapproved automation. |
+| [`linkedin-company-pages`](linkedin-company-pages/SKILL.md) | social-media-skills/skills (vendored) | LinkedIn company-page strategy (`HUMAN` framework): credibility hub, document/visual posts, first-comment links, and advocacy. |
+| [`linkedin-ghostwriting`](linkedin-ghostwriting/SKILL.md) | samber/cc-skills (vendored) | Evidence-first B2B LinkedIn post structures, hook frameworks, and scannable mobile formatting. |
+| [`linkedin-growth`](linkedin-growth/SKILL.md) | social-media-skills/skills (vendored) | Personal-profile growth playbook (`LADDER` framework) for dwell, commenting, and profile hygiene. |
+| [`linkedin-outreach`](linkedin-outreach/SKILL.md) | revnu-app/revnu-plugin (vendored) | Revnu-backed LinkedIn outreach reference; external account setup and human approval stay separate. |
+| [`linkedin-post-writer`](linkedin-post-writer/SKILL.md) | social-media-skills/skills (vendored) | Single-post LinkedIn craft: ~140–210 char hook before "see more", dwell formatting, genuine discussion close, and link-in-first-comment. |
+| [`linkedin-posts`](linkedin-posts/SKILL.md) | kostja94/marketing-skills (vendored) | LinkedIn organic post formats, character budgets, image specs, and off-site SEO/GEO entity alignment. |
+| [`linkedin-profile-optimizer`](linkedin-profile-optimizer/SKILL.md) | paramchoudhary/resumeskills (vendored) | Optimize LinkedIn headline, About, Experience, Featured, and keyword searchability. |
+| [`linkedin-writer`](linkedin-writer/SKILL.md) | ognjengt/founder-skills (vendored) | Proven LinkedIn post format templates and voice-matched draft generation. |
 | [`loop-cover`](loop-cover/SKILL.md) | charlie947/motion-graphics-skills (vendored) | Produce a seamlessly looping standalone cover asset. |
 | [`milestone-reveal`](milestone-reveal/SKILL.md) | charlie947/motion-graphics-skills (vendored) | Animate verified milestone data for standalone media. |
 | [`model-showdown`](model-showdown/SKILL.md) | charlie947/motion-graphics-skills (vendored) | Plan fair model-comparison motion media; model access is separate. |
