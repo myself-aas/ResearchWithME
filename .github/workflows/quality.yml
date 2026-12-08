@@ -75,14 +75,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Smoke test and browser-check the built site
-        run: |
-          set -o pipefail
-          npm run test:production 2>&1 | tee /tmp/smoke.log || {
-            grep -E "✘|Error:|Expected:|Received:|FAIL " /tmp/smoke.log | head -n 30 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
-            exit 1
-          }
+        run: npm run test:production
 
       - name: Keep browser failure evidence
         if: failure()
