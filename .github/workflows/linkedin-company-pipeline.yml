@@ -1,11 +1,20 @@
 name: LinkedIn Company Page Pipeline
 
 on:
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - '.github/workflows/linkedin-company-pipeline.yml'
+      - 'lib/linkedin/**'
+      - 'scripts/linkedin/**'
+      - 'docs/linkedin/**'
+      - 'content/posts/**'
   workflow_dispatch:
     inputs:
       slug:
         description: 'Published MDX essay slug (from content/posts/<slug>.mdx)'
         required: true
+        default: 'grape-berry-temperature-forecasting-fam-lstm'
         type: string
       mode:
         description: 'Execution mode (dry-run prints payload; publish sends via LinkedIn REST API)'
@@ -19,10 +28,10 @@ on:
         description: 'Author target: company (urn:li:organization:144133153 via w_organization_social) or member (urn:li:person:<sub> via w_member_social)'
         required: true
         type: choice
-        default: 'company'
+        default: 'member'
         options:
-          - company
           - member
+          - company
       post_first_comment:
         description: 'Post the UTM-tracked canonical essay link as the first comment'
         required: true
@@ -36,9 +45,13 @@ defaults:
 permissions:
   contents: read
 
+concurrency:
+  group: linkedin-pipeline-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   linkedin-company-dispatch:
-    name: LinkedIn (${{ inputs.mode }} · ${{ inputs.target }})
+    name: LinkedIn (${{ inputs.mode || 'dry-run' }} · ${{ inputs.target || 'member' }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -59,15 +72,23 @@ jobs:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           LINKEDIN_REFRESH_TOKEN: ${{ secrets.LINKEDIN_REFRESH_TOKEN }}
           LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
-          LINKEDIN_CLIENT_ID: ${{ vars.LINKEDIN_CLIENT_ID }}
+          LINKEDIN_CLIENT_ID: ${{ vars.LINKEDIN_CLIENT_ID || '86z5eexso9z5rw' }}
           LINKEDIN_COMPANY_URN: ${{ vars.LINKEDIN_COMPANY_URN || 'urn:li:organization:144133153' }}
           LINKEDIN_AUTHOR_URN: ${{ vars.LINKEDIN_AUTHOR_URN }}
           LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202604' }}
-          INPUT_SLUG: ${{ inputs.slug }}
-          INPUT_MODE: ${{ inputs.mode }}
-          INPUT_TARGET: ${{ inputs.target }}
+          INPUT_SLUG: ${{ inputs.slug || 'grape-berry-temperature-forecasting-fam-lstm' }}
+          INPUT_MODE: ${{ inputs.mode || 'dry-run' }}
+          INPUT_TARGET: ${{ inputs.target || 'member' }}
           INPUT_FIRST_COMMENT: ${{ inputs.post_first_comment }}
         run: |
+          echo "=== Secret & Variable Presence Check (values masked) ==="
+          echo "LINKEDIN_CLIENT_ID=${LINKEDIN_CLIENT_ID}"
+          echo "LINKEDIN_COMPANY_URN=${LINKEDIN_COMPANY_URN}"
+          echo "LINKEDIN_API_VERSION=${LINKEDIN_API_VERSION}"
+          echo "HAS_LINKEDIN_ACCESS_TOKEN=$([ -n "${LINKEDIN_ACCESS_TOKEN}" ] && echo yes || echo no)"
+          echo "HAS_LINKEDIN_REFRESH_TOKEN=$([ -n "${LINKEDIN_REFRESH_TOKEN}" ] && echo yes || echo no)"
+          echo "HAS_LINKEDIN_CLIENT_SECRET=$([ -n "${LINKEDIN_CLIENT_SECRET}" ] && echo yes || echo no)"
+
           ARGS=(--slug "$INPUT_SLUG" --target "$INPUT_TARGET")
           if [ "$INPUT_MODE" = "publish" ]; then
             ARGS+=(--publish)
@@ -75,4 +96,21 @@ jobs:
           if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
             ARGS+=(--no-first-comment)
           fi
-          npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}"
+
+          OUTPUT=$(npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}")
+          echo "$OUTPUT"
+          {
+            echo "### LinkedIn Pipeline Result (\`${INPUT_MODE}\` · \`${INPUT_TARGET}\` · \`${INPUT_SLUG}\`)"
+            echo ""
+            echo "| Setting | Status |"
+            echo "| --- | --- |"
+            echo "| \`LINKEDIN_CLIENT_ID\` | \`${LINKEDIN_CLIENT_ID}\` |"
+            echo "| \`LINKEDIN_COMPANY_URN\` | \`${LINKEDIN_COMPANY_URN}\` |"
+            echo "| \`LINKEDIN_ACCESS_TOKEN\` | \`$([ -n "${LINKEDIN_ACCESS_TOKEN}" ] && echo 'configured' || echo 'not set')\` |"
+            echo "| \`LINKEDIN_CLIENT_SECRET\` | \`$([ -n "${LINKEDIN_CLIENT_SECRET}" ] && echo 'configured' || echo 'not set')\` |"
+            echo "| \`LINKEDIN_REFRESH_TOKEN\` | \`$([ -n "${LINKEDIN_REFRESH_TOKEN}" ] && echo 'configured' || echo 'not set')\` |"
+            echo ""
+            echo "\`\`\`json"
+            echo "$OUTPUT"
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"
