@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { GET as getAdsTxt } from '@/app/ads.txt/route';
 import {
   ADSENSE_ADS_TXT_LINE,
   ADSENSE_CLIENT_ID,
@@ -22,9 +23,12 @@ describe('Google AdSense configuration & verification artifacts', () => {
     );
   });
 
-  it('publishes public/ads.txt with the authorized Google seller line', () => {
-    const adsTxt = readFileSync(join(process.cwd(), 'public', 'ads.txt'), 'utf8').trim();
-    expect(adsTxt).toBe(ADSENSE_ADS_TXT_LINE);
+  it('serves /ads.txt via a static route handler with the authorized Google seller line', async () => {
+    const response = getAdsTxt();
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('text/plain');
+    expect(response.headers.get('cache-control')).toContain('max-age=3600');
+    expect((await response.text()).trim()).toBe(ADSENSE_ADS_TXT_LINE);
   });
 
   it('declares google-adsense-account metadata in the root layout', () => {

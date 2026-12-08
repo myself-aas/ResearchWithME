@@ -524,12 +524,11 @@ for (const page of indexable) {
   );
 }
 
-const adsTxtPath = path.join(ROOT, 'public', 'ads.txt');
-assert(fs.existsSync(adsTxtPath), 'ads.txt is published at public/ads.txt');
-if (fs.existsSync(adsTxtPath)) {
-  const adsTxt = fs.readFileSync(adsTxtPath, 'utf8').trim();
+const adsTxt = readBody('ads.txt.body') ?? readBody('ads.txt');
+assert(Boolean(adsTxt), 'ads.txt is published at /ads.txt');
+if (adsTxt) {
   assert(
-    adsTxt.includes('google.com, pub-3421664752658150, DIRECT, f08c47fec0942fa0'),
+    adsTxt.trim() === 'google.com, pub-3421664752658150, DIRECT, f08c47fec0942fa0',
     'ads.txt contains the authorized Google AdSense seller line',
   );
 }

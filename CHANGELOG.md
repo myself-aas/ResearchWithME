@@ -7,7 +7,7 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **Google AdSense integration (`ca-pub-3421664752658150`).** Published
-  `public/ads.txt` with the authorized seller line
+  `app/ads.txt/route.ts` with the authorized seller line
   (`google.com, pub-3421664752658150, DIRECT, f08c47fec0942fa0`), declared
   `<meta name="google-adsense-account" content="ca-pub-3421664752658150">` in
   `app/layout.tsx`, and added `components/ads/AdSenseScript.tsx` to load
