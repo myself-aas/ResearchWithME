@@ -1,0 +1,61 @@
+name: LinkedIn Company Page Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Published MDX essay slug (from content/posts/<slug>.mdx)'
+        required: true
+        type: string
+      mode:
+        description: 'Execution mode (dry-run prints payload; publish sends to urn:li:organization:144133153)'
+        required: true
+        type: choice
+        default: 'dry-run'
+        options:
+          - dry-run
+          - publish
+      post_first_comment:
+        description: 'Post the UTM-tracked canonical essay link as the first comment'
+        required: true
+        type: boolean
+        default: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  linkedin-company-dispatch:
+    name: LinkedIn Company Page (${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 (Node 24)
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (canonical lockfile)
+        run: npm ci
+
+      - name: Verify published content snapshot and LinkedIn pack
+        run: npm run content:verify && npm run linkedin:verify
+
+      - name: Preview or publish Company Page entry
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_COMPANY_URN: ${{ vars.LINKEDIN_COMPANY_URN || 'urn:li:organization:144133153' }}
+        run: |
+          ARGS=(--slug "${{ inputs.slug }}")
+          if [ "${{ inputs.mode }}" = "publish" ]; then
+            ARGS+=(--publish)
+          fi
+          if [ "${{ inputs.post_first_comment }}" = "false" ]; then
+            ARGS+=(--no-first-comment)
+          fi
+          npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}"

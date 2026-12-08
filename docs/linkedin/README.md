@@ -1,0 +1,100 @@
+# ResearchWithMe — LinkedIn Company Page Strategy & Automation Pipeline
+
+This directory holds the **Git-native MDX → LinkedIn Company Page (`urn:li:organization:144133153`)** distribution pipeline for [`researchwith.me`](https://researchwith.me).
+
+In accordance with **`AGENTS.md` §0** (single-author static MDX blog; no runtime database, no user accounts, no admin UI, zero client-bundle overhead), the entire LinkedIn pipeline runs at **build/CLI time** from `content/posts/*.mdx`, emits deterministic, version-controlled artifacts in `docs/linkedin/`, and exposes an optional operator-invoked CLI and GitHub Actions `workflow_dispatch` publisher.
+
+---
+
+## 1. Architecture & Files
+
+```text
+content/posts/*.mdx                 22 published MDX essays (canonical source of truth)
+  └─ npm run linkedin:gen           (scripts/linkedin/pipeline.ts)
+       ├─ lib/linkedin/pipeline.ts  Pure, deterministic extractor + formatter + validator
+       ├─ lib/linkedin/publisher.ts CLI-only LinkedIn REST API v2 client (dry-run by default)
+       ├─ docs/linkedin/company-post-pack.json   Machine-readable queue + /rest/posts payloads
+       └─ docs/linkedin/company-post-pack.md     Human-reviewable copy + first-comment links
+```
+
+### Commands
+
+```bash
+# Regenerate docs/linkedin/company-post-pack.{json,md} after adding/editing an MDX essay
+npm run linkedin:gen
+
+# Verify zero drift between content/posts/*.mdx and the committed LinkedIn pack (wired into npm run quality & CI)
+npm run linkedin:verify
+
+# Inspect the dry-run LinkedIn REST API payload + first comment for a single essay
+npm run linkedin:preview -- grape-berry-temperature-forecasting-fam-lstm
+
+# Operator-only live publish to urn:li:organization:144133153 (requires LINKEDIN_ACCESS_TOKEN)
+LINKEDIN_ACCESS_TOKEN="..." npx tsx scripts/linkedin/pipeline.ts --publish --slug grape-berry-temperature-forecasting-fam-lstm
+```
+
+You can also trigger dry-run previews or live dispatches from GitHub Actions via **`.github/workflows/linkedin-company-pipeline.yml`** (`Actions → LinkedIn Company Page Pipeline → Run workflow`), supplying `slug` and `mode` (`dry-run` or `publish`).
+
+---
+
+## 2. Company Page Strategy (`HUMAN` Framework — `linkedin-company-pages`)
+
+Target page: **https://www.linkedin.com/company/144133153/** (`urn:li:organization:144133153`)
+
+### H — Hub, Not Megaphone (Positioning & Copy)
+
+LinkedIn company pages receive ~1–5% of organic feed allocation, so the page serves as the **official credibility hub, indexable entity record, and citation anchor** for ResearchWithMe:
+
+- **Company Name:** `ResearchWithMe`
+- **Tagline (≤120 chars):**
+  `Open science, reviewed in public. Source-inspected essays on research papers, open-source code, and reproducibility.`
+- **Website URL:** `https://researchwith.me`
+- **Industry:** Research Services / Technology, Information and Internet
+- **Company Size:** 1 employee (single-author independent publication by Ashif Ahmed Shuvo)
+- **Custom Button:** `Visit website` → `https://researchwith.me/blog`
+- **About / Overview Copy (answer-first for Google SEO & AI/GEO citation):**
+  > ResearchWithMe (`reme.`) is an open-access technical publication by Ashif Ahmed Shuvo dedicated to close readings of peer-reviewed research papers and open-source software repositories. Every essay answers the questions an abstract or README leaves out: whether reported benchmarks survive inspection, where a codebase places its trust and operational boundaries, and which claims hold up against pinned commits and primary sources.
+  >
+  > Published from git as static MDX under a Creative Commons Attribution 4.0 (CC BY 4.0) license, the archive pairs answer-first prose with interactive verification matrices, reproducible engineering playbooks, and machine-readable feeds (`/rss.xml`, `/feed.json`, `/llms.txt`).
+- **Specialties (up to 20 indexed keywords):**
+  `Reproducible Research`, `Open Science`, `Source Code Review`, `Machine Learning`, `Precision Agriculture`, `Earth Observation`, `Foundation Models`, `Edge AI`, `Computer Vision`, `Benchmarking`, `Data Engineering`, `Distributed Systems`, `Application Security`, `Statistical Methodology`, `Technical Writing`
+
+### U — Unleash Founder Advocacy
+
+Because personal profiles earn 5–8× the engagement of company pages, every Company Page post in `company-post-pack.md` includes a **Founder Advocacy Prompt** for [`linkedin.com/in/me-aas`](https://www.linkedin.com/in/me-aas):
+1. Publish the visual/video post on the **ResearchWithMe Company Page** (`urn:li:organization:144133153`).
+2. Immediately post the **First Comment** containing the UTM-tracked canonical essay link and plain-Markdown agent link.
+3. Within the first 30 minutes, quote-share or post a companion personal observation from `linkedin.com/in/me-aas` naming the single most surprising caveat or commit-level finding — never copy-pasting identical text.
+
+### M — Move in the First Hour
+
+- Schedule Company Page posts during consistent weekday windows (**Tuesday, Wednesday, Thursday at 08:00 or 13:30 UTC**, 3 posts/week).
+- Reply to substantive technical comments within the first 60–90 minutes to compound dwell and thread depth.
+
+### A — Anchor Page-Appropriate Content (Never Text-Only, Links in Comments)
+
+Every generated entry enforces the craft rules from `linkedin-post-writer`, `linkedin-posts`, `linkedin-ghostwriting`, and `linkedin-company-pages`:
+- **Hook within the fold:** Opening line is ≤210 characters (targeting ~140 chars on mobile) so it wins the *"…see more"* expand without clickbait.
+- **Visual pairing on 100% of posts:**
+  - **20 essays** pair directly with their native 32-second `1920×1080` silent 3D explainer MP4 (`public/videos/<slug>.mp4`) + 3D studio poster (`public/images/covers/...`).
+  - **1 essay** (`prithvi-eo-2-0-multi-temporal-foundation-model`) pairs with its dedicated cover illustration (`public/images/prithvi-temporal-layers.jpeg`).
+  - **1 essay** (`welcome-to-the-new-researchwithme`) pairs with its generated `1200×630` Open Graph card (`/blog/welcome-to-the-new-researchwithme/opengraph-image`).
+- **Zero external URLs in post commentary:** External links stay out of `bodyText` to avoid feed reach suppression; the UTM-tagged canonical link (`?utm_source=linkedin&utm_medium=company_page&utm_campaign=essay_distribution&utm_content=<slug>`) and `/blog/<slug>/markdown` URL go into the **first comment**.
+- **No engagement bait or broetry:** Validated automatically by `validateCompanyPostEntry` (forbids *"Agree?"*, *"Thoughts?"*, *"I'm thrilled to announce"*, *"Comment YES"*, *"Repost if this resonated"*). Every post closes with a specific, domain-relevant technical question.
+
+### N — Nurture Cadence & Honest Measurement
+
+- **7.5-week initial runway:** At 3 posts/week (Tue/Wed/Thu), the 22 published essays provide a complete 7.5-week editorial calendar with zero repetition.
+- **Honest telemetry:** Track native LinkedIn Page Analytics (impressions, video views, clicks, saves, followers) alongside Cloudflare Web Analytics / UTM referrals (`utm_source=linkedin&utm_medium=company_page`). Never fabricate engagement metrics in repository docs.
+
+---
+
+## 3. Environment Variables for Optional Live API Publishing
+
+No secrets are stored in the repository (`AGENTS.md` §17 rule 2). To use `--publish` locally or in GitHub Actions:
+
+| Variable | Scope | Purpose |
+| --- | --- | --- |
+| `LINKEDIN_ACCESS_TOKEN` | GitHub Actions Secret / local shell env | OAuth 2.0 access token with `w_organization_social` (and `r_organization_social` for comment threads) for an administrator of organization `144133153`. |
+| `LINKEDIN_COMPANY_URN` | Optional variable (defaults to `urn:li:organization:144133153`) | Target LinkedIn Organization URN. |
+| `LINKEDIN_API_VERSION` | Optional variable (defaults to `202604`) | LinkedIn versioned REST API header (`YYYYMM`). |
