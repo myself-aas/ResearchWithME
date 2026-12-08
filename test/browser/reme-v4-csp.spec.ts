@@ -28,6 +28,9 @@ const routes: { path: string; status?: number }[] = [
 
 for (const { path, status } of routes) {
   test(`CSP: ${path} loads with zero violations and working boot scripts`, async ({ page }) => {
+    await page.route('https://pagead2.googlesyndication.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+    );
     const violations: string[] = [];
     const errors: string[] = [];
     page.on('console', message => {
@@ -49,6 +52,9 @@ for (const { path, status } of routes) {
 }
 
 test('CSP: served policy is strict on an HTML route', async ({ page, baseURL }) => {
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   const response = await page.goto('/');
   const policy = response?.headers()['content-security-policy'] ?? '';
   expect(policy).toBeTruthy();
@@ -57,16 +63,22 @@ test('CSP: served policy is strict on an HTML route', async ({ page, baseURL }) 
   expect(scriptSrc).toMatch(/'nonce-[^']+'/);
   expect(scriptSrc).toContain("'wasm-unsafe-eval'");
   expect(scriptSrc).toMatch(/'sha256-[^']+'/);
+  expect(scriptSrc).toContain('https://pagead2.googlesyndication.com');
   expect(scriptSrc).not.toContain("'unsafe-inline'");
   expect(scriptSrc).not.toContain("'unsafe-eval'");
   expect(scriptSrc).not.toContain('strict-dynamic');
   expect(policy).toContain("default-src 'self'");
   expect(policy).toContain("object-src 'none'");
+
+  const assistant = await page.goto('/assistant');
+  const assistantPolicy = assistant?.headers()['content-security-policy'] ?? '';
+  expect(assistantPolicy).not.toContain('googlesyndication');
+  expect(assistantPolicy).toContain("frame-src 'none'");
   expect(baseURL).toBeTruthy();
 });
 
 test('CSP: machine routes forbid scripts entirely', async ({ request }) => {
-  for (const path of ['/api/health', '/feed.json', '/llms.txt']) {
+  for (const path of ['/api/health', '/feed.json', '/llms.txt', '/ads.txt']) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     expect(response.headers()['content-security-policy'] ?? '', path).toContain("script-src 'none'");

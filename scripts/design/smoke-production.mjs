@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { withProductionServer } from './production-server.mjs';
 import { readFileSync } from 'node:fs';
 
-const routes = ['/', '/blog', '/tags', '/about', '/search', '/assistant', '/lab/genui', '/rss.xml', '/feed.json', '/llms.txt', '/robots.txt', '/sitemap.xml', '/search-index.json', '/blog/welcome-to-the-new-researchwithme', '/blog/welcome-to-the-new-researchwithme/markdown', '/.well-known/security.txt'];
+const routes = ['/', '/blog', '/tags', '/about', '/search', '/assistant', '/lab/genui', '/rss.xml', '/feed.json', '/llms.txt', '/robots.txt', '/ads.txt', '/sitemap.xml', '/search-index.json', '/blog/welcome-to-the-new-researchwithme', '/blog/welcome-to-the-new-researchwithme/markdown', '/.well-known/security.txt'];
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -125,7 +125,7 @@ async function checkCsp(origin) {
     assert(missing.length === 0, `${path}: ${missing.length} inline scripts missing from CSP_RUNTIME_HASHES`);
   }
   console.log(`PASS csp runtime table: ${runtime.size} digests cover every prerendered inline script on this runtime`);
-  for (const path of ['/api/health', '/feed.json', '/llms.txt']) {
+  for (const path of ['/api/health', '/feed.json', '/llms.txt', '/ads.txt']) {
     const response = await fetch(origin + path, { signal: AbortSignal.timeout(15000) });
     assert((response.headers.get('content-security-policy') ?? '').includes("script-src 'none'"), `${path}: machine routes must forbid scripts`);
   }

@@ -5,6 +5,9 @@ const route = '/blog/prithvi-eo-2-0-multi-temporal-foundation-model';
 
 for (const width of [390, 1280]) {
   test(`Prithvi editorial review: ${width}px text, tables, FAQ and figures`, async ({ page }) => {
+    await page.route('https://pagead2.googlesyndication.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+    );
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
@@ -48,6 +51,9 @@ test('Prithvi evidence limits survive without JavaScript; approved worked exampl
 
 for (const width of [390, 1280]) {
   test(`all 17 approved posts: ${width}px covers load and pages remain readable`, async ({ page, request }) => {
+    await page.route('https://pagead2.googlesyndication.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+    );
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));

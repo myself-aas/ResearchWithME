@@ -32,6 +32,9 @@ for (const [width, height, label] of [
   [1920, 1080, '1920px'],
 ] as const) {
   test(`no horizontal overflow at ${label} across all templates`, async ({ page }) => {
+    await page.route('https://pagead2.googlesyndication.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+    );
     await page.setViewportSize({ width, height });
     for (const path of routes) {
       await page.goto(BASE + path, { waitUntil: 'load' });
@@ -46,6 +49,9 @@ for (const [width, height, label] of [
 test('400%-zoom equivalent (320px @ 4x) does not overflow on the landing page', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 700 }, deviceScaleFactor: 4 });
   const page = await context.newPage();
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   await page.goto(BASE + '/', { waitUntil: 'load' });
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -55,6 +61,9 @@ test('400%-zoom equivalent (320px @ 4x) does not overflow on the landing page', 
 });
 
 test('Bangla UI locale renders through the system font stack', async ({ page }) => {
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   // The site ships no Bangla webfont (declared in the font manifest); the bn
   // catalog strings must render via the system fallback. The catalog itself
   // is asserted in the unit tests (design-system.test.tsx); here we verify
@@ -76,6 +85,9 @@ test('Bangla UI locale renders through the system font stack', async ({ page }) 
 });
 
 test('reduced motion contains transitions on the landing page', async ({ page }) => {
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(BASE + '/', { waitUntil: 'load' });
   const animated = await page.evaluate(() => {

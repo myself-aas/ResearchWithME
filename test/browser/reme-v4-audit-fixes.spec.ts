@@ -5,6 +5,9 @@ const article = '/blog/prithvi-eo-2-0-multi-temporal-foundation-model';
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`article controls and MDX are accessible in ${colorScheme}`, async ({ page }) => {
+    await page.route('https://pagead2.googlesyndication.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+    );
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(article);
@@ -30,6 +33,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 for (const width of [320, 390]) {
   test(`200% text reflows at ${width}px`, async ({ page }) => {
+    await page.route('https://pagead2.googlesyndication.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+    );
     await page.setViewportSize({ width, height: 844 });
     for (const path of ['/', article, '/tags']) {
       await page.goto(path);
@@ -49,6 +55,9 @@ for (const width of [320, 390]) {
 }
 
 test('topic index stays compact and cards retain meaningful links', async ({ page }) => {
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/tags');
   const cards = page.locator('.r-editorial-topic-compact');
@@ -63,6 +72,9 @@ test('topic index stays compact and cards retain meaningful links', async ({ pag
 });
 
 test('editorial variants request appropriately sized images', async ({ page, browser }) => {
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/blog');
   const card = page.locator('article.r-editorial').first();
@@ -75,6 +87,9 @@ test('editorial variants request appropriately sized images', async ({ page, bro
   // re-selecting from srcset. Measure the compact selection cold, isolated.
   const cold = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const fresh = await cold.newPage();
+  await fresh.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   await fresh.goto('/tags');
   const topicImage = fresh.locator('.r-editorial-topic-compact img').first();
   await expect.poll(() => topicImage.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
@@ -85,6 +100,9 @@ test('editorial variants request appropriately sized images', async ({ page, bro
 });
 
 test('compact topic cards remain readable in forced colors and print', async ({ page }) => {
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   for (const mode of ['forced', 'print'] as const) {
     await page.emulateMedia(mode === 'forced' ? { forcedColors: 'active', media: 'screen' } : { forcedColors: 'none', media: 'print' });
@@ -100,6 +118,9 @@ test('compact topic cards remain readable in forced colors and print', async ({ 
 test('high-density images are requested at an appropriate width', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
   const page = await context.newPage();
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   await page.goto(`${baseURL}/blog`);
   const image = page.locator('article.r-editorial img').first();
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);

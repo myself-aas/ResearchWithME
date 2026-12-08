@@ -17,6 +17,9 @@ import { SITE_URL } from '@/lib/seo';
  */
 const CRAWLERS = [
   'Googlebot',
+  'Mediapartners-Google',
+  'AdsBot-Google',
+  'AdsBot-Google-Mobile',
   'Bingbot',
   'DuckDuckBot',
   'Applebot',

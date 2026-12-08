@@ -8,15 +8,23 @@ import {
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { CSP_RUNTIME_HASHES } from '@/lib/security/csp-manifest.generated';
 
-const headerMap = () => new Map(createSecurityHeaders().map(header => [header.key, header.value]));
+const headerMap = (isolated = false) =>
+  new Map(createSecurityHeaders({ isolated }).map(header => [header.key, header.value]));
 
 describe('first-party security and isolation headers', () => {
-  it('requires cross-origin isolation and same-origin resource delivery', () => {
-    const headers = headerMap();
-    expect(headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin');
-    expect(headers.get('Cross-Origin-Embedder-Policy')).toBe('require-corp');
-    expect(headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
-    expect(headers.get('X-DNS-Prefetch-Control')).toBe('off');
+  it('uses AdSense-compatible headers on public routes and strict cross-origin isolation on /assistant', () => {
+    const publicHeaders = headerMap(false);
+    expect(publicHeaders.get('Cross-Origin-Opener-Policy')).toBe('same-origin-allow-popups');
+    expect(publicHeaders.get('Cross-Origin-Embedder-Policy')).toBe('unsafe-none');
+    expect(publicHeaders.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
+    expect(publicHeaders.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+    expect(publicHeaders.get('X-DNS-Prefetch-Control')).toBe('off');
+
+    const isolatedHeaders = headerMap(true);
+    expect(isolatedHeaders.get('Cross-Origin-Opener-Policy')).toBe('same-origin');
+    expect(isolatedHeaders.get('Cross-Origin-Embedder-Policy')).toBe('require-corp');
+    expect(isolatedHeaders.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
+    expect(isolatedHeaders.get('Referrer-Policy')).toBe('no-referrer');
   });
 
   it('no longer ships a static CSP; middleware owns the per-request policy', () => {
@@ -30,7 +38,7 @@ describe('first-party security and isolation headers', () => {
 });
 
 describe('strict page CSP (middleware)', () => {
-  it('permits only self-hosted, nonced, WASM-compiled and hashed scripts in production', () => {
+  it('permits only self-hosted, nonced, WASM-compiled and hashed scripts on non-AdSense routes', () => {
     const policy = contentSecurityPolicy({ nonce: 'test-nonce', scriptHashes: ['test-hash'] });
     expect(policy).toContain("script-src 'self' 'nonce-test-nonce' 'wasm-unsafe-eval' 'sha256-test-hash'");
     // The strictness: no unsafe-inline/unsafe-eval, and no strict-dynamic
@@ -40,7 +48,7 @@ describe('strict page CSP (middleware)', () => {
     expect(scriptSrc()).not.toContain("'unsafe-eval'");
     expect(scriptSrc()).not.toContain('strict-dynamic');
     expect(scriptSrc({ nonce: 'n' })).toContain("'self'");
-    // The rest of the production policy is unchanged and still strict.
+    // The rest of the isolated production policy stays strictly first-party.
     expect(policy).toContain("connect-src 'self'");
     expect(policy).toContain("img-src 'self' data:");
     expect(policy).toContain("worker-src 'self' blob:");
@@ -51,6 +59,22 @@ describe('strict page CSP (middleware)', () => {
     expect(policy).toContain("style-src 'self' 'unsafe-inline'");
   });
 
+  it('allows explicit Google AdSense script, frame, image and beacon origins only when adsense is enabled', () => {
+    const policy = contentSecurityPolicy({
+      nonce: 'test-nonce',
+      scriptHashes: ['test-hash'],
+      adsense: true,
+    });
+    expect(policy).toContain('https://pagead2.googlesyndication.com');
+    expect(policy).toContain('https://googleads.g.doubleclick.net');
+    expect(policy).toContain('https://tpc.googlesyndication.com');
+    expect(policy).not.toContain("'unsafe-inline' 'unsafe-eval'");
+    expect(scriptSrc({ nonce: 'test-nonce', adsense: true })).not.toContain('unsafe-inline');
+    expect(scriptSrc({ nonce: 'test-nonce', adsense: true })).not.toContain("'unsafe-eval'");
+    expect(scriptSrc({ nonce: 'test-nonce', adsense: true })).not.toContain('strict-dynamic');
+    expect(policy).not.toContain("frame-src 'none'");
+  });
+
   it('keeps the permissive legacy script policy in development only', () => {
     const policy = contentSecurityPolicy({ development: true });
     expect(policy).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'");
@@ -59,14 +83,6 @@ describe('strict page CSP (middleware)', () => {
   });
 
   it('carries the theme boot script in the committed runtime-hash table', async () => {
-    // The CSP no longer re-derives the theme hash at request time: bundlers
-    // transpile the emitted script differently per target (standalone kept
-    // the template literal intact, workerd re-serialized it through
-    // Function.prototype.toString), and the Worker runtime's crypto.subtle
-    // digest disagreed with the bytes it actually emitted. The committed
-    // CSP_RUNTIME_HASHES table is generated from the *emitted* HTML
-    // (npm run csp:gen) and the production smoke's csp:check stage
-    // re-validates it against every running runtime before release.
     const expected = await (async () => {
       const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(THEME_INIT_SCRIPT));
       return btoa(String.fromCharCode(...new Uint8Array(digest)));
@@ -76,15 +92,10 @@ describe('strict page CSP (middleware)', () => {
     for (const hash of CSP_RUNTIME_HASHES.inline) {
       expect(hash, 'raw base64 digest').toMatch(/^[A-Za-z0-9+/]{43}=$/);
     }
-    // The table is the union of every prerendered page's inline scripts, so
-    // it must at least contain more than the not-found fallback page.
     expect(CSP_RUNTIME_HASHES.inline.length).toBeGreaterThan(0);
   });
 
   it('can omit script hashes for rewritten (nonce-only) responses', () => {
-    // Markdown rewrites render their response inside /api/agent-markdown;
-    // keeping the per-route hash table out of that policy stays below the
-    // 16 KB header limit some runtimes enforce (undici HeadersOverflowError).
     const policy = contentSecurityPolicy({ nonce: 'n', scriptHashes: ['abc'], omitScriptHashes: true });
     expect(policy).toContain("'self'");
     expect(policy).toContain("'nonce-n'");

@@ -3,6 +3,8 @@ import './globals.css';
 import { semanticDark, semanticLight } from '@/tokens/generated/tokens';
 import { fontFiles } from '@/src/generated/media';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
+import { ADSENSE_CLIENT_ID } from '@/lib/adsense';
+import AdSenseScript from '@/components/ads/AdSenseScript';
 import { absoluteUrl, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo';
 import { AUTHOR, SITE } from '@/lib/site';
 
@@ -57,6 +59,9 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   category: 'education',
+  other: {
+    'google-adsense-account': ADSENSE_CLIENT_ID,
+  },
 };
 
 export const viewport: Viewport = {
@@ -88,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         <div className="flex min-h-screen flex-col">{children}</div>
+        <AdSenseScript />
       </body>
     </html>
   );
