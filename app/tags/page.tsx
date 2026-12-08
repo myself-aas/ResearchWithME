@@ -31,9 +31,9 @@ export default function TagsPage() {
         dangerouslySetInnerHTML={{ __html: jsonLdScript(tagIndexJsonLd(tags, crumbs)) }}
       />
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-        <Breadcrumbs crumbs={crumbs} className="mb-6" />
-        <header className="max-w-2xl border-b border-line pb-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pb-6 pt-6 sm:px-6 sm:pb-8 sm:pt-10 lg:px-8">
+        <Breadcrumbs crumbs={crumbs} className="mb-4 sm:mb-6" />
+        <header className="max-w-2xl border-b border-line pb-6 sm:pb-8">
           <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">
             {tags.length} {tags.length === 1 ? 'topic' : 'topics'}
           </p>
