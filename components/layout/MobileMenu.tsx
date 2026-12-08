@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { FlaskConical, PenLine, Rss, Tags, User, X, type LucideIcon } from 'lucide-react';
+import { FlaskConical, MessageSquare, PenLine, Rss, Search, Sparkles, Tags, User, X, type LucideIcon } from 'lucide-react';
 import { ThemeSwitchControl } from '@/components/library/ThemeSwitch';
 import BrandLogo from '@/components/BrandLogo';
 import { isCurrentPath, SITE } from '@/lib/site';
@@ -60,16 +60,34 @@ const GROUPS: Array<{ caption: string; items: MenuItem[] }> = [
         description: 'Interactive figures, live with their data',
         icon: FlaskConical,
       },
+      {
+        href: '/assistant',
+        label: 'Assistant',
+        description: 'Ask the archive with quoted passages',
+        icon: Sparkles,
+      },
+      {
+        href: '/search',
+        label: 'Search',
+        description: 'Search titles, topics, and full text',
+        icon: Search,
+      },
     ],
   },
   {
-    caption: 'Elsewhere',
+    caption: 'Publication',
     items: [
       {
         href: '/about',
         label: 'About',
-        description: 'The person behind the site',
+        description: 'The person and method behind the site',
         icon: User,
+      },
+      {
+        href: '/contact',
+        label: 'Contact',
+        description: 'Corrections, responses, and advisories',
+        icon: MessageSquare,
       },
       {
         href: SITE.feedPath,

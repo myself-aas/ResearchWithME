@@ -13,11 +13,17 @@ import {
 } from 'lucide-react';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import { socialIconFor } from '@/components/layout/SocialIcons';
 import { AUTHOR, CONTACT, SITE } from '@/lib/site';
 import { getAllPostMeta, getAllTags, getSiteStats } from '@/lib/content/posts';
 import { pageMetadata } from '@/lib/seo';
-import { jsonLdScript, profilePageJsonLd } from '@/lib/seo/jsonld';
+import { jsonLdScript, profilePageJsonLd, type Crumb } from '@/lib/seo/jsonld';
+
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'About' },
+];
 
 export const metadata: Metadata = pageMetadata({
   title: 'About',
@@ -93,14 +99,15 @@ export default function AboutPage() {
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdScript(profilePageJsonLd()) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(profilePageJsonLd(crumbs)) }}
       />
       <SiteHeader />
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-4xl flex-1 px-5 pb-12 pt-10 sm:px-6 sm:pt-12 lg:px-8"
+        className="mx-auto w-full max-w-4xl flex-1 px-5 pb-12 pt-8 sm:px-6 sm:pt-10 lg:px-8"
       >
+        <Breadcrumbs crumbs={crumbs} className="mb-6" />
         {/* 1. Above-the-fold Hero: Reader-centered value + visible founder anchor */}
         <header className="border-b border-line pb-10">
           <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">

@@ -45,7 +45,19 @@ const SITE_DESTINATIONS: readonly SiteDestination[] = [
     href: '/about',
     label: 'About',
     description: 'The person behind the site',
-    keywords: 'about author bio',
+    keywords: 'about author bio method license',
+  },
+  {
+    href: '/contact',
+    label: 'Contact',
+    description: 'Corrections, responses, and security advisories',
+    keywords: 'contact corrections issues feedback security email',
+  },
+  {
+    href: '/privacy',
+    label: 'Privacy',
+    description: 'Storage, advertising disclosures, and opt-outs',
+    keywords: 'privacy cookies adsense storage data policy',
   },
   {
     href: SITE.feedPath,

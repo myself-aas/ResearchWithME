@@ -11,7 +11,7 @@ describe('/about page trust and routing architecture', () => {
     expect(aboutSource).toContain('Know which research claims and open-source code hold up before you build on them.');
     expect(aboutSource).toContain('0009-0003-5734-1519');
     expect(aboutSource).toContain('AUTHOR.avatar');
-    expect(aboutSource).toContain('profilePageJsonLd()');
+    expect(aboutSource).toContain('profilePageJsonLd(');
   });
 
   it('links to verified representative essays that exist in the published MDX corpus', () => {

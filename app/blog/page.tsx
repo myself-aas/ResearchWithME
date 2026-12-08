@@ -4,9 +4,15 @@ import { ArrowUpRight, BookOpenText, Rss, Search } from 'lucide-react';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import ArchiveExplorer from '@/components/post/ArchiveExplorer';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import { getAllPostMeta, getAllTags } from '@/lib/content/posts';
 import { pageMetadata } from '@/lib/seo';
-import { collectionPageJsonLd, jsonLdScript } from '@/lib/seo/jsonld';
+import { collectionPageJsonLd, jsonLdScript, type Crumb } from '@/lib/seo/jsonld';
+
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'Writing' },
+];
 
 export const metadata: Metadata = pageMetadata({
   title: 'Essays on research and reproducible code',
@@ -33,12 +39,14 @@ export default function ArchivePage() {
                 'Every essay on ResearchWithMe, grouped by year — paper reviews, repository teardowns, and notes on reproducible work.',
               path: '/blog',
               posts,
+              crumbs,
             }),
           ),
         }}
       />
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+        <Breadcrumbs crumbs={crumbs} className="mb-6" />
         <header className="relative isolate overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-muted/60 p-6 shadow-raised sm:p-9 lg:p-10">
           <div
             aria-hidden="true"

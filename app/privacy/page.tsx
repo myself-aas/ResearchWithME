@@ -2,10 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import { ADSENSE_CLIENT_ID } from '@/lib/adsense';
 import { pageMetadata } from '@/lib/seo';
-import { jsonLdScript, webPageJsonLd } from '@/lib/seo/jsonld';
+import { jsonLdScript, webPageJsonLd, type Crumb } from '@/lib/seo/jsonld';
 import { AUTHOR, CONTACT, SITE } from '@/lib/site';
+
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'Privacy' },
+];
 
 const description =
   'What ResearchWithMe stores and what it does not: no accounts, no analytics, memory-only archive chat, one local theme preference, Google AdSense advertising disclosures and opt-outs, and the hosting that keeps it online.';
@@ -24,11 +30,12 @@ export default function PrivacyPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: jsonLdScript(webPageJsonLd({ name: 'Privacy', description, path: '/privacy' })),
+          __html: jsonLdScript(webPageJsonLd({ name: 'Privacy', description, path: '/privacy', crumbs })),
         }}
       />
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-5 pb-8 pt-12 sm:px-6 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-5 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+        <Breadcrumbs crumbs={crumbs} className="mb-6" />
         <header className="border-b border-line pb-8">
           <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">Privacy</p>
           <h1 className="mt-3 font-serif text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-ink text-balance">

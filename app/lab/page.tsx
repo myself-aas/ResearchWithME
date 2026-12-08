@@ -2,9 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { getAllPostMeta } from '@/lib/content/posts';
 import { FIGURES, type FigureDefinition } from '@/lib/figures/registry';
 import { pageMetadata } from '@/lib/seo';
-import { jsonLdScript, webPageJsonLd } from '@/lib/seo/jsonld';
+import { jsonLdScript, webPageJsonLd, type Crumb } from '@/lib/seo/jsonld';
+
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'Lab' },
+];
 
 /**
  * `/lab` — the figure gallery (FIGURE_CONSTITUTION.md Article 3).
@@ -30,13 +37,15 @@ export const metadata: Metadata = pageMetadata({
 const isLegacy = (figure: FigureDefinition) => figure.legacy === true;
 
 export default function LabPage() {
+  const postsBySlug = new Map(getAllPostMeta().map((post) => [post.slug, post]));
+
   return (
     <div className="flex min-h-screen flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: jsonLdScript(
-            webPageJsonLd({ name: 'Figure lab', description: LAB_DESCRIPTION, path: '/lab' }),
+            webPageJsonLd({ name: 'Figure lab', description: LAB_DESCRIPTION, path: '/lab', crumbs }),
           ),
         }}
       />
@@ -44,8 +53,9 @@ export default function LabPage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-4xl flex-1 px-5 pb-8 pt-12 sm:px-6 lg:px-8"
+        className="mx-auto w-full max-w-4xl flex-1 px-5 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8"
       >
+        <Breadcrumbs crumbs={crumbs} className="mb-6" />
         <header className="max-w-2xl border-b border-line pb-8">
           <h1 className="font-serif text-4xl font-bold tracking-tight text-ink sm:text-5xl">
             The figure lab
@@ -94,11 +104,39 @@ export default function LabPage() {
               </p>
               <p className="mt-3 max-w-2xl font-sans text-sm leading-relaxed text-ink-secondary">
                 {figure.blurb} {figure.status === 'adopted' && !isLegacy(figure)
-                  ? 'It is adopted in the essay below and routes from the assistant by its keywords.'
+                  ? 'It is adopted in the published archive and routes from the assistant by its keywords.'
                   : figure.status === 'adopted'
                     ? 'It is a pre-library figure, grandfathered into the registry and scheduled for migration onto the library.'
                     : 'It ships with a fixture and is ready for an essay to adopt it with its own data.'}
               </p>
+              {figure.posts.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 font-sans text-xs text-ink-secondary">
+                  <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">
+                    Used in:
+                  </span>
+                  {figure.posts.slice(0, 4).map((slug) => {
+                    const post = postsBySlug.get(slug);
+                    if (!post) return null;
+                    return (
+                      <Link
+                        key={slug}
+                        href={post.href}
+                        className="inline-flex min-h-7 items-center rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
+                      >
+                        {post.title}
+                      </Link>
+                    );
+                  })}
+                  {figure.posts.length > 4 && (
+                    <Link
+                      href="/blog"
+                      className="inline-flex min-h-7 items-center px-2 py-0.5 font-mono text-[0.6875rem] text-brand-text underline underline-offset-4"
+                    >
+                      +{figure.posts.length - 4} more essays
+                    </Link>
+                  )}
+                </div>
+              )}
               <div className="mt-4">
                 <figure.component {...figure.defaults} />
               </div>

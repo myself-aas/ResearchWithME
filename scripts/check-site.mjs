@@ -228,6 +228,17 @@ for (const page of pages) {
   }
 
   const isArticle = /^\/blog\/[^/]+$/.test(route) && !page.isError;
+  if (!page.isError && route !== '/' && !route.startsWith('/errors/')) {
+    assert(
+      /<nav[^>]*aria-label="Breadcrumb"/i.test(html),
+      `${where}: renders a visible Breadcrumb navigation`,
+    );
+    const breadcrumbNode = nodes.find((node) => node['@type'] === 'BreadcrumbList');
+    assert(
+      Boolean(breadcrumbNode) && breadcrumbNode.itemListElement?.length >= 2,
+      `${where}: emits BreadcrumbList JSON-LD with ≥2 items`,
+    );
+  }
   if (isArticle) {
     articleRoutes.push(route);
     const article = nodes.find((node) => node['@type'] === 'BlogPosting');
