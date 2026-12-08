@@ -65,23 +65,30 @@ export function websiteJsonLd() {
 }
 
 /** `/about` is the resolvable home of the `Person` entity used everywhere else. */
-export function profilePageJsonLd() {
+export function profilePageJsonLd(crumbs?: Crumb[]) {
+  const graph: Record<string, unknown>[] = [
+    personNode(),
+    {
+      '@id': `${ABOUT_URL}#profile`,
+      '@type': 'ProfilePage',
+      name: `About ${AUTHOR.name}`,
+      url: ABOUT_URL,
+      description: AUTHOR.bio,
+      mainEntity: { '@id': PERSON_ID },
+      isPartOf: { '@id': WEBSITE_ID },
+      inLanguage: SITE.language,
+    },
+    websiteNode(),
+  ];
+
+  if (crumbs?.length) {
+    const { '@context': _context, ...breadcrumb } = breadcrumbJsonLd(crumbs, '/about');
+    graph.push(breadcrumb);
+  }
+
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      personNode(),
-      {
-        '@id': `${ABOUT_URL}#profile`,
-        '@type': 'ProfilePage',
-        name: `About ${AUTHOR.name}`,
-        url: ABOUT_URL,
-        description: AUTHOR.bio,
-        mainEntity: { '@id': PERSON_ID },
-        isPartOf: { '@id': WEBSITE_ID },
-        inLanguage: SITE.language,
-      },
-      websiteNode(),
-    ],
+    '@graph': graph,
   };
 }
 
@@ -197,58 +204,73 @@ export function webPageJsonLd({
   description,
   path,
   type = 'WebPage',
+  crumbs,
 }: {
   name: string;
   description: string;
   path: string;
   type?: 'WebPage' | 'ContactPage';
+  crumbs?: Crumb[];
 }) {
   const url = absoluteUrl(path);
+  const graph: Record<string, unknown>[] = [
+    websiteNode(),
+    personNode(),
+    {
+      '@id': url,
+      '@type': type,
+      name,
+      description,
+      url,
+      isPartOf: { '@id': WEBSITE_ID },
+      about: { '@id': PERSON_ID },
+      inLanguage: SITE.language,
+    },
+  ];
+  if (crumbs?.length) {
+    const { '@context': _context, ...breadcrumb } = breadcrumbJsonLd(crumbs, path);
+    graph.push(breadcrumb);
+  }
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      websiteNode(),
-      personNode(),
-      {
-        '@id': url,
-        '@type': type,
-        name,
-        description,
-        url,
-        isPartOf: { '@id': WEBSITE_ID },
-        about: { '@id': PERSON_ID },
-        inLanguage: SITE.language,
-      },
-    ],
+    '@graph': graph,
   };
 }
 
 /** Topic index: the visible list of tags, as an ItemList. */
-export function tagIndexJsonLd(tags: Array<{ tag: string; slug: string; count: number }>) {
+export function tagIndexJsonLd(
+  tags: Array<{ tag: string; slug: string; count: number }>,
+  crumbs?: Crumb[],
+) {
   const url = absoluteUrl('/tags');
+  const graph: Record<string, unknown>[] = [
+    websiteNode(),
+    {
+      '@id': url,
+      '@type': 'CollectionPage',
+      name: 'Topics',
+      url,
+      isPartOf: { '@id': WEBSITE_ID },
+      inLanguage: SITE.language,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: tags.length,
+        itemListElement: tags.map((tag, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: absoluteUrl(`/tags/${tag.slug}`),
+          name: tag.tag,
+        })),
+      },
+    },
+  ];
+  if (crumbs?.length) {
+    const { '@context': _context, ...breadcrumb } = breadcrumbJsonLd(crumbs, '/tags');
+    graph.push(breadcrumb);
+  }
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      websiteNode(),
-      {
-        '@id': url,
-        '@type': 'CollectionPage',
-        name: 'Topics',
-        url,
-        isPartOf: { '@id': WEBSITE_ID },
-        inLanguage: SITE.language,
-        mainEntity: {
-          '@type': 'ItemList',
-          numberOfItems: tags.length,
-          itemListElement: tags.map((tag, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            url: absoluteUrl(`/tags/${tag.slug}`),
-            name: tag.tag,
-          })),
-        },
-      },
-    ],
+    '@graph': graph,
   };
 }
 
@@ -258,37 +280,44 @@ export function collectionPageJsonLd({
   description,
   path,
   posts,
+  crumbs,
 }: {
   name: string;
   description: string;
   path: string;
   posts: PostMeta[];
+  crumbs?: Crumb[];
 }) {
   const url = absoluteUrl(path);
+  const graph: Record<string, unknown>[] = [
+    websiteNode(),
+    {
+      '@id': url,
+      '@type': 'CollectionPage',
+      name,
+      description,
+      url,
+      isPartOf: { '@id': WEBSITE_ID },
+      inLanguage: SITE.language,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: posts.length,
+        itemListElement: posts.map((post, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: absoluteUrl(post.href),
+          name: post.title,
+        })),
+      },
+    },
+  ];
+  if (crumbs?.length) {
+    const { '@context': _context, ...breadcrumb } = breadcrumbJsonLd(crumbs, path);
+    graph.push(breadcrumb);
+  }
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      websiteNode(),
-      {
-        '@id': url,
-        '@type': 'CollectionPage',
-        name,
-        description,
-        url,
-        isPartOf: { '@id': WEBSITE_ID },
-        inLanguage: SITE.language,
-        mainEntity: {
-          '@type': 'ItemList',
-          numberOfItems: posts.length,
-          itemListElement: posts.map((post, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            url: absoluteUrl(post.href),
-            name: post.title,
-          })),
-        },
-      },
-    ],
+    '@graph': graph,
   };
 }
 

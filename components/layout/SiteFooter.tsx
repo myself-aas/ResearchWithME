@@ -2,16 +2,16 @@ import Link from 'next/link';
 import Image from 'next/image';
 import BrandLogo from '@/components/BrandLogo';
 import { socialIconFor } from '@/components/layout/SocialIcons';
-import { AUTHOR, FOOTER_NAV, SITE } from '@/lib/site';
+import { AUTHOR, FOOTER_SECTIONS, SITE } from '@/lib/site';
 
-const elsewhere = AUTHOR.links;
+const elsewhere = AUTHOR.links.filter((link) => link.href.startsWith('http'));
 
 export default function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
     <footer className="mt-16 border-t border-line bg-surface">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 md:px-6 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8">
+      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:gap-10 sm:py-12 md:px-6 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:px-8">
         <div>
           <Link
             href="/"
@@ -35,34 +35,45 @@ export default function SiteFooter() {
           </p>
         </div>
 
-        <nav aria-labelledby="footer-explore">
-          <h2 id="footer-explore" className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink">
-            Explore
-          </h2>
-          <ul className="mt-3 space-y-1">
-            {FOOTER_NAV.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="inline-flex min-h-11 items-center font-sans text-sm text-ink-secondary underline-offset-4 transition-colors duration-200 ease-standard hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {FOOTER_SECTIONS.map((section) => (
+          <nav key={section.id} aria-labelledby={section.id}>
+            <h2 id={section.id} className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink">
+              {section.title}
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 sm:block sm:space-y-1">
+              {section.items.map((item) => {
+                const isMachineFile = item.href.endsWith('.xml') || item.href.endsWith('.txt');
+                const linkClass =
+                  'inline-flex min-h-11 items-center font-sans text-sm text-ink-secondary underline-offset-4 transition-colors duration-200 ease-standard hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none';
+                return (
+                  <li key={item.href}>
+                    {isMachineFile ? (
+                      <a href={item.href} className={linkClass}>
+                        {item.label}
+                      </a>
+                    ) : (
+                      <Link href={item.href} prefetch={false} className={linkClass}>
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ))}
 
         <nav aria-labelledby="footer-elsewhere">
           <h2 id="footer-elsewhere" className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink">
             Elsewhere
           </h2>
-          <ul className="mt-3 space-y-1">
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 sm:block sm:space-y-1">
             {elsewhere.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  {...(link.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer noopener' } : {})}
+                  target="_blank"
+                  rel="noreferrer noopener"
                   className="inline-flex min-h-11 items-center gap-2 font-sans text-sm text-ink-secondary underline-offset-4 transition-colors duration-200 ease-standard hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
                 >
                   {socialIconFor(link.label, link.href)}

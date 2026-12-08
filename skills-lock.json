@@ -306,6 +306,78 @@
       "computedHash": "0122a7e03c22a51693ac2c59269d3a4337dbb4ee2f6bdc9625cb6b1087c2a12e",
       "installMode": "copy"
     },
+    "linkedin-automation": {
+      "source": "claude-office-skills/skills",
+      "commit": "9c4c7d5cd2813a8936bf2c9fdb174ea883b85a11",
+      "sourceType": "github",
+      "skillPath": "linkedin-automation/SKILL.md",
+      "computedHash": "cc8adde762c6d5ae848d688e51e193162ee36a5f9be30c9a22bf478928041ced",
+      "installMode": "copy"
+    },
+    "linkedin-company-pages": {
+      "source": "social-media-skills/skills",
+      "commit": "f28cef2b7067ec64e79c9d85421c022c06659e03",
+      "sourceType": "github",
+      "skillPath": "skills/linkedin-company-pages/SKILL.md",
+      "computedHash": "4cedfbf05900b8c24e9dc2290bc1e926b2e0df5da0a05d01ff085b01e49a68bc",
+      "installMode": "copy"
+    },
+    "linkedin-ghostwriting": {
+      "source": "samber/cc-skills",
+      "commit": "e5d716ee487337a59875121469094e8fa0e84fbe",
+      "sourceType": "github",
+      "skillPath": "skills/linkedin-ghostwriting/SKILL.md",
+      "computedHash": "023bffbefb2a0e11d61b68e6668ab8cb4d50a2f2cde4b780b8b4e5ecfa520cef",
+      "installMode": "copy"
+    },
+    "linkedin-growth": {
+      "source": "social-media-skills/skills",
+      "commit": "f28cef2b7067ec64e79c9d85421c022c06659e03",
+      "sourceType": "github",
+      "skillPath": "skills/linkedin-growth/SKILL.md",
+      "computedHash": "bb26ffdc98045c466d0c1cb22f77de635cbcd2fd993a02e9469a976f5eaa15fe",
+      "installMode": "copy"
+    },
+    "linkedin-outreach": {
+      "source": "revnu-app/revnu-plugin",
+      "commit": "8d25c393d2446abff22348182090a7a95bfd99d2",
+      "sourceType": "github",
+      "skillPath": "skills/linkedin-outreach/SKILL.md",
+      "computedHash": "13ebe9de396995ee9a64c39aba76df9d13628d8298843754260660b9316dbbfb",
+      "installMode": "copy"
+    },
+    "linkedin-post-writer": {
+      "source": "social-media-skills/skills",
+      "commit": "f28cef2b7067ec64e79c9d85421c022c06659e03",
+      "sourceType": "github",
+      "skillPath": "skills/linkedin-post-writer/SKILL.md",
+      "computedHash": "ff4afab3d21f2576748e8f07a72faf0ce897d535233b317bdd2fc7b3a505a57d",
+      "installMode": "copy"
+    },
+    "linkedin-posts": {
+      "source": "kostja94/marketing-skills",
+      "commit": "ac823a127782355339f21aef6c87f1ccff751c84",
+      "sourceType": "github",
+      "skillPath": "skills/platforms/linkedin/SKILL.md",
+      "computedHash": "e529457109e0295ab625ae2ce2fd8353319373bc75efcc1ca80d5f1129851f48",
+      "installMode": "copy"
+    },
+    "linkedin-profile-optimizer": {
+      "source": "paramchoudhary/resumeskills",
+      "commit": "74ae19e7c62b0516d1c298328e5544976c12da5d",
+      "sourceType": "github",
+      "skillPath": "skills/linkedin-profile-optimizer/SKILL.md",
+      "computedHash": "40d71f06875a53d8965479128844311839f5d87e7a4eef9c5f9a633234cf229d",
+      "installMode": "copy"
+    },
+    "linkedin-writer": {
+      "source": "ognjengt/founder-skills",
+      "commit": "a45931cad934dc6243a68f905485467935a4ad9a",
+      "sourceType": "github",
+      "skillPath": "skills/linkedin-writer/SKILL.md",
+      "computedHash": "dc42943e40074e8df11e2df0e884b2e0fbdad04711704a1e2b634f40d7981d60",
+      "installMode": "copy"
+    },
     "loop-cover": {
       "source": "charlie947/motion-graphics-skills",
       "commit": "229022ebca76972e119e36ada23a1648d51665ab",

@@ -228,6 +228,17 @@ for (const page of pages) {
   }
 
   const isArticle = /^\/blog\/[^/]+$/.test(route) && !page.isError;
+  if (!page.isError && route !== '/' && !route.startsWith('/errors/')) {
+    assert(
+      /<nav[^>]*aria-label="Breadcrumb"/i.test(html),
+      `${where}: renders a visible Breadcrumb navigation`,
+    );
+    const breadcrumbNode = nodes.find((node) => node['@type'] === 'BreadcrumbList');
+    assert(
+      Boolean(breadcrumbNode) && breadcrumbNode.itemListElement?.length >= 2,
+      `${where}: emits BreadcrumbList JSON-LD with ≥2 items`,
+    );
+  }
   if (isArticle) {
     articleRoutes.push(route);
     const article = nodes.find((node) => node['@type'] === 'BlogPosting');
@@ -405,6 +416,9 @@ for (const route of articleRoutes) {
 const robots = readBody('robots.txt.body') ?? readBody('robots.txt');
 for (const agent of [
   'Googlebot',
+  'Mediapartners-Google',
+  'AdsBot-Google',
+  'AdsBot-Google-Mobile',
   'Bingbot',
   'OAI-SearchBot',
   'GPTBot',
@@ -497,8 +511,38 @@ const cssFiles = [...(articlePage?.html ?? '').matchAll(/<link[^>]*rel="styleshe
 const totalCss = cssFiles.reduce((total, href) => total + gzipSize(assetPath(href)), 0);
 assert(totalCss <= 50 * 1024, `CSS ≤ 50 KB gz (${Math.round(totalCss / 1024)} KB)`);
 
-const thirdParty = articleScripts.filter((src) => !src.startsWith('/_next/'));
-assert(thirdParty.length === 0, `no third-party scripts (found ${thirdParty.join(', ') || 'none'})`);
+const ALLOWED_EXTERNAL_SCRIPT_ORIGINS = new Set([
+  'https://pagead2.googlesyndication.com',
+]);
+
+const disallowedThirdParty = articleScripts.filter((src) => {
+  if (src.startsWith('/_next/')) return false;
+  try {
+    return !ALLOWED_EXTERNAL_SCRIPT_ORIGINS.has(new URL(src).origin);
+  } catch {
+    return true;
+  }
+});
+assert(
+  disallowedThirdParty.length === 0,
+  `no unapproved third-party scripts (found ${disallowedThirdParty.join(', ') || 'none'})`,
+);
+
+for (const page of indexable) {
+  assert(
+    metaContent(page.html, 'google-adsense-account') === 'ca-pub-3421664752658150',
+    `${page.route}: declares google-adsense-account meta tag`,
+  );
+}
+
+const adsTxt = readBody('ads.txt.body') ?? readBody('ads.txt');
+assert(Boolean(adsTxt), 'ads.txt is published at /ads.txt');
+if (adsTxt) {
+  assert(
+    adsTxt.trim() === 'google.com, pub-3421664752658150, DIRECT, f08c47fec0942fa0',
+    'ads.txt contains the authorized Google AdSense seller line',
+  );
+}
 
 const fontFaces = fs
   .readdirSync(path.join(STATIC_DIR, 'css'))

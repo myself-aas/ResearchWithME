@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import { getAllPostMeta, getAllTags } from '@/lib/content/posts';
 import { selectTopicCovers } from '@/lib/content/topic-covers';
 import { TopicCard } from '@/components/design/EditorialCard';
 import { pageMetadata } from '@/lib/seo';
-import { jsonLdScript, tagIndexJsonLd } from '@/lib/seo/jsonld';
+import { jsonLdScript, tagIndexJsonLd, type Crumb } from '@/lib/seo/jsonld';
+
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'Topics' },
+];
 
 export const metadata: Metadata = pageMetadata({
   title: 'Topics',
@@ -22,11 +28,12 @@ export default function TagsPage() {
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdScript(tagIndexJsonLd(tags)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(tagIndexJsonLd(tags, crumbs)) }}
       />
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pb-8 pt-12 sm:px-6 lg:px-8">
-        <header className="max-w-2xl border-b border-line pb-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pb-6 pt-6 sm:px-6 sm:pb-8 sm:pt-10 lg:px-8">
+        <Breadcrumbs crumbs={crumbs} className="mb-4 sm:mb-6" />
+        <header className="max-w-2xl border-b border-line pb-6 sm:pb-8">
           <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">
             {tags.length} {tags.length === 1 ? 'topic' : 'topics'}
           </p>

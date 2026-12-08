@@ -6,6 +6,7 @@ import type { NextConfig } from 'next';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 
 const securityHeaders = createSecurityHeaders();
+const isolatedSecurityHeaders = createSecurityHeaders({ isolated: true });
 
 /**
  * Non-HTML routes the middleware matcher skips (machine-readable artifacts,
@@ -19,6 +20,7 @@ const machineRouteSources = [
   '/.well-known/:path*',
   '/llms.txt',
   '/robots.txt',
+  '/ads.txt',
   '/sitemap.xml',
   '/feed.json',
   '/rss.xml',
@@ -45,6 +47,7 @@ const feedRoutes = [
   '/llms.txt',
   '/sitemap.xml',
   '/robots.txt',
+  '/ads.txt',
   '/.well-known/security.txt',
   '/.well-known/api-catalog',
   '/.well-known/api-catalog/openapi/:path*',
@@ -111,7 +114,12 @@ const nextConfig: NextConfig = {
       { source: '/posts', destination: '/blog', permanent: true },
       { source: '/posts/:slug', destination: '/blog/:slug', permanent: true },
       { source: '/post/:slug', destination: '/blog/:slug', permanent: true },
+      { source: '/articles', destination: '/blog', permanent: true },
+      { source: '/articles/:slug', destination: '/blog/:slug', permanent: true },
       { source: '/feed', destination: '/blog', permanent: true },
+      { source: '/topics', destination: '/tags', permanent: true },
+      { source: '/topics/:slug', destination: '/tags/:slug', permanent: true },
+      { source: '/blog/category/:slug', destination: '/tags/:slug', permanent: true },
       { source: '/category/:slug', destination: '/tags', permanent: true },
       { source: '/authors', destination: '/about', permanent: true },
       { source: '/author/:id', destination: '/about', permanent: true },
@@ -127,6 +135,8 @@ const nextConfig: NextConfig = {
       // The CSP for these routes is set per-request by `middleware.ts`; the
       // static machine-route policies below cover what the matcher skips.
       { source: '/:path*', headers: [...securityHeaders, { key: 'Vary', value: 'Accept' }, { key: 'Cache-Control', value: HTML_CACHE }] },
+      { source: '/assistant', headers: isolatedSecurityHeaders },
+      { source: '/assistant/:path*', headers: isolatedSecurityHeaders },
       ...machineRouteSources.map((source) => ({
         source,
         headers: [{ key: 'Content-Security-Policy', value: MACHINE_ROUTES_CSP }],

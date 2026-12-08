@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 
 for (const width of [320, 390, 768, 1024, 1280]) {
   test(`editorial cards fit their content and viewport at ${width}px`, async ({ page }) => {
+    await page.route('https://pagead2.googlesyndication.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+    );
     await page.setViewportSize({ width, height: 900 });
     for (const path of ['/', '/blog', '/tags']) {
       await page.goto(path);
@@ -20,6 +23,9 @@ for (const width of [320, 390, 768, 1024, 1280]) {
 }
 
 test('long content remains visible, links remain separate, and focus is visible', async ({ page }) => {
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/blog');
   const card = page.locator('article.r-editorial').first();

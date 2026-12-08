@@ -7,7 +7,7 @@ import { PostRow } from '@/components/post/PostCard';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import { getAllTags, getPostsByTag, getTagBySlug } from '@/lib/content/posts';
 import { pageMetadata } from '@/lib/seo';
-import { collectionPageJsonLd, jsonLdScript } from '@/lib/seo/jsonld';
+import { collectionPageJsonLd, jsonLdScript, type Crumb } from '@/lib/seo/jsonld';
 
 interface TagPageProps {
   params: Promise<{ tag: string }>;
@@ -38,6 +38,30 @@ export default async function TagPage({ params }: TagPageProps) {
   if (!tag) notFound();
 
   const posts = getPostsByTag(tag.tag);
+  const allTags = getAllTags();
+  const coOccurringCounts = new Map<string, number>();
+  for (const post of posts) {
+    for (const candidate of post.tags) {
+      if (candidate !== tag.tag) {
+        coOccurringCounts.set(candidate, (coOccurringCounts.get(candidate) ?? 0) + 1);
+      }
+    }
+  }
+  const relatedTopics = allTags
+    .filter((item) => coOccurringCounts.has(item.tag))
+    .sort(
+      (a, b) =>
+        (coOccurringCounts.get(b.tag) ?? 0) - (coOccurringCounts.get(a.tag) ?? 0) ||
+        b.count - a.count ||
+        a.tag.localeCompare(b.tag),
+    )
+    .slice(0, 6);
+
+  const crumbs: Crumb[] = [
+    { name: 'Home', href: '/' },
+    { name: 'Topics', href: '/tags' },
+    { name: `#${tag.tag}` },
+  ];
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
@@ -50,19 +74,14 @@ export default async function TagPage({ params }: TagPageProps) {
               description: `Every essay on ResearchWithMe filed under ${tag.tag}.`,
               path: `/tags/${tag.slug}`,
               posts,
+              crumbs,
             }),
           ),
         }}
       />
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pb-8 pt-8 sm:px-6 lg:px-8">
-        <Breadcrumbs
-          crumbs={[
-            { name: 'Home', href: '/' },
-            { name: 'Topics', href: '/tags' },
-            { name: `#${tag.tag}` },
-          ]}
-        />
+        <Breadcrumbs crumbs={crumbs} />
 
         <header className="mt-6 max-w-2xl border-b border-line pb-8">
           <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">
@@ -85,6 +104,28 @@ export default async function TagPage({ params }: TagPageProps) {
             <PostRow key={post.slug} post={post} />
           ))}
         </div>
+
+        {relatedTopics.length > 0 && (
+          <section aria-labelledby="related-topics-heading" className="mt-12 border-t border-line pt-8">
+            <h2 id="related-topics-heading" className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+              Related topics in this cluster
+            </h2>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {relatedTopics.map((related) => (
+                <li key={related.slug}>
+                  <Link
+                    href={`/tags/${related.slug}`}
+                    prefetch={false}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-xs text-ink transition-colors hover:border-brand hover:text-brand-text"
+                  >
+                    <span>#{related.tag}</span>
+                    <span className="text-ink-secondary">({related.count})</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </div>

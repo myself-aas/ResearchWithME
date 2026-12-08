@@ -8,7 +8,19 @@
  * non-HTML machine routes get the static `MACHINE_ROUTES_CSP` from
  * `next.config.ts` instead of a nonce policy, because they never serve
  * executable documents.
+ *
+ * Public content routes enable explicit Google AdSense CSP origins (`adsense:
+ * true`) and `Cross-Origin-Embedder-Policy: unsafe-none` so AdSense scripts and
+ * cross-origin ad frames can load; `/assistant` omits `adsense` and keeps
+ * `Cross-Origin-Embedder-Policy: require-corp` so `window.crossOriginIsolated`
+ * stays `true` for the local capability probe.
  */
+import {
+  ADSENSE_CSP_CONNECT_ORIGINS,
+  ADSENSE_CSP_FRAME_ORIGINS,
+  ADSENSE_CSP_IMG_ORIGINS,
+  ADSENSE_CSP_SCRIPT_ORIGINS,
+} from '../adsense';
 
 export interface ContentSecurityPolicyOptions {
   /** Development keeps the permissive legacy script policy (HMR eval). */
@@ -27,11 +39,18 @@ export interface ContentSecurityPolicyOptions {
    * hashes, so this flag is only set for routes the middleware *rewrites*.
    */
   omitScriptHashes?: boolean;
+  /**
+   * Permit explicit Google AdSense origins for scripts, ad frames, beacons,
+   * and creative images on eligible public editorial routes. Never enabled on
+   * `/assistant`, `/search`, `/lab/genui`, or machine routes.
+   */
+  adsense?: boolean;
 }
 
 /**
  * Production `script-src`: `'self'` + per-request nonce + `wasm-unsafe-eval`
- * + explicit SHA-256 hashes — with no `'unsafe-inline'` and no `'unsafe-eval'`,
+ * + explicit SHA-256 hashes (+ explicit Google AdSense host allowlist when
+ * `adsense` is enabled) — with no `'unsafe-inline'` and no `'unsafe-eval'`,
  * which is what makes it strict.
  *
  * The source mix is empirical, not stylistic (verified in Chromium 158 and
@@ -40,11 +59,11 @@ export interface ContentSecurityPolicyOptions {
  * - `'self'` authorizes the same-origin external chunks (`/_next/static/*`).
  *   Hash sources do NOT sanction external scripts in current Chromium — a
  *   hash-only policy blocks `<script src>` tags even when the exact digest is
- *   listed — and every script this site loads is first-party, so `'self'`
- *   adds no third-party surface.
+ *   listed.
  * - `'strict-dynamic'` is deliberately absent: it makes browsers ignore host
  *   sources, which would block the cached chunk tags that prerendered pages
- *   serve (they can never carry a request nonce).
+ *   serve (they can never carry a request nonce) as well as allowlisted
+ *   AdSense host sources.
  * - The nonce covers whatever Next renders at request time (dynamic routes,
  *   revalidated pages): Next nonces its script tags when it sees this policy
  *   on the request headers.
@@ -56,7 +75,9 @@ export interface ContentSecurityPolicyOptions {
  */
 export function scriptSrc(options: ContentSecurityPolicyOptions = {}): string {
   if (options.development) {
-    return "'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'";
+    const devSources = ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'wasm-unsafe-eval'"];
+    if (options.adsense) devSources.push(...ADSENSE_CSP_SCRIPT_ORIGINS);
+    return devSources.join(' ');
   }
   const sources: string[] = ["'self'"];
   if (options.nonce) sources.push(`'nonce-${options.nonce}'`);
@@ -64,22 +85,29 @@ export function scriptSrc(options: ContentSecurityPolicyOptions = {}): string {
   if (!options.omitScriptHashes) {
     for (const hash of options.scriptHashes ?? []) sources.push(`'sha256-${hash}'`);
   }
+  if (options.adsense) {
+    sources.push(...ADSENSE_CSP_SCRIPT_ORIGINS);
+  }
   return sources.join(' ');
 }
 
 export function contentSecurityPolicy(options: ContentSecurityPolicyOptions = {}): string {
+  const imgSources = ["'self'", 'data:', ...(options.adsense ? ADSENSE_CSP_IMG_ORIGINS : [])];
+  const connectSources = ["'self'", ...(options.adsense ? ADSENSE_CSP_CONNECT_ORIGINS : [])];
+  const frameSources = options.adsense ? [...ADSENSE_CSP_FRAME_ORIGINS] : ["'none'"];
+
   return [
     "default-src 'self'",
     `script-src ${scriptSrc(options)}`,
     // Inline styles stay permitted until the token migration retires them;
     // the script policy above is the strict one this audit item targets.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    `img-src ${imgSources.join(' ')}`,
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src ${connectSources.join(' ')}`,
     "worker-src 'self' blob:",
     "media-src 'self'",
-    "frame-src 'none'",
+    `frame-src ${frameSources.join(' ')}`,
     "frame-ancestors 'none'",
     "base-uri 'none'",
     "form-action 'self'",
@@ -107,16 +135,17 @@ export const MACHINE_ROUTES_CSP = [
   "object-src 'none'",
 ].join('; ');
 
-export function createSecurityHeaders() {
+export function createSecurityHeaders(options: { isolated?: boolean } = {}) {
+  const isolated = options.isolated ?? false;
   return [
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'X-Frame-Options', value: 'DENY' },
-    { key: 'Referrer-Policy', value: 'no-referrer' },
+    { key: 'Referrer-Policy', value: isolated ? 'no-referrer' : 'strict-origin-when-cross-origin' },
     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
     { key: 'X-DNS-Prefetch-Control', value: 'off' },
     { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
-    { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-    { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
+    { key: 'Cross-Origin-Opener-Policy', value: isolated ? 'same-origin' : 'same-origin-allow-popups' },
+    { key: 'Cross-Origin-Embedder-Policy', value: isolated ? 'require-corp' : 'unsafe-none' },
     { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
     { key: 'Content-Signal', value: 'search=yes, ai-input=yes, ai-train=yes' },
   ];

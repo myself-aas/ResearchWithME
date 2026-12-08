@@ -6,6 +6,18 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Google AdSense integration (`ca-pub-3421664752658150`).** Published
+  `app/ads.txt/route.ts` with the authorized seller line
+  (`google.com, pub-3421664752658150, DIRECT, f08c47fec0942fa0`), declared
+  `<meta name="google-adsense-account" content="ca-pub-3421664752658150">` in
+  `app/layout.tsx`, and added `components/ads/AdSenseScript.tsx` to load
+  `adsbygoogle.js` asynchronously on eligible public editorial routes while
+  excluding `/assistant`, `/search`, `/lab/genui`, and error routes.
+  `lib/security/headers.ts`, `middleware.ts`, and `next.config.ts` scope
+  Google AdSense CSP origins and `Cross-Origin-Embedder-Policy: unsafe-none`
+  to public routes while preserving `Cross-Origin-Embedder-Policy: require-corp`
+  and `crossOriginIsolated` on `/assistant`. Updated `/privacy` and `robots.txt`
+  (`Mediapartners-Google`, `AdsBot-Google`, `AdsBot-Google-Mobile`) to match.
 - **3D explainer shorts embedded in all 20 covered posts.** Each post now
   carries a five-second, 1920x1080, 30 fps silent clip spliced in directly after
   its lead paragraph. Uniformity is structural, as with the covers: a frozen

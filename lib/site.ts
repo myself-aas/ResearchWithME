@@ -60,6 +60,31 @@ export const NAV = [
   { href: '/lab', label: 'Lab' },
 ] as const;
 
+export const FOOTER_SECTIONS = [
+  {
+    id: 'footer-explore',
+    title: 'Explore',
+    items: [
+      { href: '/blog', label: 'Writing' },
+      { href: '/tags', label: 'Topics' },
+      { href: '/lab', label: 'Lab' },
+      { href: '/assistant', label: 'Assistant' },
+      { href: '/search', label: 'Search' },
+    ],
+  },
+  {
+    id: 'footer-publication',
+    title: 'Publication',
+    items: [
+      { href: '/about', label: 'About' },
+      { href: '/contact', label: 'Contact' },
+      { href: '/privacy', label: 'Privacy' },
+      { href: '/rss.xml', label: 'RSS feed' },
+      { href: '/llms.txt', label: 'llms.txt' },
+    ],
+  },
+] as const;
+
 export const FOOTER_NAV = [
   { href: '/blog', label: 'Writing' },
   { href: '/tags', label: 'Topics' },

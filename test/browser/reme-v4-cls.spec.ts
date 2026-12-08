@@ -17,6 +17,9 @@ import type { Page } from '@playwright/test';
 const BASE = process.env.DESIGN_BASE_URL ?? 'http://127.0.0.1:3101';
 
 async function measureCls(page: Page, url: string, interact?: (page: Page) => Promise<void>) {
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* deterministic CLS stub */' }),
+  );
   await page.addInitScript(() => {
     (window as unknown as { __cls: number }).__cls = 0;
     new PerformanceObserver((list) => {

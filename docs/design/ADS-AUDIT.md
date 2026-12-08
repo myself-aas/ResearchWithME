@@ -261,6 +261,8 @@ Updated totals: **Pass 52 · Fail 2 · Unknown 14 · N/A 13** (= 81).
 - **Production re-verification** — `check_technical.py https://researchwith.me`, Cloudflare AdsBot confirmation, and the SERP overlap sample need access this sandbox does not have.
 - **11 owner attestations** — ADS-ELIG-01/02, ADS-OWN-01/02, ADS-SITE-01/02, ADS-PROG-01/04, ADS-PRIV-08/09/10: only the account holder can answer these.
 
+| MEDIUM-01: ADS-TXT-02 — No ads.txt | **Resolved (2026-12-08)** — `app/ads.txt/route.ts` published with `google.com, pub-3421664752658150, DIRECT, f08c47fec0942fa0`; `<meta name="google-adsense-account" content="ca-pub-3421664752658150">` added to `app/layout.tsx`; `AdSenseScript` loads Auto Ads on public editorial routes while excluding `/assistant`, `/search`, `/lab/genui`, and error pages; `/privacy` updated from future-tense conditional copy to active Google AdSense disclosures. |
+
 ### Updated decision
 
-**Ready after fixes** — the content-side blockers are cleared. What remains between this site and an application is account steps (publisher ID → ads.txt; CMP before any EEA/UK ad serving), production-domain re-verification, and owner attestations. Do not apply until those are done.
+**Integrated (2026-12-08)** — `ads.txt`, `<meta name="google-adsense-account">`, `adsbygoogle.js` Auto Ads on public editorial routes, route-scoped CSP/COEP headers (preserving `/assistant` cross-origin isolation), `robots.txt` AdSense crawler groups, and active `/privacy` disclosures are all shipped. Enable Google's certified Privacy & Messaging consent flow in the AdSense console for EEA/UK/CH traffic and complete owner attestations in the AdSense dashboard.

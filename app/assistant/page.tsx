@@ -7,9 +7,14 @@ import AssistantThread from '@/components/assistant/AssistantThread';
 import { getSearchIndex } from '@/lib/content/posts';
 import { suggestPrompts } from '@/lib/assistant/retrieval';
 import { pageMetadata } from '@/lib/seo';
-import { jsonLdScript, webPageJsonLd } from '@/lib/seo/jsonld';
+import { jsonLdScript, webPageJsonLd, type Crumb } from '@/lib/seo/jsonld';
 
 const ASSISTANT_DESCRIPTION = 'Ask the archive: browser-side, deterministic retrieval with source quotations. No language model, cloud sync, or outbound query.';
+
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'Assistant' },
+];
 
 export const metadata: Metadata = pageMetadata({
   title: 'Assistant',
@@ -35,7 +40,7 @@ export default function AssistantPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: jsonLdScript(
-            webPageJsonLd({ name: 'Assistant', description: ASSISTANT_DESCRIPTION, path: '/assistant' }),
+            webPageJsonLd({ name: 'Assistant', description: ASSISTANT_DESCRIPTION, path: '/assistant', crumbs }),
           ),
         }}
       />
@@ -46,6 +51,11 @@ export default function AssistantPage() {
         className="r-grid r-section"
       >
         <header className="r-slot r-slot-section-head r-flow">
+          <nav aria-label="Breadcrumb">
+            <p className="r-meta r-muted">
+              <Link href="/" prefetch={false} className="r-row-link">Home</Link> / <span aria-current="page">Assistant</span>
+            </p>
+          </nav>
           <h1 className="r-h1">
             Ask the archive
           </h1>
@@ -54,6 +64,7 @@ export default function AssistantPage() {
             against the same build-time index that powers{' '}
             <Link
               href="/search"
+              prefetch={false}
               className="r-row-link"
             >
               Search
@@ -128,6 +139,7 @@ export default function AssistantPage() {
             sources in{' '}
             <Link
               href="/about"
+              prefetch={false}
               className="r-row-link"
             >
               About
@@ -135,6 +147,7 @@ export default function AssistantPage() {
             , or browse the full{' '}
             <Link
               href="/blog"
+              prefetch={false}
               className="r-row-link"
             >
               archive

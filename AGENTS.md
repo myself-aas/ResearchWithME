@@ -757,6 +757,7 @@ the current sandbox user and vendored here so they survive workspace snapshots.
 | Cloudflare platform/Agents SDK work, or separately requested Kubernetes work | `cloudflare`, `agents-sdk`; `helm-chart-scaffolding` only for explicit Kubernetes tasks |
 | Assess readiness for coding agents or split independent tasks | `ai-ready` (johnpapa), `ai-ready-awesome-copilot` (GitHub), `dispatching-parallel-agents` when parallel-agent tools actually exist |
 | Diagnose CI, prepare commits/issues, or specify/implement Actions workflows | `gh-fix-ci`, `git-commit`, `github-issues`, `gh-issue-sync`, `create-github-action-workflow-specification`, `github-actions`; `gh-stack` is reference only when its branch workflow conflicts with the assigned session branch |
+| Draft LinkedIn company-page distribution packs, optimize profiles, or prepare MDX → LinkedIn syndication artifacts | `linkedin-company-pages`, `linkedin-post-writer`, `linkedin-posts`, `linkedin-ghostwriting`, `linkedin-writer`, `linkedin-automation`, `linkedin-growth`, `linkedin-profile-optimizer`, `linkedin-outreach`; keep `AGENTS.md` §0 static-site rules authoritative, never fabricate engagement metrics, and never publish externally without explicit author approval and configured credentials |
 
 - **Cleanup preserves behavior.** `clean-codebase` does not authorize architectural
   rewrites, dependency upgrades, route/content deletion, or threshold changes.

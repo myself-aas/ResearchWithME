@@ -3,9 +3,15 @@ import Link from 'next/link';
 import { ArrowRight, Bug, Github, ShieldCheck } from 'lucide-react';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import { pageMetadata } from '@/lib/seo';
-import { jsonLdScript, webPageJsonLd } from '@/lib/seo/jsonld';
+import { jsonLdScript, webPageJsonLd, type Crumb } from '@/lib/seo/jsonld';
 import { AUTHOR, CONTACT, SITE } from '@/lib/site';
+
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'Contact' },
+];
 
 const description =
   'How to reach the writer of ResearchWithMe: corrections and essay responses through GitHub, security reports through advisories, and what happens to each message.';
@@ -47,12 +53,13 @@ export default function ContactPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: jsonLdScript(
-            webPageJsonLd({ name: 'Contact', description, path: '/contact', type: 'ContactPage' }),
+            webPageJsonLd({ name: 'Contact', description, path: '/contact', type: 'ContactPage', crumbs }),
           ),
         }}
       />
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-4xl flex-1 px-5 pb-8 pt-12 sm:px-6 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-4xl flex-1 px-5 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+        <Breadcrumbs crumbs={crumbs} className="mb-6" />
         <header className="border-b border-line pb-10">
           <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-secondary">Contact</p>
           <h1 className="mt-3 max-w-3xl font-serif text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-[1.05] tracking-[-0.03em] text-ink text-balance">

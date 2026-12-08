@@ -1,0 +1,126 @@
+name: LinkedIn Company Page Pipeline
+
+on:
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - '.github/workflows/linkedin-company-pipeline.yml'
+      - 'lib/linkedin/**'
+      - 'scripts/linkedin/**'
+      - 'docs/linkedin/**'
+      - 'content/posts/**'
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Published MDX essay slug (from content/posts/<slug>.mdx)'
+        required: true
+        default: 'grape-berry-temperature-forecasting-fam-lstm'
+        type: string
+      mode:
+        description: 'Execution mode (dry-run prints payload; publish sends via LinkedIn REST API)'
+        required: true
+        type: choice
+        default: 'dry-run'
+        options:
+          - dry-run
+          - publish
+      target:
+        description: 'Author target: company (urn:li:organization:144133153 via w_organization_social) or member (urn:li:person:<sub> via w_member_social)'
+        required: true
+        type: choice
+        default: 'member'
+        options:
+          - member
+          - company
+      post_first_comment:
+        description: 'Post the UTM-tracked canonical essay link as the first comment'
+        required: true
+        type: boolean
+        default: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linkedin-pipeline-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  linkedin-company-dispatch:
+    name: LinkedIn (${{ inputs.mode || 'dry-run' }} · ${{ inputs.target || 'member' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 (Node 24)
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (canonical lockfile)
+        run: npm ci
+
+      - name: Verify published content snapshot and LinkedIn pack
+        run: npm run content:verify && npm run linkedin:verify
+
+      - name: Preview or publish LinkedIn entry
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_REFRESH_TOKEN: ${{ secrets.LINKEDIN_REFRESH_TOKEN }}
+          LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
+          LINKEDIN_CLIENT_ID: ${{ vars.LINKEDIN_CLIENT_ID || '86z5eexso9z5rw' }}
+          LINKEDIN_COMPANY_URN: ${{ vars.LINKEDIN_COMPANY_URN || 'urn:li:organization:144133153' }}
+          LINKEDIN_AUTHOR_URN: ${{ vars.LINKEDIN_AUTHOR_URN }}
+          LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202604' }}
+          INPUT_SLUG: ${{ inputs.slug || 'grape-berry-temperature-forecasting-fam-lstm' }}
+          INPUT_MODE: ${{ inputs.mode || 'dry-run' }}
+          INPUT_TARGET: ${{ inputs.target || 'member' }}
+          INPUT_FIRST_COMMENT: ${{ inputs.post_first_comment }}
+        run: |
+          HAS_TOKEN="no"
+          if [ -n "${LINKEDIN_ACCESS_TOKEN}" ] || { [ -n "${LINKEDIN_REFRESH_TOKEN}" ] && [ -n "${LINKEDIN_CLIENT_SECRET}" ]; }; then
+            HAS_TOKEN="yes"
+          fi
+
+          EFFECTIVE_MODE="$INPUT_MODE"
+          if [ "$INPUT_MODE" = "publish" ] && [ "$HAS_TOKEN" = "no" ]; then
+            echo "::warning title=LINKEDIN_ACCESS_TOKEN not configured::Repository secret LINKEDIN_ACCESS_TOKEN is not set yet in Settings -> Secrets and variables -> Actions. Falling back to dry-run preview so the exact payload is validated without failing the commit status."
+            EFFECTIVE_MODE="dry-run"
+          fi
+
+          ARGS=(--slug "$INPUT_SLUG" --target "$INPUT_TARGET")
+          if [ "$EFFECTIVE_MODE" = "publish" ]; then
+            ARGS+=(--publish)
+          fi
+          if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
+            ARGS+=(--no-first-comment)
+          fi
+
+          if ! OUTPUT=$(npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}" 2>&1); then
+            FIRST_LINE=$(printf '%s\n' "$OUTPUT" | head -n 1)
+            echo "::error title=LinkedIn publish failed::${FIRST_LINE}"
+            echo "$OUTPUT"
+            exit 1
+          fi
+
+          echo "$OUTPUT"
+          echo "::notice title=LinkedIn Pipeline (${EFFECTIVE_MODE} · ${INPUT_TARGET})::Processed ${INPUT_SLUG} (credentials configured: ${HAS_TOKEN})"
+          {
+            echo "### LinkedIn Pipeline Result (\`${EFFECTIVE_MODE}\` · \`${INPUT_TARGET}\` · \`${INPUT_SLUG}\`)"
+            echo ""
+            echo "| Setting | Status |"
+            echo "| --- | --- |"
+            echo "| \`LINKEDIN_CLIENT_ID\` | \`${LINKEDIN_CLIENT_ID}\` |"
+            echo "| \`LINKEDIN_COMPANY_URN\` | \`${LINKEDIN_COMPANY_URN}\` |"
+            echo "| \`LINKEDIN_ACCESS_TOKEN\` | \`$([ -n "${LINKEDIN_ACCESS_TOKEN}" ] && echo 'configured' || echo 'not set')\` |"
+            echo "| \`LINKEDIN_CLIENT_SECRET\` | \`$([ -n "${LINKEDIN_CLIENT_SECRET}" ] && echo 'configured' || echo 'not set')\` |"
+            echo "| \`LINKEDIN_REFRESH_TOKEN\` | \`$([ -n "${LINKEDIN_REFRESH_TOKEN}" ] && echo 'configured' || echo 'not set')\` |"
+            echo ""
+            echo "\`\`\`json"
+            echo "$OUTPUT"
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isAdSenseRoute, isIsolatedAssistantRoute } from '@/lib/adsense';
 import { contentSecurityPolicy } from '@/lib/security/headers';
 import {
   CSP_FALLBACK_HASHES,
@@ -116,18 +117,22 @@ const TARGET_HEADER = 'x-agent-markdown-target';
 export async function middleware(request: NextRequest) {
   const development = process.env.NODE_ENV === 'development';
   const nonce = requestNonce();
+  const pathname = request.nextUrl.pathname;
   const wantMarkdown = wantsMarkdown(request.headers.get('accept'));
+  const adsense = !wantMarkdown && isAdSenseRoute(pathname);
+  const isolated = isIsolatedAssistantRoute(pathname);
   // The markdown rewrite renders its own response inside `/api/agent-markdown`;
   // that response's scripts (if any) are nonce-covered by Next, so its policy
   // carries no hashes and stays far below every runtime's header limit. The
   // HTML path keeps the route's prerendered hashes — its cached pages are
   // served byte-exact and can never see a request nonce.
   const policy = development
-    ? contentSecurityPolicy({ development })
+    ? contentSecurityPolicy({ development, adsense })
     : contentSecurityPolicy({
         nonce,
         omitScriptHashes: wantMarkdown,
-        scriptHashes: wantMarkdown ? [] : prerenderedHashes(request.nextUrl.pathname),
+        scriptHashes: wantMarkdown ? [] : prerenderedHashes(pathname),
+        adsense,
       });
   const headers = new Headers(request.headers);
   // Next's render layer parses the nonce out of the `content-security-policy`
@@ -136,21 +141,28 @@ export async function middleware(request: NextRequest) {
   // the browser enforces it. Client-supplied values are overwritten.
   headers.set('Content-Security-Policy', policy);
 
-  if (!wantMarkdown) {
-    const response = NextResponse.next({ request: { headers } });
+  const applySecurityOverrides = (response: NextResponse) => {
     response.headers.append('Vary', 'Accept');
     response.headers.set('Content-Security-Policy', policy);
+    if (isolated) {
+      response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+      response.headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
+      response.headers.set('Referrer-Policy', 'no-referrer');
+    }
     return response;
+  };
+
+  if (!wantMarkdown) {
+    return applySecurityOverrides(NextResponse.next({ request: { headers } }));
   }
 
   // Pass the target as a *request* header, overwriting any client-supplied value.
-  headers.set(TARGET_HEADER, request.nextUrl.pathname + request.nextUrl.search);
-  const response = NextResponse.rewrite(new URL(INTERNAL_ROUTE, request.nextUrl.origin), {
-    request: { headers },
-  });
-  response.headers.append('Vary', 'Accept');
-  response.headers.set('Content-Security-Policy', policy);
-  return response;
+  headers.set(TARGET_HEADER, pathname + request.nextUrl.search);
+  return applySecurityOverrides(
+    NextResponse.rewrite(new URL(INTERNAL_ROUTE, request.nextUrl.origin), {
+      request: { headers },
+    }),
+  );
 }
 
 export const config = {

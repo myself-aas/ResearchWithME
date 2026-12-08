@@ -29,7 +29,7 @@ export default function Breadcrumbs({
                   {crumb.name}
                 </span>
               ) : (
-                <Link href={crumb.href ?? '/'} className="hover:text-ink hover:underline">
+                <Link href={crumb.href ?? '/'} prefetch={false} className="hover:text-ink hover:underline">
                   {crumb.name}
                 </Link>
               )}

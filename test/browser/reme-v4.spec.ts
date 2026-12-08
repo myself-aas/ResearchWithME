@@ -6,6 +6,9 @@ import { geometry, tiers } from '../../scripts/design/system';
 const widths = [320, 390, 600, 768, 1024, 1280, 1536];
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`${colorScheme}: generated geometry, heading wraps, slot coverage and reflow`, async ({ page }) => {
+    await page.route('https://pagead2.googlesyndication.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+    );
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
@@ -31,18 +34,42 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-test('landing: no cross-origin fetches, page errors or cookies; new primitive target sizes', async ({ page, context, baseURL }) => {
-  const requests: string[] = [], errors: string[] = [];
-  page.on('request', request => { if (new URL(request.url()).origin !== new URL(baseURL!).origin) requests.push(request.url()); });
+test('landing: only allowlisted AdSense cross-origin requests, zero page errors, and new primitive target sizes', async ({ page, baseURL }) => {
+  const unexpectedRequests: string[] = [], errors: string[] = [];
+  const allowedAdHosts = new Set([
+    'pagead2.googlesyndication.com',
+    'googleads.g.doubleclick.net',
+    'adservice.google.com',
+    'tpc.googlesyndication.com',
+    'www.googletagservices.com',
+    'ep1.adtrafficquality.google',
+    'ep2.adtrafficquality.google',
+    'fundingchoicesmessages.google.com',
+    'www.google.com',
+  ]);
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.origin !== new URL(baseURL!).origin && !allowedAdHosts.has(url.hostname)) {
+      unexpectedRequests.push(request.url());
+    }
+  });
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   const targets = await page.locator('main .r-control-primary, main .r-control-secondary, main .r-row-link, main summary').evaluateAll(els => els.map(el => ({ text: el.textContent, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })));
   for (const t of targets) { expect(t.width, t.text ?? '').toBeGreaterThanOrEqual(44); expect(t.height, t.text ?? '').toBeGreaterThanOrEqual(44); }
-  expect(requests).toEqual([]); expect(errors).toEqual([]); expect(await context.cookies()).toEqual([]);
+  await expect(page.locator('meta[name="google-adsense-account"]')).toHaveAttribute('content', 'ca-pub-3421664752658150');
+  expect(unexpectedRequests).toEqual([]);
+  expect(errors).toEqual([]);
 });
 
 test('landing: axe WCAG A/AA scan', async ({ page }) => {
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* stubbed adsbygoogle */' }),
+  );
   await page.goto('/');
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(result.violations).toEqual([]);

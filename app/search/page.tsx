@@ -1,15 +1,24 @@
 import type { Metadata } from 'next';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import SearchClient from '@/components/search/SearchClient';
 import { getSearchIndex } from '@/lib/content/posts';
 import { searchDocs, toLiteDoc, toLiteDocs } from '@/lib/search';
 import { pageMetadata } from '@/lib/seo';
+import { jsonLdScript, webPageJsonLd, type Crumb } from '@/lib/seo/jsonld';
+
+const SEARCH_DESCRIPTION =
+  'Search every essay on ResearchWithMe by title, topic, description, or full text. The index is built with the site, so results appear without waiting.';
+
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'Search' },
+];
 
 export const metadata: Metadata = pageMetadata({
   title: 'Search',
-  description:
-    'Search every essay on ResearchWithMe by title, topic, description, or full text. The index is built with the site, so results appear without waiting.',
+  description: SEARCH_DESCRIPTION,
   path: '/search',
   noIndex: true,
 });
@@ -44,12 +53,21 @@ export default async function SearchPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(
+            webPageJsonLd({ name: 'Search', description: SEARCH_DESCRIPTION, path: '/search', crumbs }),
+          ),
+        }}
+      />
       <SiteHeader />
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-4xl flex-1 px-5 pb-8 pt-12 sm:px-6 lg:px-8"
+        className="mx-auto w-full max-w-4xl flex-1 px-5 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8"
       >
+        <Breadcrumbs crumbs={crumbs} className="mb-6" />
         <header className="max-w-2xl border-b border-line pb-8">
           <h1 className="font-serif text-4xl font-bold tracking-tight text-ink sm:text-5xl">Search</h1>
           <p className="mt-3 font-sans text-base leading-relaxed text-ink-secondary">
