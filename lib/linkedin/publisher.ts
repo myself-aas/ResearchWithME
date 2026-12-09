@@ -247,6 +247,10 @@ export async function checkOrganizationPermissions(
 
   const text = await response.text().catch(() => '');
 
+  // 403 = definitively forbidden → block the post.
+  // 404 = endpoint not accessible (requires r_organization_admin scope which
+  //   may not be present even when w_organization_social IS present) → proceed
+  //   to the actual POST, which is the definitive permission test.
   if (response.status === 403) {
     return {
       authorized: false,
@@ -255,20 +259,22 @@ export async function checkOrganizationPermissions(
       permissions: [],
       message:
         `LinkedIn /organizationAuthorizations returned 403 Forbidden. ` +
-        `The token likely lacks r_organization_admin or r_organization_social scope. ` +
+        `The token lacks organization posting permissions. ` +
         `${ORGANIZATION_SCOPE_HINT}`,
     };
   }
 
+  // For any non-OK, non-403 response (e.g., 404 RESOURCE_NOT_FOUND), we cannot
+  // verify via this endpoint but the actual POST /rest/posts call is the
+  // definitive test. Return authorized=true to let the post attempt proceed.
   if (!response.ok) {
     return {
-      authorized: false,
+      authorized: true,
       organizationUrn,
       role: null,
       permissions: [],
       message:
-        `LinkedIn /organizationAuthorizations check failed (${response.status}): ${text || response.statusText}. ` +
-        `${ORGANIZATION_SCOPE_HINT}`,
+        `LinkedIn /organizationAuthorizations returned ${response.status} (cannot verify via this endpoint); proceeding to POST /rest/posts as the definitive permission test.`,
     };
   }
 
