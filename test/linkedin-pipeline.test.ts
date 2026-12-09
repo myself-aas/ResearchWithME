@@ -374,4 +374,117 @@ describe('LinkedIn Company Page MDX pipeline', () => {
     expect(published.postUrn).toBe('urn:li:share:5550001');
     expect(published.firstCommentPosted).toBe(true);
   });
+
+  describe('media upload', () => {
+    it('uploads an image via the Images API and returns a urn:li:image URN', async () => {
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('action=initializeUpload') && url.includes('/rest/images')) {
+          return new Response(
+            JSON.stringify({
+              value: {
+                uploadUrl: 'https://upload.linkedin.com/dms-uploads/abc/uploaded-image/0',
+                image: 'urn:li:image:C4E10AQFn10iWtKexVA',
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.startsWith('https://upload.linkedin.com/')) {
+          return new Response('', { status: 200 });
+        }
+        return new Response('Not Found', { status: 404 });
+      };
+
+      const { uploadLinkedInImage } = await import('../lib/linkedin/publisher');
+      const imageUrn = await uploadLinkedInImage({
+        accessToken: 'test-token',
+        ownerUrn: 'urn:li:organization:144133153',
+        imageBytes: new Uint8Array([1, 2, 3]),
+        fetchImpl: mockFetch,
+      });
+
+      expect(imageUrn).toBe('urn:li:image:C4E10AQFn10iWtKexVA');
+    });
+
+    it('uploads a video via the Videos API and returns a urn:li:video URN', async () => {
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('action=initializeUpload') && url.includes('/rest/videos')) {
+          return new Response(
+            JSON.stringify({
+              value: {
+                uploadInstructions: [
+                  { firstByte: 0, lastByte: 3, uploadUrl: 'https://upload.linkedin.com/part1' },
+                ],
+                uploadToken: 'upload-token-123',
+                video: 'urn:li:video:C4E10AQFn10iWtKexVB',
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.startsWith('https://upload.linkedin.com/part1')) {
+          return new Response('', { status: 200, headers: { etag: '"abc123"' } });
+        }
+        if (url.includes('action=finalizeUpload')) {
+          return new Response(JSON.stringify({ value: {} }), { status: 200 });
+        }
+        return new Response('Not Found', { status: 404 });
+      };
+
+      const { uploadLinkedInVideo } = await import('../lib/linkedin/publisher');
+      const videoUrn = await uploadLinkedInVideo({
+        accessToken: 'test-token',
+        ownerUrn: 'urn:li:organization:144133153',
+        videoBytes: new Uint8Array([1, 2, 3, 4]),
+        fetchImpl: mockFetch,
+      });
+
+      expect(videoUrn).toBe('urn:li:video:C4E10AQFn10iWtKexVB');
+    });
+
+    it('replaces the article content with video media when mediaResolver returns native-video bytes', async () => {
+      const entry = { ...pack.entries[0], firstCommentText: '' };
+
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('action=initializeUpload') && url.includes('/rest/videos')) {
+          return new Response(
+            JSON.stringify({
+              value: {
+                uploadInstructions: [
+                  { firstByte: 0, lastByte: 3, uploadUrl: 'https://upload.linkedin.com/vid' },
+                ],
+                uploadToken: 'tok',
+                video: 'urn:li:video:vid123',
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.startsWith('https://upload.linkedin.com/')) {
+          return new Response('', { status: 200, headers: { etag: '"v1"' } });
+        }
+        if (url.includes('action=finalizeUpload')) {
+          return new Response(JSON.stringify({ value: {} }), { status: 200 });
+        }
+        if (url.endsWith('/rest/posts')) {
+          return new Response('', { status: 201, headers: { 'x-restli-id': 'urn:li:share:media-test' } });
+        }
+        return new Response('Not Found', { status: 404 });
+      };
+
+      const published = await publishCompanyEntry(entry, {
+        dryRun: false,
+        accessToken: 'test-token',
+        companyUrn: '144133153',
+        skipPermissionCheck: true,
+        mediaResolver: async () => ({ bytes: new Uint8Array([1, 2, 3]), title: 'Cover' }),
+        fetchImpl: mockFetch,
+      });
+
+      expect(published.postUrn).toBe('urn:li:share:media-test');
+    });
+  });
 });

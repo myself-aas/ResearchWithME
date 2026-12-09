@@ -43,7 +43,7 @@ export const LINKEDIN_LIMITS = {
 
 type LinkedInMediaKind = 'native-video' | 'cover-image' | 'opengraph-card';
 
-interface LinkedInMediaSpec {
+export interface LinkedInMediaSpec {
   kind: LinkedInMediaKind;
   /** Workspace-relative or canonical asset path, e.g. `/videos/slug.mp4` or `/images/covers/slug.webp`. */
   assetPath: string;
