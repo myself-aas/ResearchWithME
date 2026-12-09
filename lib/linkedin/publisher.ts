@@ -21,6 +21,33 @@ import {
 
 const LINKEDIN_OAUTH_TOKEN_URL = 'https://www.linkedin.com/oauth/v2/accessToken' as const;
 const LINKEDIN_USERINFO_URL = 'https://api.linkedin.com/v2/userinfo' as const;
+const LINKEDIN_ORGANIZATION_AUTH_URL = 'https://api.linkedin.com/v2/organizationAuthorizations' as const;
+
+/**
+ * LinkedIn Community Management API product scopes required for Company Page
+ * posting. Per the official Posts API docs:
+ *   - `w_organization_social` — Post, comment, and like posts on behalf of an
+ *     organization. Requires the authenticated member to hold one of:
+ *     ADMINISTRATOR, DIRECT_SPONSORED_CONTENT_POSTER, CONTENT_ADMIN.
+ *   - `r_organization_social` — Retrieve organizations' posts, comments, and likes.
+ */
+export const LINKEDIN_ORGANIZATION_SCOPES = ['w_organization_social', 'r_organization_social'] as const;
+
+/**
+ * Actionable error message for the 400
+ * "Organization Or Events permissions must be used when using organization as author"
+ * response, which occurs when the OAuth access token lacks `w_organization_social`.
+ */
+export const ORGANIZATION_SCOPE_HINT =
+  'This error occurs when the OAuth access token lacks the w_organization_social scope. ' +
+  'Company Page posting requires the LinkedIn Community Management API product (NOT the Ad Library). ' +
+  'Steps to fix: (1) In LinkedIn Developer Portal → reme. app → Products tab, request access to ' +
+  'Community Management API. (2) Once approved, re-mint the OAuth token at ' +
+  'https://www.linkedin.com/developers/tools/oauth/token-generator with scopes: ' +
+  'w_organization_social (plus r_organization_social for reading). (3) Update the ' +
+  'LINKEDIN_ACCESS_TOKEN GitHub secret with the new token. (4) Ensure the authenticated ' +
+  'member holds ADMINISTRATOR, CONTENT_ADMIN, or DIRECT_SPONSORED_CONTENT_POSTER role ' +
+  'on the ResearchWithMe Company Page (urn:li:organization:144133153).';
 
 interface LinkedInPublishOptions {
   accessToken?: string;
@@ -32,6 +59,7 @@ interface LinkedInPublishOptions {
   apiVersion?: string;
   postFirstComment?: boolean;
   dryRun?: boolean;
+  skipPermissionCheck?: boolean;
   fetchImpl?: typeof fetch;
 }
 
@@ -178,6 +206,126 @@ export async function resolveMemberUrn(
   return `urn:li:person:${parsed.sub.trim()}`;
 }
 
+interface OrganizationAuthorizationCheck {
+  authorized: boolean;
+  organizationUrn: string;
+  role: string | null;
+  permissions: string[];
+  message: string;
+}
+
+/**
+ * Pre-flight check: query `/organizationAuthorizations` to verify the OAuth
+ * token can post as the given organization URN. This endpoint (per LinkedIn
+ * Community Management docs) returns the permission-based authorizations for
+ * the authenticated member across their organizations, letting us fail fast
+ * with a clear error instead of discovering a scope/role mismatch on every
+ * post.
+ *
+ * Returns `{ authorized: true, ... }` when the member has
+ * `ORGANIC_SHARE_CREATE` permission on the target organization.
+ */
+export async function checkOrganizationPermissions(
+  accessToken: string,
+  organizationUrn: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<OrganizationAuthorizationCheck> {
+  // Batch-find the organization authorization for this specific org.
+  // Per the API: GET /v2/organizationAuthorizations?q=organizations&organization=<urn>
+  const url = `${LINKEDIN_ORGANIZATION_AUTH_URL}?q=organizations&organization=${encodeURIComponent(organizationUrn)}`;
+  const response = await requestWithRetry(
+    url,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'X-Restli-Protocol-Version': '2.0.0',
+      },
+    },
+    fetchImpl,
+  );
+
+  const text = await response.text().catch(() => '');
+
+  if (response.status === 403) {
+    return {
+      authorized: false,
+      organizationUrn,
+      role: null,
+      permissions: [],
+      message:
+        `LinkedIn /organizationAuthorizations returned 403 Forbidden. ` +
+        `The token likely lacks r_organization_admin or r_organization_social scope. ` +
+        `${ORGANIZATION_SCOPE_HINT}`,
+    };
+  }
+
+  if (!response.ok) {
+    return {
+      authorized: false,
+      organizationUrn,
+      role: null,
+      permissions: [],
+      message:
+        `LinkedIn /organizationAuthorizations check failed (${response.status}): ${text || response.statusText}. ` +
+        `${ORGANIZATION_SCOPE_HINT}`,
+    };
+  }
+
+  let parsed: { elements?: Array<{ roles?: string[]; permissions?: Array<{ type?: string }> }> };
+  try {
+    parsed = JSON.parse(text) as typeof parsed;
+  } catch {
+    return {
+      authorized: false,
+      organizationUrn,
+      role: null,
+      permissions: [],
+      message:
+        `LinkedIn /organizationAuthorizations returned non-JSON response: ${text.slice(0, 200)}. ` +
+        `${ORGANIZATION_SCOPE_HINT}`,
+    };
+  }
+
+  const elements = parsed.elements ?? [];
+  const matching = elements.find(
+    (el) =>
+      el.roles?.some((r) => r.toUpperCase().includes('ORGANIC_SHARE_CREATE')) ||
+      el.permissions?.some(
+        (p) =>
+          p.type === 'OrganizationContentAuthorizationActionType' ||
+          (p.type ?? '').toUpperCase().includes('ORGANIC_SHARE_CREATE'),
+      ),
+  );
+
+  if (matching) {
+    const permissions = (matching.permissions ?? [])
+      .map((p) => p.type ?? '')
+      .filter(Boolean);
+    const hasCreate = permissions.some(
+      (p) => p === 'ORGANIC_SHARE_CREATE' || p.toUpperCase().includes('ORGANIC_SHARE_CREATE'),
+    );
+    return {
+      authorized: hasCreate,
+      organizationUrn,
+      role: matching.roles?.join(', ') ?? null,
+      permissions,
+      message: hasCreate
+        ? `Authorized: the token has ORGANIC_SHARE_CREATE permission on ${organizationUrn} (roles: ${matching.roles?.join(', ') ?? 'N/A'}).`
+        : `Token can access ${organizationUrn} but lacks ORGANIC_SHARE_CREATE permission. Roles: ${matching.roles?.join(', ') ?? 'N/A'}. Permissions: ${permissions.join(', ') || 'none'}. ${ORGANIZATION_SCOPE_HINT}`,
+    };
+  }
+
+  return {
+    authorized: false,
+    organizationUrn,
+    role: null,
+    permissions: [],
+    message:
+      `No organization authorization found for ${organizationUrn}. The authenticated member may not be an ADMINISTRATOR, CONTENT_ADMIN, or DIRECT_SPONSORED_CONTENT_POSTER on this page. ${ORGANIZATION_SCOPE_HINT}`,
+  };
+}
+
 async function requestWithRetry(
   url: string,
   init: RequestInit,
@@ -263,6 +411,22 @@ export async function publishCompanyEntry(
     author: authorUrn,
   };
 
+  // Pre-flight: verify the token has organization posting permission before
+  // attempting any POST. This avoids 22 redundant 400 failures in batch mode.
+  if (
+    authorUrn.startsWith('urn:li:organization:') &&
+    !options.skipPermissionCheck
+  ) {
+    const authCheck = await checkOrganizationPermissions(token, authorUrn, fetchImpl);
+    if (!authCheck.authorized) {
+      throw new LinkedInApiError(
+        `LinkedIn organization permission check failed for ${authorUrn}: ${authCheck.message}`,
+        403,
+        authCheck.message,
+      );
+    }
+  }
+
   const commonHeaders: Record<string, string> = {
     Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json',
@@ -304,10 +468,18 @@ export async function publishCompanyEntry(
 
   if (!postResponse.ok) {
     const errText = await postResponse.text().catch(() => '');
-    const scopeHint =
-      postResponse.status === 403 && authorUrn.startsWith('urn:li:organization:')
-        ? ' (Hint: posting to an organization URN requires LinkedIn Community Management API with w_organization_social; standard Share on LinkedIn w_member_social only authorizes urn:li:person:<sub> / target=member.)'
-        : '';
+    let scopeHint = '';
+    if (
+      postResponse.status === 400 &&
+      errText.includes('Organization Or Events permissions')
+    ) {
+      scopeHint = ` ${ORGANIZATION_SCOPE_HINT}`;
+    } else if (
+      postResponse.status === 403 &&
+      authorUrn.startsWith('urn:li:organization:')
+    ) {
+      scopeHint = ' (Hint: posting to an organization URN requires LinkedIn Community Management API with w_organization_social; standard Share on LinkedIn w_member_social only authorizes urn:li:person:<sub> / target=member.)';
+    }
     throw new LinkedInApiError(
       `LinkedIn /rest/posts failed (${postResponse.status}): ${errText || postResponse.statusText}${scopeHint}`,
       postResponse.status,

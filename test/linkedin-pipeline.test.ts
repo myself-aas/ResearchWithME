@@ -13,6 +13,7 @@ import {
   validateCompanyPostEntry,
 } from '../lib/linkedin/pipeline';
 import {
+  checkOrganizationPermissions,
   exchangeRefreshToken,
   LinkedInApiError,
   normalizeAuthorUrn,
@@ -145,6 +146,7 @@ describe('LinkedIn Company Page MDX pipeline', () => {
       dryRun: false,
       accessToken: 'test-oauth-token',
       companyUrn: '144133153',
+      skipPermissionCheck: true,
       fetchImpl: mockFetch,
     });
 
@@ -158,6 +160,101 @@ describe('LinkedIn Company Page MDX pipeline', () => {
     expect(calls[1].url).toBe(
       'https://api.linkedin.com/rest/socialActions/urn%3Ali%3Ashare%3A9876543210/comments',
     );
+  });
+
+  it('checks organization permissions via /organizationAuthorizations before posting', async () => {
+    const authCheckFetch: typeof fetch = async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/organizationAuthorizations')) {
+        return new Response(
+          JSON.stringify({
+            elements: [
+              {
+                roles: ['ADMINISTRATOR'],
+                permissions: [
+                  { type: 'ORGANIC_SHARE_CREATE' },
+                  { type: 'ORGANIC_SHARE_EDIT' },
+                  { type: 'ORGANIC_SHARE_DELETE' },
+                ],
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    };
+
+    const result = await checkOrganizationPermissions(
+      'test-token',
+      'urn:li:organization:144133153',
+      authCheckFetch,
+    );
+    expect(result.authorized).toBe(true);
+    expect(result.organizationUrn).toBe('urn:li:organization:144133153');
+    expect(result.role).toBe('ADMINISTRATOR');
+    expect(result.permissions).toContain('ORGANIC_SHARE_CREATE');
+    expect(result.message).toContain('Authorized');
+  });
+
+  it('reports unauthorized when token lacks ORGANIC_SHARE_CREATE permission', async () => {
+    const authCheckFetch: typeof fetch = async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/organizationAuthorizations')) {
+        return new Response(
+          JSON.stringify({
+            elements: [
+              {
+                roles: ['ANALYST'],
+                permissions: [
+                  { type: 'OrganizationContentAuthorizationActionType', value: 'VISITOR_ANALYTICS_READ' },
+                ],
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    };
+
+    const result = await checkOrganizationPermissions(
+      'test-token',
+      'urn:li:organization:144133153',
+      authCheckFetch,
+    );
+    expect(result.authorized).toBe(false);
+    expect(result.message).toContain('lacks ORGANIC_SHARE_CREATE');
+    expect(result.message).toContain('w_organization_social');
+  });
+
+  it('pre-flight permission check blocks publish when token lacks organization scope', async () => {
+    const entry = pack.entries[0];
+
+    const mockFetch: typeof fetch = async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/organizationAuthorizations')) {
+        return new Response('{"message":"Forbidden","status":403}', { status: 403 });
+      }
+      return new Response('Not Found', { status: 404 });
+    };
+
+    await expect(
+      publishCompanyEntry(entry, {
+        dryRun: false,
+        accessToken: 'test-token-without-org-scope',
+        companyUrn: '144133153',
+        fetchImpl: mockFetch,
+      }),
+    ).rejects.toThrow(/LinkedIn organization permission check failed/);
+    await expect(
+      publishCompanyEntry(entry, {
+        dryRun: false,
+        accessToken: 'test-token-without-org-scope',
+        companyUrn: '144133153',
+        fetchImpl: mockFetch,
+      }),
+    ).rejects.toThrow(/w_organization_social/);
   });
 
   it('treats a 403 first-comment failure as a partial success when the share was already created', async () => {
@@ -189,6 +286,7 @@ describe('LinkedIn Company Page MDX pipeline', () => {
       dryRun: false,
       accessToken: 'test-oauth-token',
       companyUrn: '144133153',
+      skipPermissionCheck: true,
       fetchImpl: mockFetch,
     });
 

@@ -20,7 +20,10 @@ import {
   buildCompanyPack,
   renderCompanyPackMarkdown,
 } from '../../lib/linkedin/pipeline';
-import { publishCompanyEntry } from '../../lib/linkedin/publisher';
+import {
+  checkOrganizationPermissions,
+  publishCompanyEntry,
+} from '../../lib/linkedin/publisher';
 
 const OUT_DIR = path.join(process.cwd(), 'docs', 'linkedin');
 const JSON_DEST = path.join(OUT_DIR, 'company-post-pack.json');
@@ -30,6 +33,7 @@ function parseArgs(argv: readonly string[]) {
   let verify = false;
   let publish = false;
   let publishAll = false;
+  let checkPermissions = false;
   let noFirstComment = false;
   let slug: string | undefined;
   let target: string | undefined;
@@ -40,6 +44,7 @@ function parseArgs(argv: readonly string[]) {
     if (arg === '--verify') verify = true;
     else if (arg === '--publish') publish = true;
     else if (arg === '--publish-all') publishAll = true;
+    else if (arg === '--check-permissions') checkPermissions = true;
     else if (arg === '--no-first-comment') noFirstComment = true;
     else if (arg === '--delay') {
       delayMs = Number.parseInt(argv[i + 1] ?? '3000', 10) || 3000;
@@ -57,7 +62,7 @@ function parseArgs(argv: readonly string[]) {
     }
   }
 
-  return { verify, publish, publishAll, noFirstComment, slug, target, delayMs };
+  return { verify, publish, publishAll, checkPermissions, noFirstComment, slug, target, delayMs };
 }
 
 async function main() {
@@ -88,6 +93,34 @@ async function main() {
     console.log(
       `PASS LinkedIn Company Page pack: ${pack.totalPosts} published essays verified, deterministic, and drift-free.`,
     );
+    return;
+  }
+
+  if (args.checkPermissions) {
+    const rawUrn =
+      args.target === 'company'
+        ? process.env.LINKEDIN_COMPANY_URN ?? 'urn:li:organization:144133153'
+        : args.target ?? 'urn:li:organization:144133153';
+
+    const normalizedUrn = rawUrn.startsWith('urn:li:organization:')
+      ? rawUrn
+      : /^\d+$/.test(rawUrn)
+        ? `urn:li:organization:${rawUrn}`
+        : rawUrn;
+
+    console.log(`Checking LinkedIn organization permissions for ${normalizedUrn}...\n`);
+
+    const token = (process.env.LINKEDIN_ACCESS_TOKEN ?? '').trim();
+    if (!token) {
+      throw new Error('Missing LINKEDIN_ACCESS_TOKEN. Pass --check-permissions with a valid token env var.');
+    }
+
+    const result = await checkOrganizationPermissions(token, normalizedUrn);
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.authorized) {
+      throw new Error(`Not authorized to post as ${normalizedUrn}: ${result.message}`);
+    }
+    console.log('\n✅ Organization permission check passed — ready to publish.');
     return;
   }
 
