@@ -22,6 +22,8 @@ import {
 const LINKEDIN_OAUTH_TOKEN_URL = 'https://www.linkedin.com/oauth/v2/accessToken' as const;
 const LINKEDIN_USERINFO_URL = 'https://api.linkedin.com/v2/userinfo' as const;
 const LINKEDIN_ORGANIZATION_AUTH_URL = 'https://api.linkedin.com/v2/organizationAuthorizations' as const;
+const LINKEDIN_IMAGES_API_URL = 'https://api.linkedin.com/rest/images' as const;
+const LINKEDIN_VIDEOS_API_URL = 'https://api.linkedin.com/rest/videos' as const;
 
 /**
  * LinkedIn Community Management API product scopes required for Company Page
@@ -60,6 +62,12 @@ interface LinkedInPublishOptions {
   postFirstComment?: boolean;
   dryRun?: boolean;
   skipPermissionCheck?: boolean;
+  /**
+   * Optional resolver that reads the local media asset bytes for upload.
+   * The pipeline script provides this to bridge file I/O with the publisher.
+   * Returns `{ bytes, title }` or `undefined` if the asset can't be read.
+   */
+  mediaResolver?: (media: import('./pipeline').LinkedInMediaSpec) => Promise<{ bytes: Uint8Array; title: string } | undefined>;
   fetchImpl?: typeof fetch;
 }
 
@@ -80,7 +88,7 @@ interface LinkedInPublishResult {
   commentUrn?: string;
   commentError?: LinkedInCommentError;
   payload: LinkedInCompanyPostEntry['restPostPayload'];
-  firstCommentText: string;
+  firstCommentText?: string;
 }
 
 const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
@@ -332,6 +340,240 @@ export async function checkOrganizationPermissions(
   };
 }
 
+/**
+ * Upload an image asset to LinkedIn via the Images API.
+ *
+ * Flow (per LinkedIn Images API docs):
+ *   1. `POST /rest/images?action=initializeUpload` with `{ owner: <org URN> }`
+ *      → returns `{ value: { uploadUrl, image: "urn:li:image:<id>" } }`
+ *   2. `PUT <uploadUrl>` with the raw image binary
+ *
+ * Returns the `urn:li:image:<id>` for use in post `content.article.thumbnail`
+ * or `content.media.id`.
+ */
+export async function uploadLinkedInImage(params: {
+  accessToken: string;
+  ownerUrn: string;
+  imageBytes: Uint8Array;
+  fetchImpl?: typeof fetch;
+  apiVersion?: string;
+}): Promise<string> {
+  const fetchImpl = params.fetchImpl ?? fetch;
+  const apiVersion = params.apiVersion ?? LINKEDIN_API_VERSION;
+
+  // Step 1: Initialize upload
+  const initResponse = await requestWithRetry(
+    `${LINKEDIN_IMAGES_API_URL}?action=initializeUpload`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${params.accessToken}`,
+        'Content-Type': 'application/json',
+        'LinkedIn-Version': apiVersion,
+        'X-Restli-Protocol-Version': '2.0.0',
+      },
+      body: JSON.stringify({
+        initializeUploadRequest: {
+          owner: params.ownerUrn,
+        },
+      }),
+    },
+    fetchImpl,
+  );
+
+  const initText = await initResponse.text().catch(() => '');
+  if (!initResponse.ok) {
+    throw new LinkedInApiError(
+      `LinkedIn image upload initialization failed (${initResponse.status}): ${initText || initResponse.statusText}`,
+      initResponse.status,
+      initText,
+    );
+  }
+
+  let initParsed: { value?: { uploadUrl?: string; image?: string } };
+  try {
+    initParsed = JSON.parse(initText) as typeof initParsed;
+  } catch {
+    throw new Error('LinkedIn image upload init returned non-JSON response.');
+  }
+
+  const { uploadUrl, image } = initParsed.value ?? {};
+  if (!uploadUrl) {
+    throw new Error('LinkedIn image upload init did not return an uploadUrl.');
+  }
+  if (!image) {
+    throw new Error('LinkedIn image upload init did not return an image URN.');
+  }
+
+  // Step 2: Upload the image binary
+  const uploadResponse = await fetchImpl(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'image/*' },
+    body: params.imageBytes as BodyInit,
+  });
+
+  if (!uploadResponse.ok) {
+    const errText = await uploadResponse.text().catch(() => '');
+    throw new LinkedInApiError(
+      `LinkedIn image binary upload failed (${uploadResponse.status}): ${errText || uploadResponse.statusText}`,
+      uploadResponse.status,
+      errText,
+    );
+  }
+
+  return image;
+}
+
+/**
+ * Upload a video asset to LinkedIn via the Videos API.
+ *
+ * Flow (per LinkedIn Videos API docs):
+ *   1. `POST /rest/videos?action=initializeUpload` with
+ *      `{ initializeUploadRequest: { owner, fileSizeBytes, uploadThumbnail } }`
+ *      → returns `{ value: { uploadInstructions, uploadToken, video } }`
+ *   2. For each part: `PUT <uploadUrl>` with the byte range → collect ETags
+ *   3. `POST /rest/videos?action=finalizeUpload` with
+ *      `{ finalizeUploadRequest: { uploadToken, uploadedPartIds, video } }`
+ *
+ * Returns the `urn:li:video:<id>` for use in post `content.media.id`.
+ */
+export async function uploadLinkedInVideo(params: {
+  accessToken: string;
+  ownerUrn: string;
+  videoBytes: Uint8Array;
+  fetchImpl?: typeof fetch;
+  apiVersion?: string;
+}): Promise<string> {
+  const fetchImpl = params.fetchImpl ?? fetch;
+  const apiVersion = params.apiVersion ?? LINKEDIN_API_VERSION;
+  const fileSizeBytes = params.videoBytes.byteLength;
+
+  // Step 1: Initialize upload
+  const initResponse = await requestWithRetry(
+    `${LINKEDIN_VIDEOS_API_URL}?action=initializeUpload`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${params.accessToken}`,
+        'Content-Type': 'application/json',
+        'LinkedIn-Version': apiVersion,
+        'X-Restli-Protocol-Version': '2.0.0',
+      },
+      body: JSON.stringify({
+        initializeUploadRequest: {
+          owner: params.ownerUrn,
+          fileSizeBytes,
+          uploadCaptions: false,
+          uploadThumbnail: false,
+        },
+      }),
+    },
+    fetchImpl,
+  );
+
+  const initText = await initResponse.text().catch(() => '');
+  if (!initResponse.ok) {
+    throw new LinkedInApiError(
+      `LinkedIn video upload initialization failed (${initResponse.status}): ${initText || initResponse.statusText}`,
+      initResponse.status,
+      initText,
+    );
+  }
+
+  interface VideoUploadInstruction {
+    firstByte: number;
+    lastByte: number;
+    uploadUrl: string;
+  }
+  interface VideoInitResponse {
+    value?: {
+      uploadInstructions?: VideoUploadInstruction[];
+      uploadToken?: string;
+      video?: string;
+    };
+  }
+
+  let initParsed: VideoInitResponse;
+  try {
+    initParsed = JSON.parse(initText) as VideoInitResponse;
+  } catch {
+    throw new Error('LinkedIn video upload init returned non-JSON response.');
+  }
+
+  const { uploadInstructions, uploadToken, video } = initParsed.value ?? {};
+  if (!uploadInstructions || !uploadInstructions.length) {
+    throw new Error('LinkedIn video upload init did not return upload instructions.');
+  }
+  if (!uploadToken) {
+    throw new Error('LinkedIn video upload init did not return an upload token.');
+  }
+  if (!video) {
+    throw new Error('LinkedIn video upload init did not return a video URN.');
+  }
+
+  // Step 2: Upload each part
+  const uploadedPartIds: string[] = [];
+  for (const instruction of uploadInstructions) {
+    const partBytes = params.videoBytes.slice(instruction.firstByte, instruction.lastByte + 1);
+    const partResponse = await fetchImpl(instruction.uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: partBytes as BodyInit,
+    });
+
+    if (!partResponse.ok) {
+      const errText = await partResponse.text().catch(() => '');
+      throw new LinkedInApiError(
+        `LinkedIn video part upload failed (${partResponse.status}): ${errText || partResponse.statusText}`,
+        partResponse.status,
+        errText,
+      );
+    }
+
+    const etag = partResponse.headers.get('etag') ?? partResponse.headers.get('ETag');
+    if (etag) {
+      uploadedPartIds.push(etag.replace(/"/g, ''));
+    }
+  }
+
+  if (uploadedPartIds.length === 0) {
+    throw new Error('LinkedIn video upload returned no ETags from part uploads.');
+  }
+
+  // Step 3: Finalize upload
+  const finalizeResponse = await requestWithRetry(
+    `${LINKEDIN_VIDEOS_API_URL}?action=finalizeUpload`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${params.accessToken}`,
+        'Content-Type': 'application/json',
+        'LinkedIn-Version': apiVersion,
+        'X-Restli-Protocol-Version': '2.0.0',
+      },
+      body: JSON.stringify({
+        finalizeUploadRequest: {
+          uploadToken,
+          uploadedPartIds,
+          video,
+        },
+      }),
+    },
+    fetchImpl,
+  );
+
+  const finalizeText = await finalizeResponse.text().catch(() => '');
+  if (!finalizeResponse.ok) {
+    throw new LinkedInApiError(
+      `LinkedIn video upload finalization failed (${finalizeResponse.status}): ${finalizeText || finalizeResponse.statusText}`,
+      finalizeResponse.status,
+      finalizeText,
+    );
+  }
+
+  return video;
+}
+
 async function requestWithRetry(
   url: string,
   init: RequestInit,
@@ -416,6 +658,58 @@ export async function publishCompanyEntry(
     ...entry.restPostPayload,
     author: authorUrn,
   };
+
+  // Media integration: upload cover image or video and bind the URN to the
+  // post payload. Uses the mediaResolver (provided by the pipeline script)
+  // to read local asset bytes, then uploads via Images/Videos API.
+  if (options.mediaResolver && entry.media) {
+    const mediaResult = await options.mediaResolver(entry.media);
+    if (mediaResult) {
+      const { bytes, title } = mediaResult;
+
+      if (entry.media.kind === 'native-video') {
+        const videoUrn = await uploadLinkedInVideo({
+          accessToken: token,
+          ownerUrn: authorUrn,
+          videoBytes: bytes,
+          fetchImpl,
+          apiVersion,
+        });
+        // Replace article content with video media for native-video posts.
+        payload.content = {
+          media: { title, id: videoUrn },
+        };
+        delete payload.content?.article;
+      } else {
+        // cover-image or opengraph-card → upload as image, bind as thumbnail.
+        const imageUrn = await uploadLinkedInImage({
+          accessToken: token,
+          ownerUrn: authorUrn,
+          imageBytes: bytes,
+          fetchImpl,
+          apiVersion,
+        });
+        if (payload.content?.article) {
+          payload.content.article.thumbnail = imageUrn;
+        } else {
+          payload.content = {
+            media: { title, id: imageUrn },
+          };
+        }
+      }
+    }
+  } else if (payload.content?.article) {
+    // No media resolver available — strip the placeholder thumbnail.
+    const currentThumbnail = payload.content.article.thumbnail;
+    if (currentThumbnail) {
+      const resolved = currentThumbnail.replace('{{IMAGE_URN}}', '');
+      if (resolved) {
+        payload.content.article.thumbnail = resolved;
+      } else {
+        delete payload.content.article.thumbnail;
+      }
+    }
+  }
 
   // Pre-flight: verify the token has organization posting permission before
   // attempting any POST. This avoids 22 redundant 400 failures in batch mode.
@@ -510,7 +804,10 @@ export async function publishCompanyEntry(
   let commentUrn: string | undefined;
   let commentError: LinkedInPublishResult['commentError'];
 
-  if ((options.postFirstComment ?? true) && postUrn) {
+  // First comments are disabled by default — the canonical blog URL is now
+  // bound inside the post body. Only post a comment if explicitly requested
+  // AND the entry has non-empty firstCommentText.
+  if ((options.postFirstComment ?? false) && postUrn && entry.firstCommentText) {
     const commentEndpoint = `${LINKEDIN_API_BASE}/socialActions/${encodeURIComponent(postUrn)}/comments`;
     const commentBody = {
       actor: authorUrn,

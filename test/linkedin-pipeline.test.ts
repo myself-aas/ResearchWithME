@@ -37,11 +37,11 @@ describe('LinkedIn Company Page MDX pipeline', () => {
       expect(entry.restPostPayload.author).toBe(LINKEDIN_COMPANY_URN);
       expect(entry.restPostPayload.visibility).toBe('PUBLIC');
       expect(entry.restPostPayload.distribution.feedDistribution).toBe('MAIN_FEED');
-      expect(entry.restFirstCommentTemplate.actor).toBe(LINKEDIN_COMPANY_URN);
+      expect(entry.restPostPayload.content?.article?.source).toBe(entry.canonicalUrl);
     }
   });
 
-  it('produces valid, non-cringe, link-free-body Company Page posts for every published MDX essay', () => {
+  it('produces valid, non-cringe Company Page posts with canonical URL in the body for every published MDX essay', () => {
     for (const entry of pack.entries) {
       expect(validateCompanyPostEntry(entry)).toEqual([]);
       expect(entry.charCount).toBeLessThanOrEqual(LINKEDIN_LIMITS.maxCommentaryChars);
@@ -49,11 +49,11 @@ describe('LinkedIn Company Page MDX pipeline', () => {
       expect(entry.hookLength).toBeLessThanOrEqual(LINKEDIN_LIMITS.maxHookChars);
       expect(entry.hashtags.length).toBeGreaterThanOrEqual(LINKEDIN_LIMITS.minHashtags);
       expect(entry.hashtags.length).toBeLessThanOrEqual(LINKEDIN_LIMITS.maxHashtags);
-      expect(entry.bodyText).not.toMatch(/https?:\/\//i);
+      expect(entry.bodyText).toContain(entry.canonicalUrl);
       expect(entry.utmUrl).toContain(`https://researchwith.me/blog/${entry.slug}?`);
       expect(entry.utmUrl).toContain('utm_source=linkedin');
       expect(entry.utmUrl).toContain('utm_medium=company_page');
-      expect(entry.firstCommentText).toContain(`/blog/${entry.slug}/markdown`);
+      expect(entry.firstCommentText ?? '').toBe('');
     }
   });
 
@@ -84,14 +84,8 @@ describe('LinkedIn Company Page MDX pipeline', () => {
     expect(readFileSync(mdPath, 'utf8')).toBe(renderCompanyPackMarkdown(pack));
   });
 
-  it('flags external URLs or engagement-bait clichés in body commentary', () => {
+  it('flags engagement-bait clichés and missing canonical URL in body commentary', () => {
     const sample = buildCompanyPostEntry(posts[0]);
-    const urlIssues = validateCompanyPostEntry({
-      ...sample,
-      bodyText: `${sample.bodyText}\nhttps://researchwith.me/blog/${sample.slug}`,
-      charCount: sample.charCount + 45,
-    });
-    expect(urlIssues.some((msg) => msg.includes('external URL found in post body'))).toBe(true);
 
     const baitIssues = validateCompanyPostEntry({
       ...sample,
@@ -99,6 +93,13 @@ describe('LinkedIn Company Page MDX pipeline', () => {
       charCount: sample.charCount + 44,
     });
     expect(baitIssues.some((msg) => msg.includes('banned engagement-bait/cringe'))).toBe(true);
+
+    const missingUrlIssues = validateCompanyPostEntry({
+      ...sample,
+      bodyText: sample.bodyText.replace(sample.canonicalUrl, ''),
+      charCount: sample.charCount - sample.canonicalUrl.length,
+    });
+    expect(missingUrlIssues.some((msg) => msg.includes('post body is missing the canonical blog URL'))).toBe(true);
   });
 
   it('supports dry-run preview without network access and fails closed without LINKEDIN_ACCESS_TOKEN', async () => {
@@ -117,8 +118,8 @@ describe('LinkedIn Company Page MDX pipeline', () => {
     ).rejects.toThrow(/Missing LINKEDIN_ACCESS_TOKEN/);
   });
 
-  it('publishes to /rest/posts and posts the UTM first comment via /rest/socialActions when authorized', async () => {
-    const entry = pack.entries[0];
+  it('publishes to /rest/posts and posts the UTM first comment via /rest/socialActions when explicitly requested', async () => {
+    const entry = { ...pack.entries[0], firstCommentText: 'Test first comment with UTM URL' };
     const calls: Array<{ url: string; init?: RequestInit }> = [];
 
     const mockFetch: typeof fetch = async (input, init) => {
@@ -147,6 +148,7 @@ describe('LinkedIn Company Page MDX pipeline', () => {
       accessToken: 'test-oauth-token',
       companyUrn: '144133153',
       skipPermissionCheck: true,
+      postFirstComment: true,
       fetchImpl: mockFetch,
     });
 
@@ -258,7 +260,7 @@ describe('LinkedIn Company Page MDX pipeline', () => {
   });
 
   it('treats a 403 first-comment failure as a partial success when the share was already created', async () => {
-    const entry = pack.entries[0];
+    const entry = { ...pack.entries[0], firstCommentText: 'Test first comment' };
 
     const mockFetch: typeof fetch = async (input) => {
       const url = typeof input === 'string' ? input : input.toString();
@@ -287,6 +289,7 @@ describe('LinkedIn Company Page MDX pipeline', () => {
       accessToken: 'test-oauth-token',
       companyUrn: '144133153',
       skipPermissionCheck: true,
+      postFirstComment: true,
       fetchImpl: mockFetch,
     });
 
@@ -355,12 +358,13 @@ describe('LinkedIn Company Page MDX pipeline', () => {
     const memberUrn = await resolveMemberUrn(token, mockFetch);
     expect(memberUrn).toBe('urn:li:person:member_sub_42');
 
-    const published = await publishCompanyEntry(pack.entries[0], {
+    const published = await publishCompanyEntry({ ...pack.entries[0], firstCommentText: 'Test comment' }, {
       dryRun: false,
       clientId: '86z5eexso9z5rw',
       clientSecret: 'test-secret',
       refreshToken: 'test-refresh',
       authorUrn: 'member',
+      postFirstComment: true,
       fetchImpl: mockFetch,
     });
 
@@ -369,5 +373,118 @@ describe('LinkedIn Company Page MDX pipeline', () => {
     expect(published.authorUrn).toBe('urn:li:person:member_sub_42');
     expect(published.postUrn).toBe('urn:li:share:5550001');
     expect(published.firstCommentPosted).toBe(true);
+  });
+
+  describe('media upload', () => {
+    it('uploads an image via the Images API and returns a urn:li:image URN', async () => {
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('action=initializeUpload') && url.includes('/rest/images')) {
+          return new Response(
+            JSON.stringify({
+              value: {
+                uploadUrl: 'https://upload.linkedin.com/dms-uploads/abc/uploaded-image/0',
+                image: 'urn:li:image:C4E10AQFn10iWtKexVA',
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.startsWith('https://upload.linkedin.com/')) {
+          return new Response('', { status: 200 });
+        }
+        return new Response('Not Found', { status: 404 });
+      };
+
+      const { uploadLinkedInImage } = await import('../lib/linkedin/publisher');
+      const imageUrn = await uploadLinkedInImage({
+        accessToken: 'test-token',
+        ownerUrn: 'urn:li:organization:144133153',
+        imageBytes: new Uint8Array([1, 2, 3]),
+        fetchImpl: mockFetch,
+      });
+
+      expect(imageUrn).toBe('urn:li:image:C4E10AQFn10iWtKexVA');
+    });
+
+    it('uploads a video via the Videos API and returns a urn:li:video URN', async () => {
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('action=initializeUpload') && url.includes('/rest/videos')) {
+          return new Response(
+            JSON.stringify({
+              value: {
+                uploadInstructions: [
+                  { firstByte: 0, lastByte: 3, uploadUrl: 'https://upload.linkedin.com/part1' },
+                ],
+                uploadToken: 'upload-token-123',
+                video: 'urn:li:video:C4E10AQFn10iWtKexVB',
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.startsWith('https://upload.linkedin.com/part1')) {
+          return new Response('', { status: 200, headers: { etag: '"abc123"' } });
+        }
+        if (url.includes('action=finalizeUpload')) {
+          return new Response(JSON.stringify({ value: {} }), { status: 200 });
+        }
+        return new Response('Not Found', { status: 404 });
+      };
+
+      const { uploadLinkedInVideo } = await import('../lib/linkedin/publisher');
+      const videoUrn = await uploadLinkedInVideo({
+        accessToken: 'test-token',
+        ownerUrn: 'urn:li:organization:144133153',
+        videoBytes: new Uint8Array([1, 2, 3, 4]),
+        fetchImpl: mockFetch,
+      });
+
+      expect(videoUrn).toBe('urn:li:video:C4E10AQFn10iWtKexVB');
+    });
+
+    it('replaces the article content with video media when mediaResolver returns native-video bytes', async () => {
+      const entry = { ...pack.entries[0], firstCommentText: '' };
+
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('action=initializeUpload') && url.includes('/rest/videos')) {
+          return new Response(
+            JSON.stringify({
+              value: {
+                uploadInstructions: [
+                  { firstByte: 0, lastByte: 3, uploadUrl: 'https://upload.linkedin.com/vid' },
+                ],
+                uploadToken: 'tok',
+                video: 'urn:li:video:vid123',
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.startsWith('https://upload.linkedin.com/')) {
+          return new Response('', { status: 200, headers: { etag: '"v1"' } });
+        }
+        if (url.includes('action=finalizeUpload')) {
+          return new Response(JSON.stringify({ value: {} }), { status: 200 });
+        }
+        if (url.endsWith('/rest/posts')) {
+          return new Response('', { status: 201, headers: { 'x-restli-id': 'urn:li:share:media-test' } });
+        }
+        return new Response('Not Found', { status: 404 });
+      };
+
+      const published = await publishCompanyEntry(entry, {
+        dryRun: false,
+        accessToken: 'test-token',
+        companyUrn: '144133153',
+        skipPermissionCheck: true,
+        mediaResolver: async () => ({ bytes: new Uint8Array([1, 2, 3]), title: 'Cover' }),
+        fetchImpl: mockFetch,
+      });
+
+      expect(published.postUrn).toBe('urn:li:share:media-test');
+    });
   });
 });

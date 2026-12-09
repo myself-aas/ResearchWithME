@@ -33,10 +33,10 @@ on:
           - member
           - company
       post_first_comment:
-        description: 'Post the UTM-tracked canonical essay link as the first comment'
-        required: true
+        description: 'Post a first comment (disabled by default — canonical URL now lives in the post body)'
+        required: false
         type: boolean
-        default: true
+        default: false
       publish_all:
         description: 'Publish every essay in the pack (ignores slug input)'
         required: false

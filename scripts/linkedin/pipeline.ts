@@ -11,9 +11,12 @@
  *   - `tsx scripts/linkedin/pipeline.ts --publish-all [--target <company|member>]`
  *                                                   Publish every essay in the pack, with a small delay
  *                                                   between posts to respect LinkedIn rate limits.
+ *   - `tsx scripts/linkedin/pipeline.ts --check-permissions [--target <company>]`
+ *                                                   Verify OAuth token can post as the target organization.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadPosts } from '../../lib/content/load';
 import {
@@ -63,6 +66,34 @@ function parseArgs(argv: readonly string[]) {
   }
 
   return { verify, publish, publishAll, checkPermissions, noFirstComment, slug, target, delayMs };
+}
+
+/**
+ * Resolve a local media asset to bytes for LinkedIn upload.
+ * Reads from `public/` paths on disk; returns `undefined` if the file
+ * doesn't exist so the publisher can proceed without media.
+ */
+async function resolveMediaAsset(media: {
+  kind: 'native-video' | 'cover-image' | 'opengraph-card';
+  assetPath: string;
+  altText: string;
+}): Promise<{ bytes: Uint8Array; title: string } | undefined> {
+  // Resolve relative to the workspace root.
+  const workspaceRoot = process.cwd();
+  const assetPath = media.assetPath.startsWith('public/')
+    ? path.join(workspaceRoot, media.assetPath)
+    : path.join(workspaceRoot, media.assetPath);
+
+  if (!existsSync(assetPath)) {
+    console.warn(`⚠️  Media asset not found on disk: ${media.assetPath} — skipping upload.`);
+    return undefined;
+  }
+
+  const buffer = await readFile(assetPath);
+  return {
+    bytes: new Uint8Array(buffer),
+    title: media.altText.slice(0, 256),
+  };
 }
 
 async function main() {
@@ -153,6 +184,7 @@ async function main() {
           dryRun: false,
           postFirstComment: !args.noFirstComment,
           authorUrn,
+          mediaResolver: resolveMediaAsset,
         });
 
         let status: 'published' | 'comment-error' = 'published';
@@ -219,6 +251,7 @@ async function main() {
           : args.target === 'company'
             ? process.env.LINKEDIN_COMPANY_URN
             : args.target,
+      mediaResolver: args.publish ? resolveMediaAsset : undefined,
     });
 
     console.log(JSON.stringify(result, null, 2));

@@ -6,13 +6,15 @@ import publication from '@/docs/writing/publication-manifest.json';
 import revision from '@/docs/writing/revision-manifest.json';
 
 /**
- * Offline certification for the 3D explainer shorts.
+ * Offline certification for the isometric explainer videos.
  *
- * The clips are rendered by videos/3d-shorts/build-shorts.mjs from a locked
- * frame/motion/type contract (docs/writing/3d-video-system.md). Rendering needs
- * no browser, so unlike the Remotion compositions these ARE verifiable here.
- * What this asserts is the part that silently rots: that every cover still has
- * a clip, the clips keep their geometry, and every post still embeds its own.
+ * The clips are rendered by videos/3d-shorts/build-isometric-explainer.mjs
+ * from a locked isometric visual system: true 30-degree projection, constant
+ * 2px line art, 4-colour palette, per-scene subtitles, and TTS narration audio.
+ * Rendering needs no browser, so these ARE verifiable offline. What this
+ * asserts is the part that silently rots: that every cover still has a clip,
+ * the clips keep their geometry, carry an audio track, and every post still
+ * embeds its own.
  */
 
 const VIDEOS = 'public/videos';
@@ -25,10 +27,20 @@ const SLUG_ALIAS: Record<string, string> = {
     'selective-walnut-vibration-harvesting-coupling-model',
 };
 
+/**
+ * Covers that exist in the covers directory but do not have a 3D explainer
+ * short. Prithvi-EO-2.0 is a deep technical post whose cover moved into the
+ * covers directory (from a standalone jpeg) as part of the hyper-realistic
+ * cover regeneration, but it never had an embedded video clip.
+ */
+const COVERS_WITHOUT_VIDEO = new Set(['prithvi-temporal-layers']);
+
 const covers = readdirSync(COVERS)
   .filter((file) => file.endsWith('.webp'))
   .map((file) => file.replace(/\.webp$/, ''))
   .sort();
+
+const videoCovers = covers.filter((c) => !COVERS_WITHOUT_VIDEO.has(c));
 
 const slugFor = (cover: string) => SLUG_ALIAS[cover] ?? cover;
 
@@ -38,28 +50,30 @@ function mp4Brand(box: Buffer): string {
   return box.subarray(8, 12).toString('latin1');
 }
 
-describe('3D explainer shorts', () => {
+describe('isometric explainer videos', () => {
   it('ships exactly one five-scene clip per deployed cover', () => {
     const clips = readdirSync(VIDEOS)
       .filter((f) => f.endsWith('.mp4'))
       .map((f) => f.replace(/\.mp4$/, ''))
       .sort();
-    expect(clips).toEqual(covers.map(slugFor));
+    expect(clips).toEqual(videoCovers.map(slugFor));
   });
 
-  it('keeps every clip a real, self-contained 32 s H.264 MP4 of sane weight', () => {
+  it('keeps every clip a real, self-contained 32 s H.264 MP4 with audio, of sane weight', () => {
     const hashes = new Set<string>();
-    for (const cover of covers) {
+    for (const cover of videoCovers) {
       const path = `${VIDEOS}/${slugFor(cover)}.mp4`;
       const bytes = readFileSync(path);
       expect(bytes.byteLength, path).toBeGreaterThan(10_000);
-      expect(bytes.byteLength, `${path} is unexpectedly heavy`).toBeLessThan(800_000);
+      expect(bytes.byteLength, `${path} is unexpectedly heavy`).toBeLessThan(2_000_000);
       expect(mp4Brand(bytes)).toBe('isom');
       // moov before mdat => the clip starts without a full download.
       expect(bytes.indexOf('moov'), `${path} missing moov`).toBeGreaterThan(-1);
       expect(bytes.indexOf('moov'), `${path} is not faststart`).toBeLessThan(
         bytes.indexOf('mdat'),
       );
+      // Audio track: the mp4a box (AAC in MP4) must be present.
+      expect(bytes.indexOf('mp4a'), `${path} missing audio track`).toBeGreaterThan(-1);
       // mvhd carries timescale + duration; assert the 32 s five-scene contract.
       const mvhd = bytes.indexOf('mvhd');
       expect(mvhd, `${path} missing mvhd`).toBeGreaterThan(-1);
@@ -68,12 +82,12 @@ describe('3D explainer shorts', () => {
       expect(Math.round(duration / timescale), `${path} duration drifted`).toBe(32);
       hashes.add(createHash('sha256').update(bytes).digest('hex'));
     }
-    expect(hashes.size).toBe(covers.length);
+    expect(hashes.size).toBe(videoCovers.length);
   });
 
   it('embeds each clip in its own post, after the lead paragraph', () => {
     const bySlug = new Map(revision.posts.map((p) => [p.slug, p]));
-    for (const cover of covers) {
+    for (const cover of videoCovers) {
       const slug = slugFor(cover);
       const entry = bySlug.get(slug);
       expect(entry, `no revision entry for ${slug}`).toBeDefined();
@@ -92,7 +106,8 @@ describe('3D explainer shorts', () => {
   });
 
   it('keeps the cover contract the clips are built from intact', () => {
-    expect(covers).toHaveLength(20);
+    expect(covers).toHaveLength(21);
+    expect(videoCovers).toHaveLength(20);
     expect(publication.covers).toHaveLength(17);
     for (const cover of publication.covers) {
       expect(statSync(`public${cover.cover}`).size).toBeLessThan(150_000);
