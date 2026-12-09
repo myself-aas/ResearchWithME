@@ -238,8 +238,8 @@
       "advocacyNote": "Personal-profile reshare prompt (Ashif Ahmed Shuvo): state the single finding or verification boundary that surprised you most in \"Prithvi-EO-2.0: Architecture, Benchmarks, and Reproducing the Multi-Temporal Foundation Model\", and respond to first-hour technical questions.",
       "media": {
         "kind": "cover-image",
-        "assetPath": "public/images/prithvi-temporal-layers.jpeg",
-        "publicUrl": "https://researchwith.me/images/prithvi-temporal-layers.jpeg",
+        "assetPath": "public/images/covers/prithvi-temporal-layers.webp",
+        "publicUrl": "https://researchwith.me/images/covers/prithvi-temporal-layers.webp",
         "altText": "Editorial illustration of stacked multi-temporal satellite image layers feeding a compact Vision Transformer representation.",
         "recommendedDimensions": "1200x675 (editorial 3D studio render)"
       },

@@ -170,7 +170,7 @@ Is HEART-Net more accurate than standard backbones like EfficientNetV2B0?
 
 - **Slug:** `prithvi-eo-2-0-multi-temporal-foundation-model` (2026-11-24, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/prithvi-eo-2-0-multi-temporal-foundation-model
-- **Media Attachment (`cover-image`):** `public/images/prithvi-temporal-layers.jpeg` — 1200x675 (editorial 3D studio render)
+- **Media Attachment (`cover-image`):** `public/images/covers/prithvi-temporal-layers.webp` — 1200x675 (editorial 3D studio render)
 - **Media Alt Text:** Editorial illustration of stacked multi-temporal satellite image layers feeding a compact Vision Transformer representation.
 - **Hook Length:** 100 chars · **Total Commentary:** 1351 / 3000 chars
 

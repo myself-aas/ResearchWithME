@@ -25,10 +25,20 @@ const SLUG_ALIAS: Record<string, string> = {
     'selective-walnut-vibration-harvesting-coupling-model',
 };
 
+/**
+ * Covers that exist in the covers directory but do not have a 3D explainer
+ * short. Prithvi-EO-2.0 is a deep technical post whose cover moved into the
+ * covers directory (from a standalone jpeg) as part of the hyper-realistic
+ * cover regeneration, but it never had an embedded video clip.
+ */
+const COVERS_WITHOUT_VIDEO = new Set(['prithvi-temporal-layers']);
+
 const covers = readdirSync(COVERS)
   .filter((file) => file.endsWith('.webp'))
   .map((file) => file.replace(/\.webp$/, ''))
   .sort();
+
+const videoCovers = covers.filter((c) => !COVERS_WITHOUT_VIDEO.has(c));
 
 const slugFor = (cover: string) => SLUG_ALIAS[cover] ?? cover;
 
@@ -44,12 +54,12 @@ describe('3D explainer shorts', () => {
       .filter((f) => f.endsWith('.mp4'))
       .map((f) => f.replace(/\.mp4$/, ''))
       .sort();
-    expect(clips).toEqual(covers.map(slugFor));
+    expect(clips).toEqual(videoCovers.map(slugFor));
   });
 
   it('keeps every clip a real, self-contained 32 s H.264 MP4 of sane weight', () => {
     const hashes = new Set<string>();
-    for (const cover of covers) {
+    for (const cover of videoCovers) {
       const path = `${VIDEOS}/${slugFor(cover)}.mp4`;
       const bytes = readFileSync(path);
       expect(bytes.byteLength, path).toBeGreaterThan(10_000);
@@ -68,12 +78,12 @@ describe('3D explainer shorts', () => {
       expect(Math.round(duration / timescale), `${path} duration drifted`).toBe(32);
       hashes.add(createHash('sha256').update(bytes).digest('hex'));
     }
-    expect(hashes.size).toBe(covers.length);
+    expect(hashes.size).toBe(videoCovers.length);
   });
 
   it('embeds each clip in its own post, after the lead paragraph', () => {
     const bySlug = new Map(revision.posts.map((p) => [p.slug, p]));
-    for (const cover of covers) {
+    for (const cover of videoCovers) {
       const slug = slugFor(cover);
       const entry = bySlug.get(slug);
       expect(entry, `no revision entry for ${slug}`).toBeDefined();
@@ -92,7 +102,8 @@ describe('3D explainer shorts', () => {
   });
 
   it('keeps the cover contract the clips are built from intact', () => {
-    expect(covers).toHaveLength(20);
+    expect(covers).toHaveLength(21);
+    expect(videoCovers).toHaveLength(20);
     expect(publication.covers).toHaveLength(17);
     for (const cover of publication.covers) {
       expect(statSync(`public${cover.cover}`).size).toBeLessThan(150_000);

@@ -155,7 +155,7 @@ export const publishedPosts: Post[] = [
       "terratorch",
       "vision-transformer"
     ],
-    "cover": "/images/prithvi-temporal-layers.jpeg",
+    "cover": "/images/covers/prithvi-temporal-layers.webp",
     "coverAlt": "Editorial illustration of stacked multi-temporal satellite image layers feeding a compact Vision Transformer representation.",
     "coverStyle": "hero",
     "featured": false,
