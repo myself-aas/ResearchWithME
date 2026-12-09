@@ -120,9 +120,10 @@ jobs:
           fi
 
           if ! OUTPUT=$(npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}" 2>&1); then
-            FIRST_LINE=$(printf '%s\n' "$OUTPUT" | head -n 1)
-            echo "::error title=LinkedIn publish failed::${FIRST_LINE}"
-            echo "$OUTPUT"
+            echo "::error title=LinkedIn publish failed::See full output below for details."
+            echo "$OUTPUT" | tail -n 80
+            echo "$OUTPUT" | grep -i "failed\|error\|denied\|403\|scope" | head -n 20 | sed 's/^/::error::/'
+            echo "$OUTPUT" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
