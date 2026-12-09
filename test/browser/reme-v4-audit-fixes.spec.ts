@@ -131,7 +131,30 @@ test('high-density images are requested at an appropriate width', async ({ brows
   await page.goto(`${baseURL}/blog`);
   const image = page.locator('article.r-editorial img').first();
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-  const { request, width } = await image.evaluate((img: HTMLImageElement) => ({ request: img.naturalWidth, width: img.getBoundingClientRect().width }));
+  // PostCover serves local covers via <picture> with pre-cropped variant files.
+  // Chromium's decode-scale heuristic caps naturalWidth at the viewport width for
+  // <picture> sources, so naturalWidth cannot reflect the requested resolution at
+  // 2x devicePixelRatio. Measure the *requested* width instead: the width
+  // descriptor of the <source> whose srcset URL matches the image's currentSrc.
+  const { request, width } = await image.evaluate((img: HTMLImageElement) => {
+    const picture = img.closest('picture');
+    let requested = img.naturalWidth;
+    if (picture) {
+      const current = img.currentSrc;
+      for (const source of Array.from(picture.querySelectorAll('source'))) {
+        const srcset = source.getAttribute('srcset') ?? '';
+        for (const candidate of srcset.split(',')) {
+          const [url, descriptor] = candidate.trim().split(/\s+/);
+          if (url && new URL(url, document.baseURI).href === current) {
+            const w = descriptor?.match(/(\d+)w/)?.[1];
+            if (w) requested = Number(w);
+            break;
+          }
+        }
+      }
+    }
+    return { request: requested, width: img.getBoundingClientRect().width };
+  });
   expect(request).toBeGreaterThanOrEqual(width * 2);
   await context.close();
 });

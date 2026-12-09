@@ -139,11 +139,11 @@ export default function PostCover({
           />
           <source
             media="(min-width: 768px) and (orientation: portrait)"
-            srcSet={`${variants.tab4x3} 1600w`}
+            srcSet={`${variants.tab4x3} 2560w`}
           />
           <source
             media="(min-width: 768px) and (orientation: landscape) and (max-width: 1280px)"
-            srcSet={`${variants.tab16x10} 1600w`}
+            srcSet={`${variants.tab16x10} 2560w`}
           />
           <Image
             src={post.cover}

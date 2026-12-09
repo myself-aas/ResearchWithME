@@ -376,12 +376,12 @@ export default function AboutPage() {
                 ) : (
                   '2026'
                 )}
+                {latestUpdate && (
+                  <p className="mt-1 font-mono text-[0.6875rem] text-ink-secondary">
+                    Updated <time dateTime={latestUpdate}>{latestUpdate}</time>
+                  </p>
+                )}
               </dd>
-              {latestUpdate && (
-                <p className="mt-1 font-mono text-[0.6875rem] text-ink-secondary">
-                  Updated <time dateTime={latestUpdate}>{latestUpdate}</time>
-                </p>
-              )}
             </div>
           </dl>
 

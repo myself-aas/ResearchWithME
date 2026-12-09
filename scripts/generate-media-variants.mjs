@@ -4,8 +4,11 @@
  *
  * Creates cropped variants for three viewport categories:
  *   - mobile   (9:16  / portrait)  → 1080×1920
- *   - tab-16x10 (16:10 / Android)  → 1600×1000 images, 1920×1200 videos
- *   - tab-4x3  (4:3   / iPad)     → 1600×1200 images, 1920×1440 videos
+ *   - tab-16x10 (16:10 / Android)  → 2560×1600 images, 1920×1200 videos
+ *   - tab-4x3  (4:3   / iPad)     → 2560×1920 images, 1920×1440 videos
+ *
+ * Tab image widths are 2560 so a 2x-DPI display (devicePixelRatio 2) of the
+ * ~1088px desktop card still requests enough source pixels (needs ≥ 2176).
  *
  * Sources:
  *   - Images: public/images/covers/*.webp + public/images/prithvi-temporal-layers.jpeg
@@ -55,8 +58,8 @@ const FFMPEG = findFfmpeg();
 /** @type {Variant[]} */
 const VARIANTS = [
   { label: 'mobile', dir: 'mobile', imgW: 1080, imgH: 1920, vidW: 1080, vidH: 1920, ratio: 9 / 16 },
-  { label: 'tab-16x10', dir: 'tab-16x10', imgW: 1600, imgH: 1000, vidW: 1920, vidH: 1200, ratio: 16 / 10 },
-  { label: 'tab-4x3', dir: 'tab-4x3', imgW: 1600, imgH: 1200, vidW: 1920, vidH: 1440, ratio: 4 / 3 },
+  { label: 'tab-16x10', dir: 'tab-16x10', imgW: 2560, imgH: 1600, vidW: 1920, vidH: 1200, ratio: 16 / 10 },
+  { label: 'tab-4x3', dir: 'tab-4x3', imgW: 2560, imgH: 1920, vidW: 1920, vidH: 1440, ratio: 4 / 3 },
 ];
 
 // ── Image processing (sharp) ─────────────────────────────────────────────
