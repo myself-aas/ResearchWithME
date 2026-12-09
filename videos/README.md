@@ -17,6 +17,12 @@ videos/remotion/                               Remotion players
   ├─ index.ts                                  registerRoot
   ├─ Root.tsx                                  <Composition> registrations
   └─ components/CitationEndCard.tsx            token-driven end card
+videos/3d-shorts/
+  ├─ build-shorts.mjs                          legacy 3D explainer shorts (5s)
+  ├─ build-explainer.mjs                       legacy 5-scene 3D explainer (32s)
+  ├─ build-isometric-explainer.mjs             isometric explainer videos (32s, audio)
+  ├─ narration-scripts.json                    narration text per post (5 scenes each)
+  └─ embed-shorts.mjs                          embed clips into post MDX
 remotion.config.ts                             CLI entry point
 ```
 

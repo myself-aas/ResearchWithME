@@ -1,0 +1,182 @@
+{
+  "apache-airflow-review-should-you-use-it": {
+    "scenes": [
+      "Apache Airflow orchestrates scheduled workflows. It coordinates when tasks run, not what processes their data.",
+      "Watch the scheduler wheel assemble at center. Around it, worker lanes branch outward, each a separate execution path with its own retries and state.",
+      "Task blocks flow along the connecting rails, moving from queued to running to complete, with the scheduler tracking every block's state.",
+      "The scheduler dispatches, workers execute, and the database tracks every state transition across all lanes.",
+      "Airflow coordinates workflows. It is not the engine that processes your data. Check its boundaries before you adopt it."
+    ]
+  },
+  "apache-superset-review-before-you-self-host": {
+    "scenes": [
+      "Apache Superset is a business intelligence platform that separates analytics from application metadata.",
+      "The observatory tower rises above layered database servers. An access gate controls every connection between the analytics layer and the data underneath.",
+      "Dashboard requests flow through the gate, query the database layers, and return rendered results to the observatory above.",
+      "The metadata database stores connections, dashboards, and users independently from the analytical data it queries.",
+      "Superset separates analytics from metadata. Verify each boundary before you treat self-hosted BI as production infrastructure."
+    ]
+  },
+  "grape-berry-temperature-forecasting-fam-lstm": {
+    "scenes": [
+      "An attention-LSTM model forecasts grape berry temperature seventy two hours ahead at fifteen minute resolution.",
+      "The grape cluster assembles at center. A thermistor probe sits in one berry, while concentric forecast rings radiate outward across the vineyard horizon.",
+      "Temperature traces rise along the forecast rings, each ring a predicted temperature curve for the coming hours.",
+      "The attention mechanism weights the most relevant sensor inputs, feeding them into the LSTM that generates each prediction.",
+      "The model forecasts temperature, not yield. Read what the public code can actually reproduce before trusting the headline."
+    ]
+  },
+  "gta6-emulator-review-verify-the-claim": {
+    "scenes": [
+      "A GTA6 emulator repository claims PC emulation, but the inspected tree holds no implementation.",
+      "The magnifying lens examines a hollow software package. Beside it, a disconnected controller rests, unattached and unused.",
+      "The package shows only a README advertising emulation. No source code, no build files, no emulator binary travels along any path.",
+      "The repository contains four tracked files. None of them implement an emulator or define a build configuration.",
+      "The README describes intent. The file tree describes reality. Verify the claim before you trust the documentation."
+    ]
+  },
+  "heart-net-architecture-benchmarks-edge-evidence": {
+    "scenes": [
+      "HEART-Net is a cattle-weighing model that fuses lateral photos with tape morphometrics on edge hardware.",
+      "The cattle silhouette assembles from neural-network nodes above a small microchip. Contour lines map the body shape the model reads.",
+      "Photo inputs flow into the network, merging with tape measurements to produce a weight estimate at the microchip boundary.",
+      "The model adapts through late fusion, combining visual and morphometric features into a single prediction at the edge.",
+      "A thirty animal proof of concept is not a deployment result. Read what the benchmarks actually establish."
+    ]
+  },
+  "n8n-review-before-you-automate": {
+    "scenes": [
+      "n8n automates workflows by routing executions through branching nodes with configurable retries.",
+      "Workflow nodes branch across the scene. A controlled gate sits at the center, regulating which path each execution takes.",
+      "A retry loop circles back on failed nodes, sending executions through the gate again until they succeed or exhaust their attempts.",
+      "Each node runs independently, with execution routing determining which path a workflow follows through the system.",
+      "n8n routes executions. Check its retry limits and licensing boundaries before you automate production workflows."
+    ]
+  },
+  "nats-jetstream-review-before-you-ship": {
+    "scenes": [
+      "NATS JetStream persists messages with configurable retention, acknowledgments, and resource controls.",
+      "Message packets travel along illuminated rails toward a storage vault. An acknowledgment gate controls every packet that passes through.",
+      "Each packet moves from producer to stream, through the gate, into durable storage, awaiting acknowledgment before it is considered delivered.",
+      "Retention policies determine how long messages persist, while consumer acknowledgments track which messages each subscriber has received.",
+      "JetStream exposes mechanisms. Settle your delivery guarantees and test recovery before you ship to production."
+    ]
+  },
+  "notes-from-a-year-of-public-reading": {
+    "scenes": [
+      "Publishing research notes publicly changed how this year of reading was archived and understood.",
+      "An open notebook assembles on a quiet desk. Connected note cards spread around it, each linked to a source or idea.",
+      "Notes flow between cards, connecting related ideas into a network that grows as more reading is added to the archive.",
+      "The notebook tracks every source, linking each note to the original material it was drawn from.",
+      "Public notes reduce abandoned threads. The archive itself becomes the method, not a byproduct of the reading."
+    ]
+  },
+  "owasp-wstg-review-how-to-test": {
+    "scenes": [
+      "The OWASP Web Security Testing Guide defines how to test web applications against a living standard.",
+      "The lens and checklist assemble beside an application model. A bounded testing perimeter encloses the application under review.",
+      "Test cases flow through the perimeter, each one checking a specific category of the standard against the running application.",
+      "Versioned scenario references guide each test, ensuring the standard is applied consistently across different application types.",
+      "The WSTG is a testing guide, not a certification. Use it to direct your tests, not to claim a security seal."
+    ]
+  },
+  "perspective-api-review-before-you-moderate": {
+    "scenes": [
+      "Perspective analytics scores text through browser and server execution with replication and indexed updates.",
+      "Two analytics chambers assemble across a controlled bridge. Each chamber processes different execution contexts independently.",
+      "Data flows through the bridge, moving scores and model updates between the browser and server chambers in sync.",
+      "Replication keeps the model consistent, while indexed updates apply changes without reprocessing every input.",
+      "Perspective places execution in context. Check the data boundaries before you rely on its scoring for moderation."
+    ]
+  },
+  "plane-review-before-you-migrate": {
+    "scenes": [
+      "Plane models work items across a planning board with service topology and authorization controls.",
+      "Work-item cards assemble across a bridge into a three-lane planning board. Each lane represents a different stage of the workflow.",
+      "Cards flow from the bridge into their assigned lanes, moving through the board as they advance through each stage.",
+      "The service topology defines how work items are routed, while authorization controls who can create, move, and assign them.",
+      "Plane models work items. Verify its topology and self-hosting duties before you migrate your projects."
+    ]
+  },
+  "polars-review-before-you-switch": {
+    "scenes": [
+      "Polars processes data through lazy query plans with pushdown and streaming fallbacks for different workloads.",
+      "A branching query plan assembles at center. Data tiles flow through filter stages, each stage narrowing the result set.",
+      "Tiles pass through the branches, filtered and sorted into an ordered columnar stack that holds the final result.",
+      "Pushdown moves operations closer to the data source, while streaming handles workloads that exceed available memory.",
+      "Polars measures workloads. Run your own checks before switching, rather than trusting unmeasured speed claims."
+    ]
+  },
+  "posthog-review-before-you-self-host": {
+    "scenes": [
+      "PostHog is a product analytics platform with self-hosting options and a mixed licensing model.",
+      "The hedgehog assembles beside server layers. A gated data connection links the analytics to the servers behind it.",
+      "Event data flows through the gate into the server layers, where it is processed, stored, and aggregated for dashboards.",
+      "The architecture separates event capture from analytics processing, with the gate controlling every inbound connection.",
+      "PostHog captures product events. Run the deployment and privacy checks before you self-host it in production."
+    ]
+  },
+  "read-a-repository-before-you-run-it": {
+    "scenes": [
+      "The README describes intent. The history, tests, and dependency graph describe what a repository actually does.",
+      "A magnifying lens assembles above a branching source tree. An open code folio rests beside it, showing the repository's structure.",
+      "The tree branches represent different parts of the codebase, each connected by dependency lines that trace how they relate.",
+      "The lens examines each branch, reading the tests and history to verify what the code claims versus what it implements.",
+      "Read the repository before you run it. The history and tests tell you more than the README ever will."
+    ]
+  },
+  "reproducing-a-benchmark-that-did-not-survive": {
+    "scenes": [
+      "A benchmark reproduction fails when warm-up conditions change the throughput claim being measured.",
+      "Two stopwatches assemble across a glowing arrow. Each represents a different timing regime, one cold and one warmed.",
+      "The arrow connects the two stopwatches, showing how different warm-up treatments produce different measured results.",
+      "Cold start and steady state must be separated, with matching baseline treatment for every timing measurement taken.",
+      "Separate warm-up from steady state. Require a public harness and raw runs before claiming a benchmark reproduction."
+    ]
+  },
+  "rustdesk-review-before-you-deploy": {
+    "scenes": [
+      "RustDesk provides remote access through a rendezvous server and relay architecture with native build dependencies.",
+      "Two desktop displays assemble across a shield-shaped trust boundary. The shield controls every connection between them.",
+      "Data flows through the shield, routing remote input and screen output between the two displays through the relay.",
+      "The rendezvous server coordinates connections, while the relay mediates the actual data transfer between endpoints.",
+      "RustDesk routes remote access. Audit its relay boundaries and build dependencies before you deploy it."
+    ]
+  },
+  "selective-walnut-vibration-harvesting-coupling-model": {
+    "scenes": [
+      "A stress-based screening model couples a walnut to a shear-corrected tapered beam for vibration harvesting.",
+      "The walnut assembles on a tapered branch. Stress diagram lines trace along the wood, mapping the mechanical coupling.",
+      "Vibration waves travel along the branch, measured by the three-peak response curve that shows the optimal frequency windows.",
+      "The model couples the rigid fruit to the flexible branch, using stress ratios to rank which frequencies and forces work best.",
+      "The model screens candidates. Read what the stress index can rank, and what it cannot predict."
+    ]
+  },
+  "svelte-review-before-you-migrate": {
+    "scenes": [
+      "Svelte compiles reactive code at build time, with state proxies and browser-only effects at runtime.",
+      "Abstract source lines assemble and flow through a compiler arrow. On the other side, a structured browser layout takes shape.",
+      "Code flows through the arrow, transformed from reactive source into optimized browser output that runs without a framework runtime.",
+      "The compiler handles reactivity at build time, while state proxies and effects manage updates in the browser.",
+      "Svelte compiles reactivity. Understand its build-time boundaries before you migrate your application to it."
+    ]
+  },
+  "tooling-notes-for-a-research-kit": {
+    "scenes": [
+      "A small research toolkit ties source capture, isolated experiments, and evidence preservation into one workflow.",
+      "The notebook, terminal, and evidence record assemble on a desk. Glowing connections link all three into a unified toolkit.",
+      "Source data flows from the terminal into the notebook, where experiments run in isolation before results are recorded.",
+      "The evidence record captures every command and result, preserving the chain from source to conclusion.",
+      "The toolkit connects capture, experiment, and evidence. Keep the open questions explicit alongside the results."
+    ]
+  },
+  "what-a-p-value-does-not-tell-you": {
+    "scenes": [
+      "A p-value describes data under a model. It is not a statement about your hypothesis.",
+      "The bell curve assembles at center. The right-hand tail glows beyond a vertical threshold, marking the region under scrutiny.",
+      "The threshold line separates the tail from the body, showing where the probability of the observed data falls below the cutoff.",
+      "The p-value measures the data given the model, not the probability that the hypothesis itself is true.",
+      "A p-value tests data under a model. Avoid the four misreadings that survive peer review."
+    ]
+  }
+}

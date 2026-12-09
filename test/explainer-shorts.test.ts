@@ -6,13 +6,15 @@ import publication from '@/docs/writing/publication-manifest.json';
 import revision from '@/docs/writing/revision-manifest.json';
 
 /**
- * Offline certification for the 3D explainer shorts.
+ * Offline certification for the isometric explainer videos.
  *
- * The clips are rendered by videos/3d-shorts/build-shorts.mjs from a locked
- * frame/motion/type contract (docs/writing/3d-video-system.md). Rendering needs
- * no browser, so unlike the Remotion compositions these ARE verifiable here.
- * What this asserts is the part that silently rots: that every cover still has
- * a clip, the clips keep their geometry, and every post still embeds its own.
+ * The clips are rendered by videos/3d-shorts/build-isometric-explainer.mjs
+ * from a locked isometric visual system: true 30-degree projection, constant
+ * 2px line art, 4-colour palette, per-scene subtitles, and TTS narration audio.
+ * Rendering needs no browser, so these ARE verifiable offline. What this
+ * asserts is the part that silently rots: that every cover still has a clip,
+ * the clips keep their geometry, carry an audio track, and every post still
+ * embeds its own.
  */
 
 const VIDEOS = 'public/videos';
@@ -48,7 +50,7 @@ function mp4Brand(box: Buffer): string {
   return box.subarray(8, 12).toString('latin1');
 }
 
-describe('3D explainer shorts', () => {
+describe('isometric explainer videos', () => {
   it('ships exactly one five-scene clip per deployed cover', () => {
     const clips = readdirSync(VIDEOS)
       .filter((f) => f.endsWith('.mp4'))
@@ -57,19 +59,21 @@ describe('3D explainer shorts', () => {
     expect(clips).toEqual(videoCovers.map(slugFor));
   });
 
-  it('keeps every clip a real, self-contained 32 s H.264 MP4 of sane weight', () => {
+  it('keeps every clip a real, self-contained 32 s H.264 MP4 with audio, of sane weight', () => {
     const hashes = new Set<string>();
     for (const cover of videoCovers) {
       const path = `${VIDEOS}/${slugFor(cover)}.mp4`;
       const bytes = readFileSync(path);
       expect(bytes.byteLength, path).toBeGreaterThan(10_000);
-      expect(bytes.byteLength, `${path} is unexpectedly heavy`).toBeLessThan(800_000);
+      expect(bytes.byteLength, `${path} is unexpectedly heavy`).toBeLessThan(2_000_000);
       expect(mp4Brand(bytes)).toBe('isom');
       // moov before mdat => the clip starts without a full download.
       expect(bytes.indexOf('moov'), `${path} missing moov`).toBeGreaterThan(-1);
       expect(bytes.indexOf('moov'), `${path} is not faststart`).toBeLessThan(
         bytes.indexOf('mdat'),
       );
+      // Audio track: the mp4a box (AAC in MP4) must be present.
+      expect(bytes.indexOf('mp4a'), `${path} missing audio track`).toBeGreaterThan(-1);
       // mvhd carries timescale + duration; assert the 32 s five-scene contract.
       const mvhd = bytes.indexOf('mvhd');
       expect(mvhd, `${path} missing mvhd`).toBeGreaterThan(-1);
