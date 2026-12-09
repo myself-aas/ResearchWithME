@@ -109,6 +109,8 @@ jobs:
 
           echo "$OUTPUT"
           echo "::notice title=LinkedIn Pipeline (${EFFECTIVE_MODE} · ${INPUT_TARGET})::Processed ${INPUT_SLUG} (credentials configured: ${HAS_TOKEN})"
+          if printf '%s' "$OUTPUT" | grep -q '"commentError"'; then
+            echo "::warning title=LinkedIn first comment not posted::The share was created successfully, but the first comment was rejected by LinkedIn (see commentError in the job summary). Re-mint the OAuth access token with the partnerApiSocialActions.CREATE permission (or enable w_organization_social / Community Management API for company posts) and re-run the workflow."
           {
             echo "### LinkedIn Pipeline Result (\`${EFFECTIVE_MODE}\` · \`${INPUT_TARGET}\` · \`${INPUT_SLUG}\`)"
             echo ""

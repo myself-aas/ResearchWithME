@@ -35,6 +35,13 @@ interface LinkedInPublishOptions {
   fetchImpl?: typeof fetch;
 }
 
+interface LinkedInCommentError {
+  status: number;
+  message: string;
+  body?: string;
+  hint?: string;
+}
+
 interface LinkedInPublishResult {
   mode: 'dry-run' | 'published';
   slug: string;
@@ -43,6 +50,7 @@ interface LinkedInPublishResult {
   postUrn?: string;
   firstCommentPosted: boolean;
   commentUrn?: string;
+  commentError?: LinkedInCommentError;
   payload: LinkedInCompanyPostEntry['restPostPayload'];
   firstCommentText: string;
 }
@@ -322,6 +330,7 @@ export async function publishCompanyEntry(
 
   let firstCommentPosted = false;
   let commentUrn: string | undefined;
+  let commentError: LinkedInPublishResult['commentError'];
 
   if ((options.postFirstComment ?? true) && postUrn) {
     const commentEndpoint = `${LINKEDIN_API_BASE}/socialActions/${encodeURIComponent(postUrn)}/comments`;
@@ -344,15 +353,23 @@ export async function publishCompanyEntry(
 
     if (!commentResponse.ok) {
       const errText = await commentResponse.text().catch(() => '');
-      throw new LinkedInApiError(
-        `Post created (${postUrn}), but first-comment publish failed (${commentResponse.status}): ${errText || commentResponse.statusText}`,
-        commentResponse.status,
-        errText,
-      );
+      const scopeHint =
+        commentResponse.status === 403
+          ? ' (Hint: the share was already created; first-comment creation requires the partnerApiSocialActions.CREATE permission. Re-mint the OAuth token with w_member_social + the partnerApiSocialActions.CREATE permission, or drop --publish and keep the post-only share.)'
+          : '';
+      commentError = {
+        status: commentResponse.status,
+        message: `First-comment publish failed (${commentResponse.status}): ${errText || commentResponse.statusText}${scopeHint}`,
+        body: errText || undefined,
+      };
+      // The share itself was already created — a comment failure is a partial
+      // success, not a fatal publish failure.
+      firstCommentPosted = false;
+      commentUrn = undefined;
+    } else {
+      firstCommentPosted = true;
+      commentUrn = commentResponse.headers.get('x-restli-id') ?? undefined;
     }
-
-    firstCommentPosted = true;
-    commentUrn = commentResponse.headers.get('x-restli-id') ?? undefined;
   }
 
   return {
@@ -362,6 +379,7 @@ export async function publishCompanyEntry(
     tokenRefreshed,
     postUrn,
     firstCommentPosted,
+    commentError,
     commentUrn,
     payload,
     firstCommentText: entry.firstCommentText,

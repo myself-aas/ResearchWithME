@@ -160,6 +160,47 @@ describe('LinkedIn Company Page MDX pipeline', () => {
     );
   });
 
+  it('treats a 403 first-comment failure as a partial success when the share was already created', async () => {
+    const entry = pack.entries[0];
+
+    const mockFetch: typeof fetch = async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/rest/posts')) {
+        return new Response('', {
+          status: 201,
+          headers: { 'x-restli-id': 'urn:li:share:9988776655' },
+        });
+      }
+      if (url.includes('/rest/socialActions/')) {
+        return new Response(
+          JSON.stringify({
+            status: 403,
+            serviceErrorCode: 100,
+            code: 'ACCESS_DENIED',
+            message: 'Not enough permissions to access: partnerApiSocialActions.CREATE.20260401',
+          }),
+          { status: 403 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    };
+
+    const published = await publishCompanyEntry(entry, {
+      dryRun: false,
+      accessToken: 'test-oauth-token',
+      companyUrn: '144133153',
+      fetchImpl: mockFetch,
+    });
+
+    expect(published.mode).toBe('published');
+    expect(published.postUrn).toBe('urn:li:share:9988776655');
+    expect(published.firstCommentPosted).toBe(false);
+    expect(published.commentUrn).toBeUndefined();
+    expect(published.commentError?.status).toBe(403);
+    expect(published.commentError?.message).toContain('partnerApiSocialActions.CREATE');
+    expect(published.commentError?.message).toContain('Hint');
+  });
+
   it('normalizes organization URNs and surfaces structured LinkedInApiError on HTTP failures', async () => {
     expect(normalizeCompanyUrn()).toBe(LINKEDIN_COMPANY_URN);
     expect(normalizeCompanyUrn('144133153')).toBe(LINKEDIN_COMPANY_URN);

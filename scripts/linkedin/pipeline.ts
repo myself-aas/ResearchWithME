@@ -105,6 +105,11 @@ async function main() {
     });
 
     console.log(JSON.stringify(result, null, 2));
+    if (result.commentError) {
+      console.error(
+        `⚠️  LinkedIn publish partial success: post ${result.postUrn} is live, but the first comment was not posted (${result.commentError.status}): ${result.commentError.message}`,
+      );
+    }
     return;
   }
 
