@@ -37,6 +37,16 @@ on:
         required: true
         type: boolean
         default: true
+      publish_all:
+        description: 'Publish every essay in the pack (ignores slug input)'
+        required: false
+        type: boolean
+        default: false
+      delay_ms:
+        description: 'Delay between posts (ms) to respect LinkedIn rate limits'
+        required: false
+        type: string
+        default: '3000'
 
 defaults:
   run:
@@ -80,6 +90,8 @@ jobs:
           INPUT_MODE: ${{ inputs.mode || 'dry-run' }}
           INPUT_TARGET: ${{ inputs.target || 'member' }}
           INPUT_FIRST_COMMENT: ${{ inputs.post_first_comment }}
+          INPUT_PUBLISH_ALL: ${{ inputs.publish_all }}
+          INPUT_DELAY_MS: ${{ inputs.delay_ms || '3000' }}
         run: |
           HAS_TOKEN="no"
           if [ -n "${LINKEDIN_ACCESS_TOKEN}" ] || { [ -n "${LINKEDIN_REFRESH_TOKEN}" ] && [ -n "${LINKEDIN_CLIENT_SECRET}" ]; }; then
@@ -92,12 +104,19 @@ jobs:
             EFFECTIVE_MODE="dry-run"
           fi
 
-          ARGS=(--slug "$INPUT_SLUG" --target "$INPUT_TARGET")
-          if [ "$EFFECTIVE_MODE" = "publish" ]; then
-            ARGS+=(--publish)
-          fi
-          if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
-            ARGS+=(--no-first-comment)
+          if [ "$INPUT_PUBLISH_ALL" = "true" ]; then
+            ARGS=(--publish-all --target "$INPUT_TARGET" --delay "$INPUT_DELAY_MS")
+            if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
+              ARGS+=(--no-first-comment)
+            fi
+          else
+            ARGS=(--slug "$INPUT_SLUG" --target "$INPUT_TARGET")
+            if [ "$EFFECTIVE_MODE" = "publish" ]; then
+              ARGS+=(--publish)
+            fi
+            if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
+              ARGS+=(--no-first-comment)
+            fi
           fi
 
           if ! OUTPUT=$(npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}" 2>&1); then
