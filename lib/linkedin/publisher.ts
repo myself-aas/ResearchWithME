@@ -80,7 +80,7 @@ interface LinkedInPublishResult {
   commentUrn?: string;
   commentError?: LinkedInCommentError;
   payload: LinkedInCompanyPostEntry['restPostPayload'];
-  firstCommentText: string;
+  firstCommentText?: string;
 }
 
 const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
@@ -417,6 +417,21 @@ export async function publishCompanyEntry(
     author: authorUrn,
   };
 
+  // Resolve the article thumbnail placeholder. Media integration (image/video
+  // upload) is handled separately — for now the article post renders without
+  // a thumbnail if the placeholder hasn't been resolved.
+  if (payload.content?.article) {
+    const currentThumbnail = payload.content.article.thumbnail;
+    if (currentThumbnail) {
+      const resolved = currentThumbnail.replace('{{IMAGE_URN}}', '');
+      if (resolved) {
+        payload.content.article.thumbnail = resolved;
+      } else {
+        delete payload.content.article.thumbnail;
+      }
+    }
+  }
+
   // Pre-flight: verify the token has organization posting permission before
   // attempting any POST. This avoids 22 redundant 400 failures in batch mode.
   if (
@@ -510,7 +525,10 @@ export async function publishCompanyEntry(
   let commentUrn: string | undefined;
   let commentError: LinkedInPublishResult['commentError'];
 
-  if ((options.postFirstComment ?? true) && postUrn) {
+  // First comments are disabled by default — the canonical blog URL is now
+  // bound inside the post body. Only post a comment if explicitly requested
+  // AND the entry has non-empty firstCommentText.
+  if ((options.postFirstComment ?? false) && postUrn && entry.firstCommentText) {
     const commentEndpoint = `${LINKEDIN_API_BASE}/socialActions/${encodeURIComponent(postUrn)}/comments`;
     const commentBody = {
       actor: authorUrn,

@@ -65,6 +65,19 @@ interface LinkedInRestPostPayload {
     thirdPartyDistributionChannels: never[];
   };
   lifecycleState: 'PUBLISHED';
+  /** Article post content — binds the blog URL + thumbnail as a rich card. */
+  content?: {
+    article?: {
+      source: string;
+      thumbnail?: string;
+      title: string;
+      description: string;
+    };
+    media?: {
+      title: string;
+      id: string;
+    };
+  };
 }
 
 interface LinkedInRestCommentPayload {
@@ -92,11 +105,11 @@ export interface LinkedInCompanyPostEntry {
   charCount: number;
   hashtags: string[];
   discussionQuestion: string;
-  firstCommentText: string;
+  firstCommentText?: string;
   advocacyNote: string;
   media: LinkedInMediaSpec;
   restPostPayload: LinkedInRestPostPayload;
-  restFirstCommentTemplate: LinkedInRestCommentPayload;
+  restFirstCommentTemplate?: LinkedInRestCommentPayload;
 }
 
 interface LinkedInCompanyPack {
@@ -115,7 +128,7 @@ interface LinkedInCompanyPack {
     postsPerWeek: number;
     preferredDays: readonly ['Tuesday', 'Wednesday', 'Thursday'];
     preferredWindowsUtc: readonly ['08:00', '13:30'];
-    linkPlacement: 'first-comment';
+    linkPlacement: 'first-comment' | 'post-body';
   };
   totalPosts: number;
   entries: LinkedInCompanyPostEntry[];
@@ -465,8 +478,11 @@ export function buildCompanyPostEntry(
   }
 
   sections.push(
-    `Published on ${SITE.name} by ${AUTHOR.name} (${post.readingTimeMinutes} min read, ${SITE.license}). Full source-linked essay and citations in the first comment.`,
+    `Published on ${SITE.name} by ${AUTHOR.name} (${post.readingTimeMinutes} min read, ${SITE.license}).`,
   );
+
+  // Bind the shareable blog URL directly in the post body (no first comment).
+  sections.push(`Read the full essay: ${canonicalUrl}`);
 
   sections.push(discussionQuestion);
   sections.push(hashtags.join(' '));
@@ -483,20 +499,17 @@ export function buildCompanyPostEntry(
       hookLine,
       truncateCleanly(remainingLead || cleanInlineMarkdown(post.description), 360),
       ...(compactBullets ? [`${bulletIntro}\n${compactBullets}`] : []),
-      `Published on ${SITE.name} by ${AUTHOR.name} (${post.readingTimeMinutes} min read, ${SITE.license}). Full source-linked essay and citations in the first comment.`,
+      `Published on ${SITE.name} by ${AUTHOR.name} (${post.readingTimeMinutes} min read, ${SITE.license}).`,
+      `Read the full essay: ${canonicalUrl}`,
       discussionQuestion,
       hashtags.join(' '),
     ];
     bodyText = compactSections.join('\n\n');
   }
 
-  const firstCommentText = [
-    `Read the full source-linked essay (${post.readingTimeMinutes} min read, ${post.wordCount.toLocaleString('en-US')} words):`,
-    utmUrl,
-    `Plain Markdown edition for agents & notebooks: ${markdownAlternateUrl}`,
-  ].join('\n');
+  const firstCommentText = '';
 
-  const advocacyNote = `Personal-profile reshare prompt (${AUTHOR.name}): state the single finding or verification boundary that surprised you most in "${post.title}", keep the essay link in the comment thread, and respond to first-hour technical questions.`;
+  const advocacyNote = `Personal-profile reshare prompt (${AUTHOR.name}): state the single finding or verification boundary that surprised you most in "${post.title}", and respond to first-hour technical questions.`;
 
   return {
     slug: post.slug,
@@ -528,15 +541,24 @@ export function buildCompanyPostEntry(
         thirdPartyDistributionChannels: [],
       },
       lifecycleState: 'PUBLISHED',
-    },
-    restFirstCommentTemplate: {
-      actor: companyUrn,
-      object: '{{CREATED_POST_URN}}',
-      message: {
-        text: firstCommentText,
+      content: {
+        article: {
+          source: canonicalUrl,
+          title: post.title,
+          description: cleanInlineMarkdown(post.description).slice(0, 256),
+          // Thumbnail is uploaded separately via Images API; placeholder URN
+          // is resolved at publish time in publisher.ts.
+          thumbnail: entry_thumbnailPlaceholder(media),
+        },
       },
     },
+    restFirstCommentTemplate: undefined,
   };
+}
+
+/** Placeholder thumbnail URN — resolved at publish time after image upload. */
+function entry_thumbnailPlaceholder(_media: LinkedInMediaSpec): string {
+  return '{{IMAGE_URN}}';
 }
 
 /** Validate a generated Company Page post entry against every skill & repository contract rule. */
@@ -550,8 +572,9 @@ export function validateCompanyPostEntry(entry: LinkedInCompanyPostEntry): strin
   if (entry.charCount < 250 || entry.charCount > LINKEDIN_LIMITS.maxCommentaryChars) {
     issues.push(`${entry.slug}: commentary length ${entry.charCount} outside 250..${LINKEDIN_LIMITS.maxCommentaryChars}.`);
   }
-  if (/https?:\/\//i.test(entry.bodyText)) {
-    issues.push(`${entry.slug}: external URL found in post body (links must stay in the first comment).`);
+  // URLs are now bound inside the post body itself (no first comment).
+  if (!entry.bodyText.includes(entry.canonicalUrl)) {
+    issues.push(`${entry.slug}: post body is missing the canonical blog URL.`);
   }
   if (
     entry.hashtags.length < LINKEDIN_LIMITS.minHashtags ||
@@ -564,8 +587,8 @@ export function validateCompanyPostEntry(entry: LinkedInCompanyPostEntry): strin
   if (!entry.discussionQuestion.endsWith('?')) {
     issues.push(`${entry.slug}: discussion close must end with a question mark.`);
   }
-  if (!entry.firstCommentText.includes(entry.utmUrl)) {
-    issues.push(`${entry.slug}: first comment is missing the UTM-tracked canonical URL.`);
+  if (entry.firstCommentText && entry.firstCommentText.includes(entry.utmUrl)) {
+    issues.push(`${entry.slug}: first comment should not contain the UTM-tracked canonical URL (URLs now live in the post body).`);
   }
   if (entry.restPostPayload.author !== LINKEDIN_COMPANY_URN && !entry.restPostPayload.author.startsWith('urn:li:organization:')) {
     issues.push(`${entry.slug}: REST payload author "${entry.restPostPayload.author}" is not a LinkedIn organization URN.`);
@@ -614,7 +637,7 @@ export function buildCompanyPack(
       postsPerWeek: 3,
       preferredDays: ['Tuesday', 'Wednesday', 'Thursday'],
       preferredWindowsUtc: ['08:00', '13:30'],
-      linkPlacement: 'first-comment',
+      linkPlacement: 'post-body' as const,
     },
     totalPosts: entries.length,
     entries,
@@ -639,7 +662,7 @@ export function renderCompanyPackMarkdown(pack: LinkedInCompanyPack): string {
     `| **Author / Advocate** | ${pack.company.authorName} (${pack.company.authorLinkedInUrl}) |`,
     `| **Published Essays Covered** | ${pack.totalPosts} |`,
     `| **Cadence** | ${pack.cadence.postsPerWeek} posts/week (${pack.cadence.preferredDays.join(', ')} at ${pack.cadence.preferredWindowsUtc.join(' or ')} UTC) |`,
-    `| **Link Strategy** | Zero external links in post body; UTM-tagged canonical URL + Markdown edition in the **first comment** |`,
+    `| **Link Strategy** | Canonical blog URL bound inside the post body; no first comment |`,
     ``,
     `## Queue Summary (${pack.totalPosts} Published Essays)`,
     ``,
@@ -671,11 +694,9 @@ export function renderCompanyPackMarkdown(pack: LinkedInCompanyPack): string {
       entry.bodyText,
       '```',
       ``,
-      `#### First Comment (post immediately after publishing)`,
-      ``,
-      '```text',
-      entry.firstCommentText,
-      '```',
+      ...(entry.firstCommentText
+        ? ['#### First Comment (post immediately after publishing)', '', '```text', entry.firstCommentText, '```', '']
+        : ['#### First Comment', '', '*No first comment — the canonical blog URL is bound inside the post body.*', '']),
       ``,
       `#### Founder Advocacy Prompt`,
       ``,

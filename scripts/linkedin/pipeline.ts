@@ -11,6 +11,8 @@
  *   - `tsx scripts/linkedin/pipeline.ts --publish-all [--target <company|member>]`
  *                                                   Publish every essay in the pack, with a small delay
  *                                                   between posts to respect LinkedIn rate limits.
+ *   - `tsx scripts/linkedin/pipeline.ts --check-permissions [--target <company>]`
+ *                                                   Verify OAuth token can post as the target organization.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
