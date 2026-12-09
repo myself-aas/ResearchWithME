@@ -37,6 +37,16 @@ on:
         required: true
         type: boolean
         default: true
+      publish_all:
+        description: 'Publish every essay in the pack (ignores slug input)'
+        required: false
+        type: boolean
+        default: false
+      delay_ms:
+        description: 'Delay between posts (ms) to respect LinkedIn rate limits'
+        required: false
+        type: string
+        default: '3000'
 
 defaults:
   run:
@@ -80,6 +90,8 @@ jobs:
           INPUT_MODE: ${{ inputs.mode || 'dry-run' }}
           INPUT_TARGET: ${{ inputs.target || 'member' }}
           INPUT_FIRST_COMMENT: ${{ inputs.post_first_comment }}
+          INPUT_PUBLISH_ALL: ${{ inputs.publish_all }}
+          INPUT_DELAY_MS: ${{ inputs.delay_ms || '3000' }}
         run: |
           HAS_TOKEN="no"
           if [ -n "${LINKEDIN_ACCESS_TOKEN}" ] || { [ -n "${LINKEDIN_REFRESH_TOKEN}" ] && [ -n "${LINKEDIN_CLIENT_SECRET}" ]; }; then
@@ -92,23 +104,34 @@ jobs:
             EFFECTIVE_MODE="dry-run"
           fi
 
-          ARGS=(--slug "$INPUT_SLUG" --target "$INPUT_TARGET")
-          if [ "$EFFECTIVE_MODE" = "publish" ]; then
-            ARGS+=(--publish)
-          fi
-          if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
-            ARGS+=(--no-first-comment)
+          if [ "$INPUT_PUBLISH_ALL" = "true" ]; then
+            ARGS=(--publish-all --target "$INPUT_TARGET" --delay "$INPUT_DELAY_MS")
+            if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
+              ARGS+=(--no-first-comment)
+            fi
+          else
+            ARGS=(--slug "$INPUT_SLUG" --target "$INPUT_TARGET")
+            if [ "$EFFECTIVE_MODE" = "publish" ]; then
+              ARGS+=(--publish)
+            fi
+            if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
+              ARGS+=(--no-first-comment)
+            fi
           fi
 
           if ! OUTPUT=$(npx tsx scripts/linkedin/pipeline.ts "${ARGS[@]}" 2>&1); then
-            FIRST_LINE=$(printf '%s\n' "$OUTPUT" | head -n 1)
-            echo "::error title=LinkedIn publish failed::${FIRST_LINE}"
-            echo "$OUTPUT"
+            echo "::error title=LinkedIn publish failed::See full output below for details."
+            echo "$OUTPUT" | tail -n 80
+            echo "$OUTPUT" | grep -i "failed\|error\|denied\|403\|scope" | head -n 20 | sed 's/^/::error::/'
+            echo "$OUTPUT" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
           echo "$OUTPUT"
           echo "::notice title=LinkedIn Pipeline (${EFFECTIVE_MODE} · ${INPUT_TARGET})::Processed ${INPUT_SLUG} (credentials configured: ${HAS_TOKEN})"
+          if printf '%s' "$OUTPUT" | grep -q '"commentError"'; then
+            echo "::warning title=LinkedIn first comment not posted::The share was created successfully, but the first comment was rejected by LinkedIn (see commentError in the job summary). Re-mint the OAuth access token with the partnerApiSocialActions.CREATE permission (or enable w_organization_social / Community Management API for company posts) and re-run the workflow."
+          fi
           {
             echo "### LinkedIn Pipeline Result (\`${EFFECTIVE_MODE}\` · \`${INPUT_TARGET}\` · \`${INPUT_SLUG}\`)"
             echo ""
