@@ -4,10 +4,9 @@ import { absoluteUrl } from '@/lib/seo';
 /**
  * Auth.md — the agent-facing authentication and registration contract.
  *
- * This service is a public, read-only research site: every page and
- * machine-readable endpoint is served anonymously, and no credentials of
- * any kind are issued or accepted. There is no OAuth authorization server
- * and no protected resource, so no Protected Resource Metadata
+ * This service provides public research content and anonymous APIs. It does
+ * not offer agent registration or issue credentials for those endpoints.
+ * There is no OAuth authorization server and no protected resource, so no Protected Resource Metadata
  * (`/.well-known/oauth-protected-resource`) or Authorization Server
  * metadata exists to publish — inventing one would point agents at flows
  * that do not exist.
@@ -22,9 +21,10 @@ export function GET() {
   const body = [
     '# auth.md',
     '',
-    `${SITE.name} is a public, read-only research site. This document tells automated`,
-    'agents how to access it. There is no sign-up, no account, and no credential of',
-    'any kind: read access is granted to everyone, including non-human clients.',
+    `${SITE.name} publishes research content and anonymous APIs. This document tells`,
+    'automated agents how to access them. No agent account or credential is needed',
+    'for the public content and APIs listed here. Normal rate limits and access',
+    'controls, including robots.txt and edge protections, still apply.',
     '',
     '## Agent audience',
     '',
@@ -35,23 +35,29 @@ export function GET() {
     '## Registration and provisioning',
     '',
     '**No registration or provisioning is required, and none is offered.** There are',
-    'no registration endpoints, no provisioning endpoints, and no accounts to create.',
-    'An agent that can make an HTTP GET request can use every resource listed below',
-    'immediately, with no prior setup.',
+    'no agent registration endpoints, provisioning endpoints, or agent accounts to create.',
+    'Access the public resources listed below directly; there is no registration',
+    'or provisioning URL and no credential-claim step.',
     '',
     '## Supported methods',
     '',
-    '- **Anonymous HTTP GET** — the only method. Every page and machine-readable',
-    '  endpoint is served over HTTP(S) without authentication.',
+    '- **Anonymous HTTP GET** — read public pages and machine-readable resources,',
+    '  including the API catalog and llms.txt, without an agent credential.',
+    `- **Anonymous MCP over HTTP POST** — use the read-only [MCP endpoint](${absoluteUrl('/mcp')})`,
+    '  with JSON-RPC; no agent registration or bearer token is required.',
+    `- **Anonymous dispatch HTTP POST** — [dispatch](${absoluteUrl('/api/dispatch')}) accepts a message`,
+    '  and reply-to email, is rate-limited, and may be unavailable if delivery is',
+    '  not configured. Sending a dispatch is not registration or credential issuance.',
     '- **No authentication headers** — do not send `Authorization`, `Cookie`, or',
-    '  API-key headers. They are not expected and will not change the response.',
+    '  API-key headers to access these anonymous endpoints.',
     '- **Markdown content negotiation** — send `Accept: text/markdown` on any HTML',
     '  page to receive its markdown representation (see the API catalog).',
     '',
     '## Credential use',
     '',
-    '**No credentials are used, issued, or accepted.** There is no OAuth authorization',
-    'server, no token endpoint, no API keys, and no bearer tokens. Because the site',
+    '**No credentials are used, issued, or accepted for agent access.** Do not send',
+    'secrets; the site does not validate them for these endpoints. There is no OAuth',
+    'authorization server, no token endpoint, no API keys, and no bearer tokens. Because the site',
     'publishes no protected resource, no Protected Resource Metadata',
     '(`/.well-known/oauth-protected-resource`) and no Authorization Server metadata',
     '(`/.well-known/oauth-authorization-server`) exists — this document is the',

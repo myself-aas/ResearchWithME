@@ -1,3 +1,4 @@
+import { checkAuthMd } from './check-auth-md.mjs';
 import { checkMarkdown } from '../design/check-markdown.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -185,6 +186,7 @@ function checkBrowser(origin) {
 await withProductionServer(async origin => {
   await checkRoutes(origin);
   await checkMarkdown(origin);
+  await checkAuthMd(origin);
   await checkHeaders(origin);
   await checkSearchPayload(origin);
   await checkCsp(origin);

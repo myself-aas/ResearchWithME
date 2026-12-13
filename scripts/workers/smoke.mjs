@@ -1,3 +1,4 @@
+import { checkAuthMd } from '../design/check-auth-md.mjs';
 import { checkMarkdown } from '../design/check-markdown.mjs';
 import { checkAgentSkills } from '../design/check-agent-skills.mjs';
 import { spawnSync } from 'node:child_process';
@@ -24,6 +25,7 @@ await withManagedServer(async origin => {
   await checkContent(origin);
   await checkAgentSkills(origin);
   await checkMarkdown(origin);
+  await checkAuthMd(origin);
   checkBrowser(origin);
 }, {
   // The adapter seeds prerendered article responses into local KV before starting
