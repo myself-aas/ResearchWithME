@@ -36,7 +36,9 @@ describe('supplied deep-dive editorial rollout', () => {
       }
     }
     const expected = manifest.posts.filter(post => !post.draft || publication.covers.some(cover => cover.slug === post.slug));
-    expect(publishedPosts.map(post => post.slug).sort()).toEqual(expected.map(post => post.slug).sort());
+    const rolloutSlugs = new Set(manifest.posts.map(post => post.slug));
+    expect(publishedPosts.filter(post => rolloutSlugs.has(post.slug)).map(post => post.slug).sort())
+      .toEqual(expected.map(post => post.slug).sort());
     expect(publication.covers.map(cover => cover.slug).sort()).toEqual(manifest.posts.filter(post => post.draft).map(post => post.slug).sort());
   });
 

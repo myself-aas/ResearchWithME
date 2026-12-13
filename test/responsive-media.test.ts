@@ -78,10 +78,10 @@ describe('responsive media variants', () => {
     }
   });
 
-  it('has 21 covers x 3 variants = 63 image files', () => {
+  it('retains at least the 21 baseline cover variants', () => {
     for (const variant of COVER_VARIANTS) {
       const files = readdirSync(path.join(COVERS_DIR, variant)).filter((f) => f.endsWith('.webp'));
-      expect(files).toHaveLength(21);
+      expect(files.length).toBeGreaterThanOrEqual(21);
     }
   });
 

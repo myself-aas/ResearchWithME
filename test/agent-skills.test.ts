@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
 import { GET } from '@/app/.well-known/agent-skills/index.json/route';
 
@@ -8,10 +10,9 @@ import { GET } from '@/app/.well-known/agent-skills/index.json/route';
  * Agent Skills Discovery index (cloudflare/agent-skills-discovery-rfc v0.2.0),
  * served at `/.well-known/agent-skills/index.json`.
  *
- * The route derives each entry's name/description from the SKILL.md
- * frontmatter and its digest from the artifact's raw bytes, so the tests
- * assert the index against the artifacts on disk — the same bytes the
- * static file server will serve.
+ * The generated index derives each entry's name/description from the SKILL.md
+ * frontmatter and its digest from the artifact's raw bytes. Build verification
+ * prevents stale data; Worker smoke tests also check the HTTP response bytes.
  */
 interface SkillEntry {
   name: string;
@@ -84,19 +85,16 @@ describe('Agent Skills Discovery index', () => {
     const { index } = await serveIndex();
     for (const skill of index.skills) {
       const raw = fs.readFileSync(path.join(SKILLS_DIR, skill.name, 'SKILL.md'), 'utf8');
-      expect(raw).toMatch(/^---\n/);
-      const end = raw.indexOf('\n---\n');
-      expect(end).toBeGreaterThan(0);
-      const frontmatter = raw.slice(4, end);
-      expect(frontmatter).toContain(`name: ${skill.name}`);
-      expect(frontmatter).toContain(`description: ${skill.description}`);
+      const { data } = matter(raw);
+      expect(data.name).toBe(skill.name);
+      expect(data.description).toBe(skill.description);
     }
   });
 
   it("each digest is the SHA-256 of the artifact's raw bytes", async () => {
     const { index } = await serveIndex();
     for (const skill of index.skills) {
-      const raw = fs.readFileSync(path.join(SKILLS_DIR, skill.name, 'SKILL.md'), 'utf8');
+      const raw = fs.readFileSync(path.join(SKILLS_DIR, skill.name, 'SKILL.md'));
       const expected = `sha256:${createHash('sha256').update(raw).digest('hex')}`;
       expect(skill.digest).toBe(expected);
     }
@@ -122,6 +120,10 @@ describe('Agent Skills Discovery index', () => {
         'read-llms-index',
       ]),
     );
+  });
+
+  it('ships a current generated artifact manifest', () => {
+    expect(() => execFileSync(process.execPath, ['scripts/skills/generate-index.mjs', '--verify'])).not.toThrow();
   });
 
   it('is valid JSON and round-trips', async () => {
