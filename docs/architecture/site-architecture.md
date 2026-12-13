@@ -40,6 +40,16 @@ Homepage (/)
     └── Well-Known Discovery (/.well-known/{security.txt,api-catalog,agent-card.json,agent-skills/index.json,mcp/server-card.json})
 ```
 
+### Agent skills discovery maintenance
+
+The v0.2.0 index at `/.well-known/agent-skills/index.json` is backed by
+`lib/skills/discovery.generated.json`, generated from the published
+`public/.well-known/agent-skills/*/SKILL.md` files. After editing those files,
+run `npm run skills:gen` and include the generated manifest in the change.
+`npm run skills:verify` runs during prebuild and rejects stale metadata or
+SHA-256 digests. The Worker smoke check also fetches the index and each
+artifact over HTTP and compares the bytes against the advertised digests.
+
 ---
 
 ## 2. Visual Sitemap & Navigation Zones (Mermaid)

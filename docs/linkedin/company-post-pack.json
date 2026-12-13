@@ -23,8 +23,176 @@
     ],
     "linkPlacement": "post-body"
   },
-  "totalPosts": 22,
+  "totalPosts": 25,
   "entries": [
+    {
+      "slug": "airborne-sif-optimal-estimation",
+      "title": "Seeing Plant Fluorescence Through the Atmosphere: A Better Airborne Retrieval?",
+      "date": "2026-12-12",
+      "canonicalUrl": "https://researchwith.me/blog/airborne-sif-optimal-estimation",
+      "utmUrl": "https://researchwith.me/blog/airborne-sif-optimal-estimation?utm_source=linkedin&utm_medium=company_page&utm_campaign=essay_distribution&utm_content=airborne-sif-optimal-estimation",
+      "markdownAlternateUrl": "https://researchwith.me/blog/airborne-sif-optimal-estimation/markdown",
+      "wordCount": 1807,
+      "readingTimeMinutes": 9,
+      "tags": [
+        "precision-agriculture",
+        "remote-sensing",
+        "source-review"
+      ],
+      "hookLine": "Atmospheric errors can masquerade as plant fluorescence in airborne imagery.",
+      "hookLength": 76,
+      "bodyText": "Atmospheric errors can masquerade as plant fluorescence in airborne imagery.\n\nChoi and colleagues report that jointly estimating fluorescence and atmospheric properties, with different constraints on each, improves the spatial integrity of a maize-field map. The method is promising for airborne research, but its evidence comes from simulations and one field scene, not universal validation.\n\nWhat the source inspection covers:\n→ Airborne sun-induced chlorophyll fluorescence (SIF) is a weak signal that must be separated from reflected light and atmospheric effects.\n→ The authors jointly retrieve SIF and atmospheric states rather than treating aerosol optical thickness and pressure elevation as fixed everywhere.\n→ For the studied scene, a strong aerosol constraint and a looser pressure-elevation constraint produced the most convincing spatial pattern according to the authors' combined diagnostics.\n\nPublished on ResearchWithMe by Ashif Ahmed Shuvo (9 min read, CC BY 4.0).\n\nRead the full essay: https://researchwith.me/blog/airborne-sif-optimal-estimation\n\nDoes this method directly measure photosynthesis?\n\n#PrecisionAgriculture #RemoteSensing #SourceReview #ResearchWithMe #OpenScience",
+      "charCount": 1196,
+      "hashtags": [
+        "#PrecisionAgriculture",
+        "#RemoteSensing",
+        "#SourceReview",
+        "#ResearchWithMe",
+        "#OpenScience"
+      ],
+      "discussionQuestion": "Does this method directly measure photosynthesis?",
+      "firstCommentText": "",
+      "advocacyNote": "Personal-profile reshare prompt (Ashif Ahmed Shuvo): state the single finding or verification boundary that surprised you most in \"Seeing Plant Fluorescence Through the Atmosphere: A Better Airborne Retrieval?\", and respond to first-hour technical questions.",
+      "media": {
+        "kind": "native-video",
+        "assetPath": "public/media/airborne-sif-optimal-estimation.mp4",
+        "publicUrl": "https://researchwith.me/media/airborne-sif-optimal-estimation.mp4",
+        "posterUrl": "https://researchwith.me/images/airborne-sif-banner.webp",
+        "altText": "Illustration of an airborne sensor observing a green crop field through the atmosphere.",
+        "recommendedDimensions": "1920x1080 (30fps silent MP4 explainer short)"
+      },
+      "restPostPayload": {
+        "author": "urn:li:organization:144133153",
+        "commentary": "Atmospheric errors can masquerade as plant fluorescence in airborne imagery.\n\nChoi and colleagues report that jointly estimating fluorescence and atmospheric properties, with different constraints on each, improves the spatial integrity of a maize-field map. The method is promising for airborne research, but its evidence comes from simulations and one field scene, not universal validation.\n\nWhat the source inspection covers:\n→ Airborne sun-induced chlorophyll fluorescence (SIF) is a weak signal that must be separated from reflected light and atmospheric effects.\n→ The authors jointly retrieve SIF and atmospheric states rather than treating aerosol optical thickness and pressure elevation as fixed everywhere.\n→ For the studied scene, a strong aerosol constraint and a looser pressure-elevation constraint produced the most convincing spatial pattern according to the authors' combined diagnostics.\n\nPublished on ResearchWithMe by Ashif Ahmed Shuvo (9 min read, CC BY 4.0).\n\nRead the full essay: https://researchwith.me/blog/airborne-sif-optimal-estimation\n\nDoes this method directly measure photosynthesis?\n\n#PrecisionAgriculture #RemoteSensing #SourceReview #ResearchWithMe #OpenScience",
+        "visibility": "PUBLIC",
+        "distribution": {
+          "feedDistribution": "MAIN_FEED",
+          "targetEntities": [],
+          "thirdPartyDistributionChannels": []
+        },
+        "lifecycleState": "PUBLISHED",
+        "content": {
+          "article": {
+            "source": "https://researchwith.me/blog/airborne-sif-optimal-estimation",
+            "title": "Seeing Plant Fluorescence Through the Atmosphere: A Better Airborne Retrieval?",
+            "description": "A source review of Choi and colleagues' joint retrieval of airborne chlorophyll fluorescence and atmospheric properties, including its evidence and limits.",
+            "thumbnail": "{{IMAGE_URN}}"
+          }
+        }
+      }
+    },
+    {
+      "slug": "hotschedules-outage-status-guide",
+      "title": "Is HotSchedules Down? How to Check Reports and Official Status",
+      "date": "2026-12-12",
+      "canonicalUrl": "https://researchwith.me/blog/hotschedules-outage-status-guide",
+      "utmUrl": "https://researchwith.me/blog/hotschedules-outage-status-guide?utm_source=linkedin&utm_medium=company_page&utm_campaign=essay_distribution&utm_content=hotschedules-outage-status-guide",
+      "markdownAlternateUrl": "https://researchwith.me/blog/hotschedules-outage-status-guide/markdown",
+      "wordCount": 1130,
+      "readingTimeMinutes": 6,
+      "tags": [
+        "hotschedules",
+        "service-status",
+        "source-review"
+      ],
+      "hookLine": "When HotSchedules stops working, compare Fourth's official status page with Downdetector's user reports before assuming the cause.",
+      "hookLength": 130,
+      "bodyText": "When HotSchedules stops working, compare Fourth's official status page with Downdetector's user reports before assuming the cause.\n\nThe two sources answer different questions: one records provider communications; the other detects unusual reporting patterns. Neither proves that every account is affected, so check the relevant component, your symptoms and the latest timestamp before deciding what to do.\n\nWhat the source inspection covers:\n→ Fourth's status page is the provider's channel for published incidents, planned maintenance and affected components; its help article also explains subscriptions.\n→ Downdetector compares user-reported problems with typical levels. A spike suggests possible trouble but does not establish a root cause, scope or individual-account diagnosis.\n→ Fourth's incident log records an investigation into a HotSchedules service interruption beginning December 12, 2026. Consult the incident link for subsequent updates; do not treat this dated observation as live status.\n\nPublished on ResearchWithMe by Ashif Ahmed Shuvo (6 min read, CC BY 4.0).\n\nRead the full essay: https://researchwith.me/blog/hotschedules-outage-status-guide\n\nHow can I tell if HotSchedules is down?\n\n#Hotschedules #ServiceStatus #SourceReview #ResearchWithMe #OpenScience",
+      "charCount": 1278,
+      "hashtags": [
+        "#Hotschedules",
+        "#ServiceStatus",
+        "#SourceReview",
+        "#ResearchWithMe",
+        "#OpenScience"
+      ],
+      "discussionQuestion": "How can I tell if HotSchedules is down?",
+      "firstCommentText": "",
+      "advocacyNote": "Personal-profile reshare prompt (Ashif Ahmed Shuvo): state the single finding or verification boundary that surprised you most in \"Is HotSchedules Down? How to Check Reports and Official Status\", and respond to first-hour technical questions.",
+      "media": {
+        "kind": "native-video",
+        "assetPath": "public/media/hotschedules-outage-status-guide.mp4",
+        "publicUrl": "https://researchwith.me/media/hotschedules-outage-status-guide.mp4",
+        "posterUrl": "https://researchwith.me/images/hotschedules-status.webp",
+        "altText": "Conceptual 3D illustration of a scheduling panel with an indicator and signal gauge.",
+        "recommendedDimensions": "1920x1080 (30fps silent MP4 explainer short)"
+      },
+      "restPostPayload": {
+        "author": "urn:li:organization:144133153",
+        "commentary": "When HotSchedules stops working, compare Fourth's official status page with Downdetector's user reports before assuming the cause.\n\nThe two sources answer different questions: one records provider communications; the other detects unusual reporting patterns. Neither proves that every account is affected, so check the relevant component, your symptoms and the latest timestamp before deciding what to do.\n\nWhat the source inspection covers:\n→ Fourth's status page is the provider's channel for published incidents, planned maintenance and affected components; its help article also explains subscriptions.\n→ Downdetector compares user-reported problems with typical levels. A spike suggests possible trouble but does not establish a root cause, scope or individual-account diagnosis.\n→ Fourth's incident log records an investigation into a HotSchedules service interruption beginning December 12, 2026. Consult the incident link for subsequent updates; do not treat this dated observation as live status.\n\nPublished on ResearchWithMe by Ashif Ahmed Shuvo (6 min read, CC BY 4.0).\n\nRead the full essay: https://researchwith.me/blog/hotschedules-outage-status-guide\n\nHow can I tell if HotSchedules is down?\n\n#Hotschedules #ServiceStatus #SourceReview #ResearchWithMe #OpenScience",
+        "visibility": "PUBLIC",
+        "distribution": {
+          "feedDistribution": "MAIN_FEED",
+          "targetEntities": [],
+          "thirdPartyDistributionChannels": []
+        },
+        "lifecycleState": "PUBLISHED",
+        "content": {
+          "article": {
+            "source": "https://researchwith.me/blog/hotschedules-outage-status-guide",
+            "title": "Is HotSchedules Down? How to Check Reports and Official Status",
+            "description": "Compare Downdetector reports with Fourth's official incident updates, then troubleshoot safely and plan for time-sensitive shifts.",
+            "thumbnail": "{{IMAGE_URN}}"
+          }
+        }
+      }
+    },
+    {
+      "slug": "voyager-1-one-light-day",
+      "title": "Voyager 1: A One-Light-Day Journey Beyond the Heliosphere",
+      "date": "2026-12-12",
+      "canonicalUrl": "https://researchwith.me/blog/voyager-1-one-light-day",
+      "utmUrl": "https://researchwith.me/blog/voyager-1-one-light-day?utm_source=linkedin&utm_medium=company_page&utm_campaign=essay_distribution&utm_content=voyager-1-one-light-day",
+      "markdownAlternateUrl": "https://researchwith.me/blog/voyager-1-one-light-day/markdown",
+      "wordCount": 1143,
+      "readingTimeMinutes": 6,
+      "tags": [
+        "science",
+        "space-exploration",
+        "voyager"
+      ],
+      "hookLine": "Voyager 1 began as a mission to Jupiter and Saturn and became humanity's first spacecraft to enter interstellar space.",
+      "hookLength": 118,
+      "bodyText": "Voyager 1 began as a mission to Jupiter and Saturn and became humanity's first spacecraft to enter interstellar space.\n\nIn November 2026 it reached a distance of one light-day from Earth, making a simple command-and-response exchange a roughly two-day conversation. Its journey demonstrates both scientific discovery and the limits of operating an aging spacecraft remotely.\n\nKey takeaways from the essay:\n→ Voyager 1 launched on September 5, 1977 and made its closest approaches to Jupiter in 1979 and Saturn in 1980.\n→ Its 2012 crossing of the heliopause marked entry into interstellar space; that does not mean it has passed every possible boundary of the solar system.\n→ On November 18, 2026, Voyager 1 reached one light-day from Earth: about 25.9 billion kilometers at the milestone.\n\nPublished on ResearchWithMe by Ashif Ahmed Shuvo (6 min read, CC BY 4.0).\n\nRead the full essay: https://researchwith.me/blog/voyager-1-one-light-day\n\nHas Voyager 1 left the solar system?\n\n#Science #SpaceExploration #Voyager #ResearchWithMe #OpenScience",
+      "charCount": 1042,
+      "hashtags": [
+        "#Science",
+        "#SpaceExploration",
+        "#Voyager",
+        "#ResearchWithMe",
+        "#OpenScience"
+      ],
+      "discussionQuestion": "Has Voyager 1 left the solar system?",
+      "firstCommentText": "",
+      "advocacyNote": "Personal-profile reshare prompt (Ashif Ahmed Shuvo): state the single finding or verification boundary that surprised you most in \"Voyager 1: A One-Light-Day Journey Beyond the Heliosphere\", and respond to first-hour technical questions.",
+      "media": {
+        "kind": "native-video",
+        "assetPath": "public/media/voyager-1-one-light-day.mp4",
+        "publicUrl": "https://researchwith.me/media/voyager-1-one-light-day.mp4",
+        "posterUrl": "https://researchwith.me/images/voyager-1.webp",
+        "altText": "Conceptual 3D studio illustration of a Voyager-like spacecraft with a large dish antenna, boom, and golden disk.",
+        "recommendedDimensions": "1920x1080 (30fps silent MP4 explainer short)"
+      },
+      "restPostPayload": {
+        "author": "urn:li:organization:144133153",
+        "commentary": "Voyager 1 began as a mission to Jupiter and Saturn and became humanity's first spacecraft to enter interstellar space.\n\nIn November 2026 it reached a distance of one light-day from Earth, making a simple command-and-response exchange a roughly two-day conversation. Its journey demonstrates both scientific discovery and the limits of operating an aging spacecraft remotely.\n\nKey takeaways from the essay:\n→ Voyager 1 launched on September 5, 1977 and made its closest approaches to Jupiter in 1979 and Saturn in 1980.\n→ Its 2012 crossing of the heliopause marked entry into interstellar space; that does not mean it has passed every possible boundary of the solar system.\n→ On November 18, 2026, Voyager 1 reached one light-day from Earth: about 25.9 billion kilometers at the milestone.\n\nPublished on ResearchWithMe by Ashif Ahmed Shuvo (6 min read, CC BY 4.0).\n\nRead the full essay: https://researchwith.me/blog/voyager-1-one-light-day\n\nHas Voyager 1 left the solar system?\n\n#Science #SpaceExploration #Voyager #ResearchWithMe #OpenScience",
+        "visibility": "PUBLIC",
+        "distribution": {
+          "feedDistribution": "MAIN_FEED",
+          "targetEntities": [],
+          "thirdPartyDistributionChannels": []
+        },
+        "lifecycleState": "PUBLISHED",
+        "content": {
+          "article": {
+            "source": "https://researchwith.me/blog/voyager-1-one-light-day",
+            "title": "Voyager 1: A One-Light-Day Journey Beyond the Heliosphere",
+            "description": "How Voyager 1 explored Jupiter and Saturn, crossed the heliopause, and now communicates across a one-light-day distance.",
+            "thumbnail": "{{IMAGE_URN}}"
+          }
+        }
+      }
+    },
     {
       "slug": "grape-berry-temperature-forecasting-fam-lstm",
       "title": "Grape Berry Temperature Forecasting: What an Attention-LSTM Actually Delivers",

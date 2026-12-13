@@ -11,42 +11,165 @@
 | **Company Page URL** | https://www.linkedin.com/company/144133153/ |
 | **Canonical Site** | https://researchwith.me |
 | **Author / Advocate** | Ashif Ahmed Shuvo (https://www.linkedin.com/in/me-aas) |
-| **Published Essays Covered** | 22 |
+| **Published Essays Covered** | 25 |
 | **Cadence** | 3 posts/week (Tuesday, Wednesday, Thursday at 08:00 or 13:30 UTC) |
 | **Link Strategy** | Canonical blog URL bound inside the post body; no first comment |
 
-## Queue Summary (22 Published Essays)
+## Queue Summary (25 Published Essays)
 
 | # | Date | Slug | Visual Pairing | Hook Chars | Post Chars | Hashtags |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| 1 | 2026-12-06 | `grape-berry-temperature-forecasting-fam-lstm` | `native-video` | 168 | 1345 | 5 |
-| 2 | 2026-12-06 | `selective-walnut-vibration-harvesting-coupling-model` | `native-video` | 104 | 1302 | 5 |
-| 3 | 2026-12-04 | `heart-net-architecture-benchmarks-edge-evidence` | `native-video` | 192 | 1294 | 5 |
-| 4 | 2026-11-24 | `prithvi-eo-2-0-multi-temporal-foundation-model` | `cover-image` | 100 | 1351 | 5 |
-| 5 | 2026-11-24 | `welcome-to-the-new-researchwithme` | `opengraph-card` | 34 | 878 | 5 |
-| 6 | 2026-11-22 | `tooling-notes-for-a-research-kit` | `native-video` | 131 | 1013 | 5 |
-| 7 | 2026-11-20 | `apache-airflow-review-should-you-use-it` | `native-video` | 105 | 1112 | 5 |
-| 8 | 2026-11-20 | `apache-superset-review-before-you-self-host` | `native-video` | 100 | 1018 | 5 |
-| 9 | 2026-11-20 | `gta6-emulator-review-verify-the-claim` | `native-video` | 95 | 1143 | 5 |
-| 10 | 2026-11-20 | `n8n-review-before-you-automate` | `native-video` | 141 | 930 | 5 |
-| 11 | 2026-11-20 | `nats-jetstream-review-before-you-ship` | `native-video` | 128 | 1000 | 5 |
-| 12 | 2026-11-20 | `owasp-wstg-review-how-to-test` | `native-video` | 94 | 921 | 5 |
-| 13 | 2026-11-20 | `perspective-api-review-before-you-moderate` | `native-video` | 112 | 977 | 5 |
-| 14 | 2026-11-20 | `plane-review-before-you-migrate` | `native-video` | 136 | 995 | 5 |
-| 15 | 2026-11-20 | `polars-review-before-you-switch` | `native-video` | 122 | 932 | 5 |
-| 16 | 2026-11-20 | `posthog-review-before-you-self-host` | `native-video` | 175 | 980 | 5 |
-| 17 | 2026-11-20 | `rustdesk-review-before-you-deploy` | `native-video` | 127 | 975 | 5 |
-| 18 | 2026-11-20 | `svelte-review-before-you-migrate` | `native-video` | 133 | 951 | 5 |
-| 19 | 2026-11-18 | `reproducing-a-benchmark-that-did-not-survive` | `native-video` | 112 | 1075 | 5 |
-| 20 | 2026-10-30 | `read-a-repository-before-you-run-it` | `native-video` | 97 | 1069 | 5 |
-| 21 | 2026-09-12 | `what-a-p-value-does-not-tell-you` | `native-video` | 101 | 940 | 5 |
-| 22 | 2026-06-04 | `notes-from-a-year-of-public-reading` | `native-video` | 110 | 979 | 5 |
+| 1 | 2026-12-12 | `airborne-sif-optimal-estimation` | `native-video` | 76 | 1196 | 5 |
+| 2 | 2026-12-12 | `hotschedules-outage-status-guide` | `native-video` | 130 | 1278 | 5 |
+| 3 | 2026-12-12 | `voyager-1-one-light-day` | `native-video` | 118 | 1042 | 5 |
+| 4 | 2026-12-06 | `grape-berry-temperature-forecasting-fam-lstm` | `native-video` | 168 | 1345 | 5 |
+| 5 | 2026-12-06 | `selective-walnut-vibration-harvesting-coupling-model` | `native-video` | 104 | 1302 | 5 |
+| 6 | 2026-12-04 | `heart-net-architecture-benchmarks-edge-evidence` | `native-video` | 192 | 1294 | 5 |
+| 7 | 2026-11-24 | `prithvi-eo-2-0-multi-temporal-foundation-model` | `cover-image` | 100 | 1351 | 5 |
+| 8 | 2026-11-24 | `welcome-to-the-new-researchwithme` | `opengraph-card` | 34 | 878 | 5 |
+| 9 | 2026-11-22 | `tooling-notes-for-a-research-kit` | `native-video` | 131 | 1013 | 5 |
+| 10 | 2026-11-20 | `apache-airflow-review-should-you-use-it` | `native-video` | 105 | 1112 | 5 |
+| 11 | 2026-11-20 | `apache-superset-review-before-you-self-host` | `native-video` | 100 | 1018 | 5 |
+| 12 | 2026-11-20 | `gta6-emulator-review-verify-the-claim` | `native-video` | 95 | 1143 | 5 |
+| 13 | 2026-11-20 | `n8n-review-before-you-automate` | `native-video` | 141 | 930 | 5 |
+| 14 | 2026-11-20 | `nats-jetstream-review-before-you-ship` | `native-video` | 128 | 1000 | 5 |
+| 15 | 2026-11-20 | `owasp-wstg-review-how-to-test` | `native-video` | 94 | 921 | 5 |
+| 16 | 2026-11-20 | `perspective-api-review-before-you-moderate` | `native-video` | 112 | 977 | 5 |
+| 17 | 2026-11-20 | `plane-review-before-you-migrate` | `native-video` | 136 | 995 | 5 |
+| 18 | 2026-11-20 | `polars-review-before-you-switch` | `native-video` | 122 | 932 | 5 |
+| 19 | 2026-11-20 | `posthog-review-before-you-self-host` | `native-video` | 175 | 980 | 5 |
+| 20 | 2026-11-20 | `rustdesk-review-before-you-deploy` | `native-video` | 127 | 975 | 5 |
+| 21 | 2026-11-20 | `svelte-review-before-you-migrate` | `native-video` | 133 | 951 | 5 |
+| 22 | 2026-11-18 | `reproducing-a-benchmark-that-did-not-survive` | `native-video` | 112 | 1075 | 5 |
+| 23 | 2026-10-30 | `read-a-repository-before-you-run-it` | `native-video` | 97 | 1069 | 5 |
+| 24 | 2026-09-12 | `what-a-p-value-does-not-tell-you` | `native-video` | 101 | 940 | 5 |
+| 25 | 2026-06-04 | `notes-from-a-year-of-public-reading` | `native-video` | 110 | 979 | 5 |
 
 ---
 
 ## Publish-Ready Company Page Posts
 
-### 1. Grape Berry Temperature Forecasting: What an Attention-LSTM Actually Delivers
+### 1. Seeing Plant Fluorescence Through the Atmosphere: A Better Airborne Retrieval?
+
+- **Slug:** `airborne-sif-optimal-estimation` (2026-12-12)
+- **Canonical URL:** https://researchwith.me/blog/airborne-sif-optimal-estimation
+- **Media Attachment (`native-video`):** `public/media/airborne-sif-optimal-estimation.mp4` — 1920x1080 (30fps silent MP4 explainer short)
+- **Media Alt Text:** Illustration of an airborne sensor observing a green crop field through the atmosphere.
+- **Hook Length:** 76 chars · **Total Commentary:** 1196 / 3000 chars
+
+#### Company Page Post Copy
+
+```text
+Atmospheric errors can masquerade as plant fluorescence in airborne imagery.
+
+Choi and colleagues report that jointly estimating fluorescence and atmospheric properties, with different constraints on each, improves the spatial integrity of a maize-field map. The method is promising for airborne research, but its evidence comes from simulations and one field scene, not universal validation.
+
+What the source inspection covers:
+→ Airborne sun-induced chlorophyll fluorescence (SIF) is a weak signal that must be separated from reflected light and atmospheric effects.
+→ The authors jointly retrieve SIF and atmospheric states rather than treating aerosol optical thickness and pressure elevation as fixed everywhere.
+→ For the studied scene, a strong aerosol constraint and a looser pressure-elevation constraint produced the most convincing spatial pattern according to the authors' combined diagnostics.
+
+Published on ResearchWithMe by Ashif Ahmed Shuvo (9 min read, CC BY 4.0).
+
+Read the full essay: https://researchwith.me/blog/airborne-sif-optimal-estimation
+
+Does this method directly measure photosynthesis?
+
+#PrecisionAgriculture #RemoteSensing #SourceReview #ResearchWithMe #OpenScience
+```
+
+#### First Comment
+
+*No first comment — the canonical blog URL is bound inside the post body.*
+
+
+#### Founder Advocacy Prompt
+
+> Personal-profile reshare prompt (Ashif Ahmed Shuvo): state the single finding or verification boundary that surprised you most in "Seeing Plant Fluorescence Through the Atmosphere: A Better Airborne Retrieval?", and respond to first-hour technical questions.
+
+---
+
+### 2. Is HotSchedules Down? How to Check Reports and Official Status
+
+- **Slug:** `hotschedules-outage-status-guide` (2026-12-12)
+- **Canonical URL:** https://researchwith.me/blog/hotschedules-outage-status-guide
+- **Media Attachment (`native-video`):** `public/media/hotschedules-outage-status-guide.mp4` — 1920x1080 (30fps silent MP4 explainer short)
+- **Media Alt Text:** Conceptual 3D illustration of a scheduling panel with an indicator and signal gauge.
+- **Hook Length:** 130 chars · **Total Commentary:** 1278 / 3000 chars
+
+#### Company Page Post Copy
+
+```text
+When HotSchedules stops working, compare Fourth's official status page with Downdetector's user reports before assuming the cause.
+
+The two sources answer different questions: one records provider communications; the other detects unusual reporting patterns. Neither proves that every account is affected, so check the relevant component, your symptoms and the latest timestamp before deciding what to do.
+
+What the source inspection covers:
+→ Fourth's status page is the provider's channel for published incidents, planned maintenance and affected components; its help article also explains subscriptions.
+→ Downdetector compares user-reported problems with typical levels. A spike suggests possible trouble but does not establish a root cause, scope or individual-account diagnosis.
+→ Fourth's incident log records an investigation into a HotSchedules service interruption beginning December 12, 2026. Consult the incident link for subsequent updates; do not treat this dated observation as live status.
+
+Published on ResearchWithMe by Ashif Ahmed Shuvo (6 min read, CC BY 4.0).
+
+Read the full essay: https://researchwith.me/blog/hotschedules-outage-status-guide
+
+How can I tell if HotSchedules is down?
+
+#Hotschedules #ServiceStatus #SourceReview #ResearchWithMe #OpenScience
+```
+
+#### First Comment
+
+*No first comment — the canonical blog URL is bound inside the post body.*
+
+
+#### Founder Advocacy Prompt
+
+> Personal-profile reshare prompt (Ashif Ahmed Shuvo): state the single finding or verification boundary that surprised you most in "Is HotSchedules Down? How to Check Reports and Official Status", and respond to first-hour technical questions.
+
+---
+
+### 3. Voyager 1: A One-Light-Day Journey Beyond the Heliosphere
+
+- **Slug:** `voyager-1-one-light-day` (2026-12-12)
+- **Canonical URL:** https://researchwith.me/blog/voyager-1-one-light-day
+- **Media Attachment (`native-video`):** `public/media/voyager-1-one-light-day.mp4` — 1920x1080 (30fps silent MP4 explainer short)
+- **Media Alt Text:** Conceptual 3D studio illustration of a Voyager-like spacecraft with a large dish antenna, boom, and golden disk.
+- **Hook Length:** 118 chars · **Total Commentary:** 1042 / 3000 chars
+
+#### Company Page Post Copy
+
+```text
+Voyager 1 began as a mission to Jupiter and Saturn and became humanity's first spacecraft to enter interstellar space.
+
+In November 2026 it reached a distance of one light-day from Earth, making a simple command-and-response exchange a roughly two-day conversation. Its journey demonstrates both scientific discovery and the limits of operating an aging spacecraft remotely.
+
+Key takeaways from the essay:
+→ Voyager 1 launched on September 5, 1977 and made its closest approaches to Jupiter in 1979 and Saturn in 1980.
+→ Its 2012 crossing of the heliopause marked entry into interstellar space; that does not mean it has passed every possible boundary of the solar system.
+→ On November 18, 2026, Voyager 1 reached one light-day from Earth: about 25.9 billion kilometers at the milestone.
+
+Published on ResearchWithMe by Ashif Ahmed Shuvo (6 min read, CC BY 4.0).
+
+Read the full essay: https://researchwith.me/blog/voyager-1-one-light-day
+
+Has Voyager 1 left the solar system?
+
+#Science #SpaceExploration #Voyager #ResearchWithMe #OpenScience
+```
+
+#### First Comment
+
+*No first comment — the canonical blog URL is bound inside the post body.*
+
+
+#### Founder Advocacy Prompt
+
+> Personal-profile reshare prompt (Ashif Ahmed Shuvo): state the single finding or verification boundary that surprised you most in "Voyager 1: A One-Light-Day Journey Beyond the Heliosphere", and respond to first-hour technical questions.
+
+---
+
+### 4. Grape Berry Temperature Forecasting: What an Attention-LSTM Actually Delivers
 
 - **Slug:** `grape-berry-temperature-forecasting-fam-lstm` (2026-12-06)
 - **Canonical URL:** https://researchwith.me/blog/grape-berry-temperature-forecasting-fam-lstm
@@ -86,7 +209,7 @@ How accurate is the 72-hour berry temperature forecast?
 
 ---
 
-### 2. Selective Walnut Vibration Harvesting: Reading a Stress-Based Screening Model
+### 5. Selective Walnut Vibration Harvesting: Reading a Stress-Based Screening Model
 
 - **Slug:** `selective-walnut-vibration-harvesting-coupling-model` (2026-12-06)
 - **Canonical URL:** https://researchwith.me/blog/selective-walnut-vibration-harvesting-coupling-model
@@ -126,7 +249,7 @@ What is the Harvesting Index of Selectivity?
 
 ---
 
-### 3. HEART-Net: Architecture, Benchmarks, and What a 0.35 MB Cattle-Weighing Model Actually Proves
+### 6. HEART-Net: Architecture, Benchmarks, and What a 0.35 MB Cattle-Weighing Model Actually Proves
 
 - **Slug:** `heart-net-architecture-benchmarks-edge-evidence` (2026-12-04)
 - **Canonical URL:** https://researchwith.me/blog/heart-net-architecture-benchmarks-edge-evidence
@@ -166,7 +289,7 @@ Is HEART-Net more accurate than standard backbones like EfficientNetV2B0?
 
 ---
 
-### 4. Prithvi-EO-2.0: Architecture, Benchmarks, and Reproducing the Multi-Temporal Foundation Model
+### 7. Prithvi-EO-2.0: Architecture, Benchmarks, and Reproducing the Multi-Temporal Foundation Model
 
 - **Slug:** `prithvi-eo-2-0-multi-temporal-foundation-model` (2026-11-24, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/prithvi-eo-2-0-multi-temporal-foundation-model
@@ -206,7 +329,7 @@ Is Prithvi-EO-2.0 open source, and what licenses apply?
 
 ---
 
-### 5. Welcome to the new ResearchWithMe
+### 8. Welcome to the new ResearchWithMe
 
 - **Slug:** `welcome-to-the-new-researchwithme` (2026-11-24, updated 2026-11-24)
 - **Canonical URL:** https://researchwith.me/blog/welcome-to-the-new-researchwithme
@@ -246,7 +369,7 @@ Is there a CMS, database, or login?
 
 ---
 
-### 6. Tooling notes for a research kit
+### 9. Tooling notes for a research kit
 
 - **Slug:** `tooling-notes-for-a-research-kit` (2026-11-22, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/tooling-notes-for-a-research-kit
@@ -286,7 +409,7 @@ Is retaining shell history enough to make an experiment reproducible?
 
 ---
 
-### 7. Should you use Apache Airflow? A source review of the orchestration trade-offs
+### 10. Should you use Apache Airflow? A source review of the orchestration trade-offs
 
 - **Slug:** `apache-airflow-review-should-you-use-it` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/apache-airflow-review-should-you-use-it
@@ -326,7 +449,7 @@ Does Airflow make task side effects exactly once?
 
 ---
 
-### 8. Apache Superset review: what to verify before you self-host
+### 11. Apache Superset review: what to verify before you self-host
 
 - **Slug:** `apache-superset-review-before-you-self-host` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/apache-superset-review-before-you-self-host
@@ -366,7 +489,7 @@ Does backing up the warehouse also preserve Superset dashboards?
 
 ---
 
-### 9. GTA6 emulator review: verify the claim before you trust the README
+### 12. GTA6 emulator review: verify the claim before you trust the README
 
 - **Slug:** `gta6-emulator-review-verify-the-claim` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/gta6-emulator-review-verify-the-claim
@@ -406,7 +529,7 @@ Does this review verify GTA VI compatibility or recommend a download?
 
 ---
 
-### 10. n8n review: what to check before you automate your workflows
+### 13. n8n review: what to check before you automate your workflows
 
 - **Slug:** `n8n-review-before-you-automate` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/n8n-review-before-you-automate
@@ -446,7 +569,7 @@ Are manual and queued n8n runs interchangeable tests?
 
 ---
 
-### 11. NATS JetStream review: settle delivery guarantees before you ship
+### 14. NATS JetStream review: settle delivery guarantees before you ship
 
 - **Slug:** `nats-jetstream-review-before-you-ship` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/nats-jetstream-review-before-you-ship
@@ -486,7 +609,7 @@ Does a broker acknowledgment guarantee exactly-once business effects?
 
 ---
 
-### 12. OWASP WSTG review: how to test your web app with the standard
+### 15. OWASP WSTG review: how to test your web app with the standard
 
 - **Slug:** `owasp-wstg-review-how-to-test` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/owasp-wstg-review-how-to-test
@@ -526,7 +649,7 @@ Does using WSTG certify that an application is secure?
 
 ---
 
-### 13. Perspective analytics review: execution placement and data boundaries
+### 16. Perspective analytics review: execution placement and data boundaries
 
 - **Slug:** `perspective-api-review-before-you-moderate` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/perspective-api-review-before-you-moderate
@@ -566,7 +689,7 @@ Is this review about Google’s Perspective moderation API?
 
 ---
 
-### 14. Plane review: what to verify before you migrate your projects
+### 17. Plane review: what to verify before you migrate your projects
 
 - **Slug:** `plane-review-before-you-migrate` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/plane-review-before-you-migrate
@@ -606,7 +729,7 @@ Does one project sequence lock prove every import path is race-free?
 
 ---
 
-### 15. Polars review: what to measure before you switch your pipeline
+### 18. Polars review: what to measure before you switch your pipeline
 
 - **Slug:** `polars-review-before-you-switch` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/polars-review-before-you-switch
@@ -646,7 +769,7 @@ Does requesting streaming guarantee bounded memory for every query?
 
 ---
 
-### 16. PostHog review: the checks to run before you self-host
+### 19. PostHog review: the checks to run before you self-host
 
 - **Slug:** `posthog-review-before-you-self-host` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/posthog-review-before-you-self-host
@@ -686,7 +809,7 @@ Does the public checkout promise hosted-feature parity when self-hosted?
 
 ---
 
-### 17. RustDesk review: what to audit before you deploy remote access
+### 20. RustDesk review: what to audit before you deploy remote access
 
 - **Slug:** `rustdesk-review-before-you-deploy` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/rustdesk-review-before-you-deploy
@@ -726,7 +849,7 @@ Does self-hosting RustDesk alone establish a secure deployment?
 
 ---
 
-### 18. Svelte review: reactivity boundaries to learn before you migrate
+### 21. Svelte review: reactivity boundaries to learn before you migrate
 
 - **Slug:** `svelte-review-before-you-migrate` (2026-11-20, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/svelte-review-before-you-migrate
@@ -766,7 +889,7 @@ Do browser effects validate server-rendered behavior?
 
 ---
 
-### 19. Benchmark reproduction: when warm-up changes the throughput claim
+### 22. Benchmark reproduction: when warm-up changes the throughput claim
 
 - **Slug:** `reproducing-a-benchmark-that-did-not-survive` (2026-11-18, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/reproducing-a-benchmark-that-did-not-survive
@@ -806,7 +929,7 @@ Are the throughput numbers in this draft independently reproduced results?
 
 ---
 
-### 20. Read a repository before you run it
+### 23. Read a repository before you run it
 
 - **Slug:** `read-a-repository-before-you-run-it` (2026-10-30, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/read-a-repository-before-you-run-it
@@ -846,7 +969,7 @@ Can a source review prove that a repository is safe to run?
 
 ---
 
-### 21. What a p-value does not tell you
+### 24. What a p-value does not tell you
 
 - **Slug:** `what-a-p-value-does-not-tell-you` (2026-09-12, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/what-a-p-value-does-not-tell-you
@@ -886,7 +1009,7 @@ Is a p-value of 0.03 a 3% probability that the null is true?
 
 ---
 
-### 22. Notes from a year of public reading
+### 25. Notes from a year of public reading
 
 - **Slug:** `notes-from-a-year-of-public-reading` (2026-06-04, updated 2026-11-26)
 - **Canonical URL:** https://researchwith.me/blog/notes-from-a-year-of-public-reading
