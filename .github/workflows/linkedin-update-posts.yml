@@ -1,0 +1,52 @@
+name: LinkedIn update existing company posts
+
+on:
+  workflow_dispatch:
+    inputs:
+      mappings:
+        description: 'JSON array of reviewed {"slug":"...","postUrn":"urn:li:share:..."} mappings'
+        required: true
+        type: string
+      mode:
+        description: 'Preview reads and displays old/new commentary; apply changes existing post commentary'
+        required: true
+        type: choice
+        default: preview
+        options:
+          - preview
+          - apply
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linkedin-company-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update existing company posts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run content:verify && npm run linkedin:verify
+      - name: Preview or update mapped posts
+        env:
+          LINKEDIN_POST_MAPPINGS: ${{ inputs.mappings }}
+          INPUT_MODE: ${{ inputs.mode }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_REFRESH_TOKEN: ${{ secrets.LINKEDIN_REFRESH_TOKEN }}
+          LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
+          LINKEDIN_CLIENT_ID: ${{ vars.LINKEDIN_CLIENT_ID || '86z5eexso9z5rw' }}
+          LINKEDIN_COMPANY_URN: ${{ vars.LINKEDIN_COMPANY_URN || 'urn:li:organization:144133153' }}
+          LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202604' }}
+        run: |
+          ARGS=(--mapping-env)
+          if [ "$INPUT_MODE" = 'apply' ]; then ARGS+=(--apply); fi
+          npx tsx scripts/linkedin/update-posts.ts "${ARGS[@]}"

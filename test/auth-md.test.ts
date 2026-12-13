@@ -41,19 +41,22 @@ describe('auth.md agent registration discovery', () => {
     const { body } = await serveAuthMd();
     expect(body).toContain('## Registration and provisioning');
     expect(body).toContain('No registration or provisioning is required');
-    expect(body).toContain('no registration endpoints');
+    expect(body).toContain('no agent registration endpoints');
   });
 
   it('lists the supported access method', async () => {
     const { body } = await serveAuthMd();
     expect(body).toContain('## Supported methods');
     expect(body).toContain('Anonymous HTTP GET');
+    expect(body).toContain('Anonymous MCP over HTTP POST');
+    expect(body).toContain('Anonymous dispatch HTTP POST');
+    expect(body).toContain('not registration or credential issuance');
   });
 
   it('explains credential use: none are used, issued, or accepted', async () => {
     const { body } = await serveAuthMd();
     expect(body).toContain('## Credential use');
-    expect(body).toContain('No credentials are used, issued, or accepted');
+    expect(body).toContain('No credentials are used, issued, or accepted for agent access');
   });
 
   it('stays self-contained: states that no OAuth metadata exists', async () => {

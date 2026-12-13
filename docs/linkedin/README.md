@@ -37,6 +37,50 @@ You can also trigger dry-run previews or live dispatches from GitHub Actions via
 
 ---
 
+## Update already-published company posts (no duplicates)
+
+Use the **LinkedIn update existing company posts** manual GitHub Actions workflow, or run
+`scripts/linkedin/update-posts.ts` locally. This is separate from the create-post
+pipeline. It never creates or deletes posts. Supply a reviewed JSON array mapping
+published essay slugs to existing company post URNs (share or ugcPost):
+
+```json
+[{"slug":"YOUR-PUBLISHED-ESSAY-SLUG","postUrn":"urn:li:share:YOUR-NUMERIC-POST-ID"}]
+```
+
+Replace the example values with real, verified mappings; map each target explicitly.
+Preview first: the workflow reads all mapped posts using `r_organization_social`,
+checks each is published and authored by the configured organization, and displays
+existing and proposed commentary, including the canonical URL and hashtags. Review
+all mappings and text before selecting **apply** with the same mappings. Apply
+requires `w_organization_social` and an eligible page admin role, and replaces the
+whole commentary with the generated copy. It stops on the first update error and
+reports partial progress. Both scopes require appropriate LinkedIn app access.
+
+For local use, set `LINKEDIN_POST_MAPPINGS` to the JSON and run:
+
+```bash
+npx tsx scripts/linkedin/update-posts.ts --mapping-env          # read-only preview
+npx tsx scripts/linkedin/update-posts.ts --mapping-env --apply  # update after review
+```
+
+Both modes require the existing LinkedIn credentials in the environment; preview
+also accesses the LinkedIn API. Do not put credentials in the mapping. The pipeline
+cannot discover which essay belongs to an old post reliably: obtain and review URNs
+from LinkedIn or an authorized export. It does not automatically match by title or
+create a replacement if a mapping is missing. It cannot guarantee all page posts are
+covered unless the supplied list is complete.
+
+**Images cannot be retrofitted by this path.** LinkedIn's Posts API lists commentary,
+CTA, landing page, lifecycle state and ad context as updatable fields, not post media.
+Existing banners remain unchanged; adding a banner may require a separate manual or
+replacement-post decision. See the [Posts API update documentation](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api#update-posts).
+
+The separate `--publish-all` creation mode now requires explicit `--publish`; a
+bulk dry run without that flag fails closed instead of creating posts.
+
+---
+
 ## 2. Company Page Strategy (`HUMAN` Framework — `linkedin-company-pages`)
 
 Target page: **https://www.linkedin.com/company/144133153/** (`urn:li:organization:144133153`)
@@ -71,7 +115,7 @@ Because personal profiles earn 5–8× the engagement of company pages, every Co
 - Schedule Company Page posts during consistent weekday windows (**Tuesday, Wednesday, Thursday at 08:00 or 13:30 UTC**, 3 posts/week).
 - Reply to substantive technical comments within the first 60–90 minutes to compound dwell and thread depth.
 
-### A — Anchor Page-Appropriate Content (Never Text-Only, Links in Comments)
+### A — Anchor Page-Appropriate Content
 
 Every generated entry enforces the craft rules from `linkedin-post-writer`, `linkedin-posts`, `linkedin-ghostwriting`, and `linkedin-company-pages`:
 - **Hook within the fold:** Opening line is ≤210 characters (targeting ~140 chars on mobile) so it wins the *"…see more"* expand without clickbait.
@@ -79,7 +123,7 @@ Every generated entry enforces the craft rules from `linkedin-post-writer`, `lin
   - **20 essays** pair directly with their native 32-second `1920×1080` silent 3D explainer MP4 (`public/videos/<slug>.mp4`) + 3D studio poster (`public/images/covers/...`).
   - **1 essay** (`prithvi-eo-2-0-multi-temporal-foundation-model`) pairs with its dedicated cover illustration (`public/images/prithvi-temporal-layers.jpeg`).
   - **1 essay** (`welcome-to-the-new-researchwithme`) pairs with its generated `1200×630` Open Graph card (`/blog/welcome-to-the-new-researchwithme/opengraph-image`).
-- **Zero external URLs in post commentary:** External links stay out of `bodyText` to avoid feed reach suppression; the UTM-tagged canonical link (`?utm_source=linkedin&utm_medium=company_page&utm_campaign=essay_distribution&utm_content=<slug>`) and `/blog/<slug>/markdown` URL go into the **first comment**.
+- **Canonical URL in the post commentary:** Generated copy includes the article URL directly; hashtags are included at the end. First comments are optional and disabled by default.
 - **No engagement bait or broetry:** Validated automatically by `validateCompanyPostEntry` (forbids *"Agree?"*, *"Thoughts?"*, *"I'm thrilled to announce"*, *"Comment YES"*, *"Repost if this resonated"*). Every post closes with a specific, domain-relevant technical question.
 
 ### N — Nurture Cadence & Honest Measurement

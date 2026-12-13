@@ -8,7 +8,7 @@
  *   - `tsx scripts/linkedin/pipeline.ts --publish --slug <s>`
  *                                                   Publish one essay to `urn:li:organization:144133153`
  *                                                   (requires `LINKEDIN_ACCESS_TOKEN` env var)
- *   - `tsx scripts/linkedin/pipeline.ts --publish-all [--target <company|member>]`
+ *   - `tsx scripts/linkedin/pipeline.ts --publish-all --publish [--target <company|member>]`
  *                                                   Publish every essay in the pack, with a small delay
  *                                                   between posts to respect LinkedIn rate limits.
  *   - `tsx scripts/linkedin/pipeline.ts --check-permissions [--target <company>]`
@@ -156,6 +156,7 @@ async function main() {
   }
 
   if (args.publishAll) {
+    if (!args.publish) throw new Error('--publish-all requires explicit --publish; refusing to create posts during a dry run.');
     const authorUrn =
       args.target === 'member'
         ? 'member'

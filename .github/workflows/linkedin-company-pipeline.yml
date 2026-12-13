@@ -105,7 +105,11 @@ jobs:
           fi
 
           if [ "$INPUT_PUBLISH_ALL" = "true" ]; then
-            ARGS=(--publish-all --target "$INPUT_TARGET" --delay "$INPUT_DELAY_MS")
+            if [ "$EFFECTIVE_MODE" != "publish" ]; then
+              echo "::error::Bulk creation requires explicit publish mode and configured credentials; no posts were created."
+              exit 1
+            fi
+            ARGS=(--publish-all --publish --target "$INPUT_TARGET" --delay "$INPUT_DELAY_MS")
             if [ "$INPUT_FIRST_COMMENT" = "false" ]; then
               ARGS+=(--no-first-comment)
             fi
