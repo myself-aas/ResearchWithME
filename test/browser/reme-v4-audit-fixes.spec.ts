@@ -61,9 +61,14 @@ test('topic index stays compact and cards retain meaningful links', async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/tags');
   const cards = page.locator('.r-editorial-topic-compact');
-  expect(await cards.count()).toBeGreaterThan(20);
-  expect(await cards.first().evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(180);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(8000);
+  const cardCount = await cards.count();
+  expect(cardCount).toBeGreaterThan(20);
+  const cardHeights = await cards.evaluateAll(elements => elements.map(el => el.getBoundingClientRect().height));
+  expect(Math.max(...cardHeights)).toBeLessThan(180);
+  // At this mobile width each topic occupies one row. Allow 180px per card,
+  // the 12px row gap, and 1200px for the header, footer, and page chrome.
+  // A fixed page-height limit would eventually fail as new topics are added.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(1200 + cardCount * 192);
   await expect(cards.first().getByText('Explore topic')).toBeVisible();
   await page.goto('/blog');
   const essay = page.locator('article.r-editorial').first();
