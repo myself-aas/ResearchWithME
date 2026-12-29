@@ -534,6 +534,27 @@ html .shadow-2xs {
   }
 }
 
+@keyframes rwm-story-fillbar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.rwm-story-anim {
+  transform-origin: left;
+  animation: rwm-story-fillbar 6s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rwm-story-anim {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
 /* Motion utilities.
    There is no animation library on the article path. The page reveals once, via
    `main` below, and everything else is a CSS transition on a component class.
