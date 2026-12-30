@@ -15,6 +15,7 @@ export default defineConfig([
     'test-results/**',
     '.open-next/**',
     '.wrangler/**',
+    'workers/assistant/**',
     // Vendored agent tooling: skills carry their own scripts and third-party
     // bundles, which are not project code (AGENTS.md §19).
     '.agents/**',
@@ -27,6 +28,14 @@ export default defineConfig([
   {
     files: ['next-env.d.ts'],
     rules: { '@typescript-eslint/triple-slash-reference': 'off' },
+  },
+  {
+    files: ['workers/assistant/**'],
+    rules: {
+      '@typescript-eslint/no-this-alias': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-expressions': 'off',
+    },
   },
   {
     rules: {
