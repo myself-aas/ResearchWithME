@@ -4,34 +4,34 @@
     "type": "skill-md",
     "description": "Discover every machine-readable interface ResearchWithMe exposes, via the RFC 9727 API catalog linkset and its OpenAPI 3.1 specifications. Use first to learn which endpoints exist, their schemas, and how to call them.",
     "path": "/.well-known/agent-skills/discover-api-surface/SKILL.md",
-    "digest": "sha256:14ae0f645d8be663cfb9fa7d1125930439f3a9c8eb909d3bad6b7e7ef6a5a901"
+    "digest": "sha256:060a4404d2bfc30ae151322771e8036d366f779381695407f17d44cc7c6f4709"
   },
   {
     "name": "read-article-markdown",
     "type": "skill-md",
     "description": "Retrieve any published ResearchWithMe essay as clean Markdown instead of HTML, either by content negotiation or a direct markdown route. Use when reading, quoting, citing, or feeding article text into a downstream pipeline.",
     "path": "/.well-known/agent-skills/read-article-markdown/SKILL.md",
-    "digest": "sha256:0614af01f4cdadc07e819f4d58913f7965f17868666d841717f243ab535b60bb"
+    "digest": "sha256:2b8d88b83620c0ea83c7dcec0921042566f0ff4ca4a46d5c78fe8e7a3b1260b5"
   },
   {
     "name": "read-llms-index",
     "type": "skill-md",
     "description": "Fetch the llms.txt index of ResearchWithMe — a plain-text map of the writing, the machine-readable interfaces, and the auth contract. Use as a lightweight orientation pass before invoking the other skills.",
     "path": "/.well-known/agent-skills/read-llms-index/SKILL.md",
-    "digest": "sha256:8535e4cd1850e3e4053ec7f886dad8861ce645975fdbda725b320f064e0d5928"
+    "digest": "sha256:094b5df79c52d58a3d395fe83e6e791355907e86f398bf24b2ab35647325b2ae"
   },
   {
     "name": "search-archive",
     "type": "skill-md",
     "description": "Run full-text search across every published ResearchWithMe essay using the prebuilt search index. Use to find articles by topic, tool, or term before reading them.",
     "path": "/.well-known/agent-skills/search-archive/SKILL.md",
-    "digest": "sha256:84cfa60fbb766d4d8d9caeaa23ea0eb25f4b8a6435ced9715c4e714552f970e4"
+    "digest": "sha256:edda05bd06af51203dd6979beb47fc19bafd5fe764d08dadadd54e1285c9ab6f"
   },
   {
     "name": "subscribe-feed",
     "type": "skill-md",
     "description": "Retrieve the syndication feed of published ResearchWithMe essays in RSS 2.0 or JSON Feed format, latest posts first. Use to follow new writing without scraping the archive.",
     "path": "/.well-known/agent-skills/subscribe-feed/SKILL.md",
-    "digest": "sha256:ed7f03af42bef7d5db2b671f54cf2ee8f695e8b25ef8ff001ac14d5ed27f8be2"
+    "digest": "sha256:73410b8575994fbfb95761b8af5202f1c48917b4703fb40d7e369a998f5b22f3"
   }
 ]
